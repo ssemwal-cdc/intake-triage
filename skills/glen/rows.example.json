@@ -1,0 +1,24 @@
+{
+  "deck_url": "https://claude.ai/artifact/<deck id>",
+  "onenote": {
+    "url": "<link to the manager's Weekly Agenda OneNote section>",
+    "page": "the page named for this Monday, such as 'Dec 14'",
+    "part": "the block under the owner's name"
+  },
+  "count": {
+    "repos": ["<owner>/<repo>", "<owner>/<repo>"],
+    "round_down_to": 50
+  },
+  "rows": [
+    {
+      "name": "Alpha Row",
+      "sources": {
+        "teams": ["<group chat name or people>"],
+        "email": ["<sender or subject words>"],
+        "sessions": "<folder pattern under ~/.claude/projects>",
+        "repo": "<local checkout path>"
+      },
+      "notes": "standing wording the owner fixed, such as a phrase to keep"
+    }
+  ]
+}
