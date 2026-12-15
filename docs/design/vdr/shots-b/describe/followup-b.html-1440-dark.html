@@ -155,6 +155,7 @@ h3 { font-size: var(--t-md); font-weight: 650; }
   width: fit-content; align-self: flex-start;
 }
 body.no-tags .tag { display: none; }
+.cluster > .tag, .screen-head > .tag { align-self: center; }
 
 /* Legend: each status word shows here once; rows show the glyph and colour. */
 .legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); font-size: var(--t-sm); }
@@ -482,7 +483,7 @@ textarea { min-height: 4.5rem; resize: vertical; }
             </div>
           </div>
         </div>
-        <div class="cluster"><button class="btn btn-primary" data-go="answer" type="button">Draft the answers</button><span class="lede" style="font-size:var(--t-sm)">Drafting reads SharePoint and sends nothing outside Compass.</span></div>
+        <div class="cluster"><button class="btn btn-primary" data-go="answer" data-run="drafting" type="button">Draft the answers</button><span class="lede" style="font-size:var(--t-sm)">Drafting reads SharePoint and sends nothing outside Compass.</span></div>
       </section>
 
       <!-- ---------- 2 ANSWER ---------- -->
@@ -494,6 +495,16 @@ textarea { min-height: 4.5rem; resize: vertical; }
           </div>
           <button class="btn" data-go="describe" type="button" hidden="">Edit the description</button>
         </div>
+
+        <div class="panel run stack stack-sm" id="runPanel" hidden="" role="status">
+          <div class="cluster" style="justify-content:space-between" hidden="">
+            <p hidden=""><strong hidden="">Drafting answers: 11 of 24.</strong> Reading the power files for question 12.</p>
+            <button class="btn" type="button" id="stopRun" hidden="">Stop drafting</button>
+          </div>
+          <div class="bar" aria-hidden="true" hidden=""><span style="width:46%" hidden=""></span></div>
+          <p class="lede" style="font-size:var(--t-sm)" hidden="">You can check the drafts that are done while the rest are written.</p>
+        </div>
+        <p class="answer-at" id="runStopped" hidden="" role="status">Drafting stopped. The 11 finished drafts are kept. 13 questions have no draft yet. <button class="btn-quiet btn" type="button" id="resumeRun" hidden="">Draft the other 13</button></p>
 
         <div class="panel panel-tight stack stack-sm" hidden="">
           <ul class="legend legend-filter" aria-label="Show only answers that are" hidden="">
@@ -527,7 +538,7 @@ textarea { min-height: 4.5rem; resize: vertical; }
                 <details class="src" hidden=""><summary hidden="">Source file</summary><p class="path" hidden="">Finance external / Bank deals / Deal Family A 2.0 / Entity / Org chart 2026.pdf</p><p hidden=""><a href="#s=answer" hidden="">Open in SharePoint</a> <span class="tag" hidden="">Today: SharePoint file</span></p></details>
               </div>
               <div class="q-side" hidden="">
-                <div class="side-line" hidden=""><span class="conf" data-level="3" role="img" aria-label="Confidence: sure" hidden=""><i hidden=""></i><i hidden=""></i><i hidden=""></i></span><span class="k" hidden="">No expert needed</span></div>
+                <div class="side-line" hidden=""><span class="conf" data-level="3" role="img" aria-label="Confidence: sure" hidden=""><i hidden=""></i><i hidden=""></i><i hidden=""></i></span><span class="k" hidden="">The Analyst checks</span></div>
                 <div class="row-actions" hidden=""><button class="btn accept" type="button" hidden="">Accept</button><button class="btn" type="button" hidden="">Edit</button></div>
               </div>
             </article>
@@ -590,9 +601,9 @@ textarea { min-height: 4.5rem; resize: vertical; }
               <div class="q-num" hidden="">15</div>
               <div class="q-body" hidden="">
                 <p class="q-text" hidden="">Describe the intended use of proceeds.</p>
-                <div class="draft draft-none" hidden="">No file in SharePoint holds this. It is a business decision, so a person writes it.</div>
+                <div class="draft draft-none" hidden="">This is a business decision that no SharePoint file holds, so a person writes the answer.</div>
                 <div class="lineage none" aria-label="Answer history" hidden="">
-                  <div class="gen past" hidden=""><p class="gen-name" hidden="">No answer in Deal Family A 1.0. Deal Family C 1.0 had one, but it is a different family, so it is shown and not used.</p><p class="prior" hidden="">"General corporate purposes and repayment of the existing facility."</p></div>
+                  <div class="gen past" hidden=""><p class="gen-name" hidden="">Deal Family A 1.0 had nothing on this. Deal Family C 1.0 had an answer, but it is a different family, so it is shown and not used.</p><p class="prior" hidden="">"General corporate purposes and repayment of the existing facility."</p></div>
                 </div>
               </div>
               <div class="q-side" hidden="">
@@ -626,7 +637,7 @@ textarea { min-height: 4.5rem; resize: vertical; }
               <div class="cluster" style="justify-content:space-between" hidden=""><h2 id="h-dns" hidden="">Do not share</h2><span class="tag" hidden="">New</span></div>
               <ul class="instr stack stack-sm" hidden="">
                 <li hidden=""><span class="glyph g-held" aria-hidden="true" hidden=""></span><span hidden="">Construction contracts on any Deal Family A deal.<span class="meta" hidden="">Carried from 1.0. Applied.</span></span></li>
-                <li id="instr-tenant" hidden=""><span class="glyph g-held" aria-hidden="true" hidden=""></span><span hidden="">No tenant names on this deal. Say "an investment-grade tenant".<span class="meta" id="instr-tenant-state" hidden="">Added today. Not applied yet.</span></span></li>
+                <li id="instr-tenant" hidden=""><span class="glyph g-held" aria-hidden="true" hidden=""></span><span hidden="">Leave tenant names out on this deal. Say "an investment-grade tenant".<span class="meta" id="instr-tenant-state" hidden="">Added today. Not applied yet.</span></span></li>
               </ul>
               <div class="field" hidden="">
                 <label for="a-instr" hidden="">Add an instruction</label>
@@ -679,7 +690,7 @@ textarea { min-height: 4.5rem; resize: vertical; }
               </div>
             </div>
             <div class="panel stack" hidden="">
-              <label class="switch" hidden=""><input type="checkbox" id="aiToggle" hidden="" style=""><span hidden=""><strong hidden="">Say in the PDF that a tool helped draft it</strong><span class="sub" hidden="">Off: the PDF reads as the team's own work. Either way, the check record inside Compass keeps which lines the tool drafted and who checked each one.</span></span></label>
+              <label class="switch" id="aiRow" hidden=""><input type="checkbox" id="aiToggle" hidden="" style=""><span hidden=""><strong hidden="">Say in the PDF that a tool helped draft it</strong><span class="sub" hidden="">Off: the PDF reads as the team's own work. Either way, the check record inside Compass keeps which lines the tool drafted and who checked each one.</span></span></label>
             </div>
             <div class="panel stack" id="smallFirm" hidden="">
               <h2 hidden="">No data room on the other side?</h2>
@@ -736,7 +747,7 @@ textarea { min-height: 4.5rem; resize: vertical; }
           <p style="font-size:var(--t-sm)" hidden="">When two files answer the same question, the draft uses the newer file. Pin an older answer when it should win instead. Each pin shows on its question with the reason.</p>
           <span class="tag" hidden="">New: recency rule</span>
         </div>
-        <div class="panel stack" hidden="">
+        <div class="panel stack" id="pinPanel" hidden="">
           <h2 hidden="">Pinned answers</h2>
           <ul class="stack stack-sm" style="font-size:var(--t-sm)" hidden="">
             <li hidden=""><strong hidden="">Question 9, site address.</strong> Pinned to the 1.0 answer by the Analyst. Reason: the 2026 file has the old street name.</li>
@@ -785,6 +796,11 @@ textarea { min-height: 4.5rem; resize: vertical; }
         <button class="btn" id="clearFilters" type="button" hidden="">Clear the filters</button>
       </div>
 
+      <div class="panel empty" id="histNone" hidden="">
+        <p hidden="">No past requests are loaded yet. History fills from the deals and Q&amp;A trackers you bring in.</p>
+        <button class="btn btn-primary" type="button" id="loadFirst" hidden="">Load last year's major deals and the Q&amp;A tracker</button>
+      </div>
+
       <div class="panel failed" id="histFailed" hidden="" role="alert">
         <p hidden=""><strong hidden="">The history could not be read from SharePoint.</strong> Nothing is lost. The list shows again when the read works.</p>
         <button class="btn" type="button" id="retryHist" hidden="">Try again</button>
@@ -822,7 +838,7 @@ textarea { min-height: 4.5rem; resize: vertical; }
             </div>
             <div class="panel topic" hidden="">
               <div class="topic-head" hidden=""><h2 hidden="">Business decisions</h2><span class="count" hidden="">2 questions</span></div>
-              <div class="suggest" hidden=""><span hidden=""><strong hidden="">Capital Markets lead</strong></span><span hidden="">No file holds these answers. Only a person can decide them.</span></div>
+              <div class="suggest" hidden=""><span hidden=""><strong hidden="">Capital Markets lead</strong></span><span hidden="">These answers are business calls that live in no file, so a person decides them.</span></div>
               <div class="expert-pick" hidden=""><label for="r-dec" hidden="">Who answers</label><select id="r-dec" hidden=""><option hidden="">Capital Markets lead</option><option hidden="">Analyst</option></select></div>
               <button class="btn btn-primary" type="button" hidden="">Send to this person</button>
             </div>
@@ -857,7 +873,7 @@ textarea { min-height: 4.5rem; resize: vertical; }
         <div class="screen-head" hidden="">
           <div class="stack stack-sm" hidden="">
             <h1 id="h-platform" hidden="">How it fits</h1>
-            <p class="lede" hidden="">One set of records, read two ways. Leadership sees a platform. The team sees the fixes to its week.</p>
+            <p class="lede" hidden="">Leadership and the team read the same records: leadership sees a platform, and the team sees the fixes to its week.</p>
           </div>
           <div class="reading" role="group" aria-label="Reading" hidden="">
             <button class="btn" id="readLead" type="button" aria-pressed="true" hidden="">Leadership</button>
@@ -873,7 +889,7 @@ textarea { min-height: 4.5rem; resize: vertical; }
               <div class="layer l4" hidden=""><strong hidden="">Route to experts</strong><span class="count" hidden="">Named people</span><p hidden="">Suggested by past answers. The team lead decides.</p></div>
               <div class="layer l3 core" hidden=""><strong hidden="">Memory of past answers</strong><span class="count" hidden="">History, answer key, newest wins</span><p hidden="">Past answers in the same deal family, checked against what changed. This is the new part; the rest wraps what the team does now.</p></div>
               <div class="layer l2" hidden=""><strong hidden="">Describe and bring in</strong><span class="count" hidden="">Upload or email</span><p hidden="">The deal is described first, so drafts know which history counts.</p></div>
-              <div class="layer base" hidden=""><strong hidden="">SharePoint, as it is today</strong><span class="count" hidden="">Stays as the home of every file</span><p hidden="">Files stay where they are. The bank's data room stays the bank's.</p></div>
+              <div class="layer base" hidden=""><strong hidden="">SharePoint, as it is today</strong><span class="count" hidden="">Stays as the home of every file</span><p hidden="">Files stay where they are, and the bank keeps running its own data room.</p></div>
             </div>
           </div>
           <aside class="side stack" hidden="">
@@ -920,10 +936,12 @@ textarea { min-height: 4.5rem; resize: vertical; }
       <ol class="stack" hidden="">
         <li class="panel note" hidden=""><h2 class="note-h" hidden="">1. Lead with the answer thread</h2><dl hidden=""><dt hidden="">What</dt><dd hidden="">Each answer shows its ancestors in the same deal family: the 1.0 answer, who checked it, and whether it carries, changes or is held.</dd><dt hidden="">Gain</dt><dd hidden="">Consistency and "what changed" are seen on the answer, not in a separate report.</dd><dt hidden="">Loss</dt><dd hidden="">Rows are taller. A new family has no thread yet.</dd><dt hidden="">Pick</dt><dd hidden="">Keep. It is the concept.</dd></dl><label class="hide-ctl" hidden=""><input type="checkbox" data-hide="no-lineage" hidden="" style=""> Hide the answer thread</label></li>
         <li class="panel note" hidden=""><h2 class="note-h" hidden="">2. Confidence as three bars, words once</h2><dl hidden=""><dt hidden="">What</dt><dd hidden="">A three-bar meter per answer. The words show once, in the legend.</dd><dt hidden="">Gain</dt><dd hidden="">Quiet rows. The eye finds the doubtful ones.</dd><dt hidden="">Loss</dt><dd hidden="">A new reader must learn the legend.</dd><dt hidden="">Pick</dt><dd hidden="">Keep.</dd></dl><label class="hide-ctl" hidden=""><input type="checkbox" data-hide="no-conf" hidden="" style=""> Hide confidence</label></li>
-        <li class="panel note" hidden=""><h2 class="note-h" hidden="">3. AI note in the PDF is off by default</h2><dl hidden=""><dt hidden="">What</dt><dd hidden="">The PDF reads as the team's work unless the sender turns the note on. The check record inside Compass always keeps which lines the tool drafted.</dd><dt hidden="">Gain</dt><dd hidden="">Matches the meeting's wish to hide the AI origin.</dd><dt hidden="">Loss</dt><dd hidden="">Some lenders may require disclosure.</dd><dt hidden="">Pick</dt><dd hidden="">Off by default. <span class="grant" hidden="">Owner grant: yes</span> (disclosure policy is a business and legal call).</dd></dl></li>
+        <li class="panel note" hidden=""><h2 class="note-h" hidden="">3. AI note in the PDF is off by default</h2><dl hidden=""><dt hidden="">What</dt><dd hidden="">The PDF reads as the team's work unless the sender turns the note on. The check record inside Compass always keeps which lines the tool drafted.</dd><dt hidden="">Gain</dt><dd hidden="">Matches the meeting's wish to hide the AI origin.</dd><dt hidden="">Loss</dt><dd hidden="">Some lenders may require disclosure.</dd><dt hidden="">Pick</dt><dd hidden="">Off by default. <span class="grant" hidden="">Owner grant: yes</span> (disclosure policy is a business and legal call).</dd></dl><label class="hide-ctl" hidden=""><input type="checkbox" data-hide="no-aitoggle" hidden="" style=""> Hide the AI note switch</label></li>
         <li class="panel note" hidden=""><h2 class="note-h" hidden="">4. One-party folder link for small firms</h2><dl hidden=""><dt hidden="">What</dt><dd hidden="">For an appraiser with no data room: a view-only SharePoint folder link with only the cited files, ending after 30 days.</dd><dt hidden="">Gain</dt><dd hidden="">Stops copying files to the external site by hand.</dd><dt hidden="">Loss</dt><dd hidden="">Depends on tenant sharing settings that are not known yet.</dd><dt hidden="">Pick</dt><dd hidden="">Keep, small. <span class="grant" hidden="">Owner grant: yes</span> (needs IT's guest and link-expiry settings).</dd></dl><label class="hide-ctl" hidden=""><input type="checkbox" data-hide="no-smallfirm" hidden="" style=""> Hide the folder link</label></li>
-        <li class="panel note" hidden=""><h2 class="note-h" hidden="">5. Two readings of one record</h2><dl hidden=""><dt hidden="">What</dt><dd hidden="">"How it fits" shows a layer stack for leadership and before-and-after fixes for the team, from the same data.</dd><dt hidden="">Gain</dt><dd hidden="">One story for both audiences. No second product.</dd><dt hidden="">Loss</dt><dd hidden="">The sample counts need a real source before launch.</dd><dt hidden="">Pick</dt><dd hidden="">Keep.</dd></dl></li>
-        <li class="panel note" hidden=""><h2 class="note-h" hidden="">6. Left out on purpose</h2><dl hidden=""><dt hidden="">What</dt><dd hidden="">A Compass data room, a lender's view, per-party expiry and watermarks, bulk approval of sure answers, coverage by campus, and the Box question.</dd><dt hidden="">Why</dt><dd hidden="">The meeting leaned away from our own room: the bank runs it. Bulk approval and coverage got no reaction. Box is an IT clean-up, not a screen.</dd></dl></li>
+        <li class="panel note" hidden=""><h2 class="note-h" hidden="">5. Two readings of one record</h2><dl hidden=""><dt hidden="">What</dt><dd hidden="">"How it fits" shows a layer stack for leadership and before-and-after fixes for the team, from the same data.</dd><dt hidden="">Gain</dt><dd hidden="">One story for both audiences, and one product.</dd><dt hidden="">Loss</dt><dd hidden="">The sample counts need a real source before launch.</dd><dt hidden="">Pick</dt><dd hidden="">Keep.</dd></dl><label class="hide-ctl" hidden=""><input type="checkbox" data-hide="no-teamread" hidden="" style=""> Hide the team reading</label></li>
+        <li class="panel note" hidden=""><h2 class="note-h" hidden="">6. Newest file wins, with a pin to override</h2><dl hidden=""><dt hidden="">What</dt><dd hidden="">When two files answer one question, the draft uses the newer file. A person can pin an older answer, with a reason that shows on the question.</dd><dt hidden="">Gain</dt><dd hidden="">Matches the meeting's rule. Old figures stop leaking into new deals.</dd><dt hidden="">Loss</dt><dd hidden="">A newer file with an error wins until someone pins. File dates can lie when a file is re-saved.</dd><dt hidden="">Pick</dt><dd hidden="">Keep. Show both files under "Source files" so the skipped one is visible.</dd></dl><label class="hide-ctl" hidden=""><input type="checkbox" data-hide="no-pins" hidden="" style=""> Hide the pin panel</label></li>
+        <li class="panel note" hidden=""><h2 class="note-h" hidden="">7. The team lead routes by topic group, not per question</h2><dl hidden=""><dt hidden="">What</dt><dd hidden="">Questions are grouped by topic (power, leases, tax, business decisions, entity and KYC). The lead picks one person per group.</dd><dt hidden="">Gain</dt><dd hidden="">Five decisions instead of 24. A workload list stops one person from being buried.</dd><dt hidden="">Loss</dt><dd hidden="">A mixed question lands with one person. The lead moves it by hand with "Change expert" on the row.</dd><dt hidden="">Pick</dt><dd hidden="">Keep.</dd></dl></li>
+        <li class="panel note" hidden=""><h2 class="note-h" hidden="">8. Left out on purpose</h2><dl hidden=""><dt hidden="">What</dt><dd hidden="">A Compass data room, a lender's view, per-party expiry and watermarks, bulk approval of sure answers, coverage by campus, and the Box question.</dd><dt hidden="">Why</dt><dd hidden="">The meeting leaned away from our own room: the bank runs it. Bulk approval and coverage got no reaction. Box is an IT clean-up, not a screen.</dd></dl></li>
       </ol>
     </section>
 
@@ -938,7 +956,7 @@ textarea { min-height: 4.5rem; resize: vertical; }
 
   function readHash() {
     var p = new URLSearchParams(location.hash.replace(/^#/, ""));
-    state = { s: p.get("s") || "answer", t: p.get("t"), clean: p.get("clean"), f: p.get("f"), load: p.get("load"), read: p.get("read"), ai: p.get("ai"), only: p.get("only") };
+    state = { s: p.get("s") || "answer", t: p.get("t"), clean: p.get("clean"), f: p.get("f"), load: p.get("load"), read: p.get("read"), ai: p.get("ai"), only: p.get("only"), run: p.get("run") };
     if (!groups[state.s]) state.s = "answer";
   }
   function writeHash() {
@@ -968,17 +986,32 @@ textarea { min-height: 4.5rem; resize: vertical; }
     if (state.only) setFilter(state.only);
     if (state.s === "history") {
       if (state.f === "none") { document.getElementById("f-party").value = "Bank C"; document.getElementById("f-campus").value = "Campus North"; }
-      if (state.load === "failed") {
+      if (state.load === "failed" || state.load === "none") {
         document.getElementById("histFilters").hidden = true;
         document.getElementById("histTable").hidden = true;
-        document.getElementById("histFailed").hidden = false;
+        document.getElementById(state.load === "failed" ? "histFailed" : "histNone").hidden = false;
       } else filterHist();
     }
+    document.getElementById("runPanel").hidden = state.run !== "drafting";
   }
 
-  function go(s) { state.s = s; writeHash(); show(); window.scrollTo(0, 0); }
+  function go(s, run) { state.s = s; state.run = run || ""; writeHash(); show(); window.scrollTo(0, 0); }
   document.querySelectorAll("[data-go]").forEach(function (b) {
-    b.addEventListener("click", function () { if (b.getAttribute("aria-disabled") === "true") return; go(b.dataset.go); });
+    b.addEventListener("click", function () { if (b.getAttribute("aria-disabled") === "true") return; go(b.dataset.go, b.dataset.run); });
+  });
+  document.getElementById("stopRun").addEventListener("click", function () {
+    state.run = ""; writeHash();
+    document.getElementById("runPanel").hidden = true;
+    document.getElementById("runStopped").hidden = false;
+  });
+  document.getElementById("resumeRun").addEventListener("click", function () {
+    state.run = "drafting"; writeHash();
+    document.getElementById("runStopped").hidden = true;
+    document.getElementById("runPanel").hidden = false;
+  });
+  document.getElementById("loadFirst").addEventListener("click", function () {
+    state.load = ""; writeHash();
+    document.getElementById("histNone").hidden = true; document.getElementById("histFilters").hidden = false; filterHist();
   });
 
   document.getElementById("themeToggle").addEventListener("click", function () {
@@ -1043,6 +1076,9 @@ textarea { min-height: 4.5rem; resize: vertical; }
     cb.addEventListener("change", function () {
       var cls = cb.dataset.hide;
       if (cls === "no-smallfirm") document.getElementById("smallFirm").hidden = cb.checked;
+      else if (cls === "no-aitoggle") document.getElementById("aiRow").closest(".panel").hidden = cb.checked;
+      else if (cls === "no-pins") document.getElementById("pinPanel").hidden = cb.checked;
+      else if (cls === "no-teamread") { document.querySelector(".reading").hidden = cb.checked; if (cb.checked) setReading("lead"); }
       else document.body.classList.toggle(cls, cb.checked);
     });
   });
