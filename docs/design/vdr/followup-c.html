@@ -1,0 +1,1098 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diligence answers: revision set (blind designer 3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Blind designer 3. House tokens only: 4 px step, 8 px radius, colour by role. Colour values are this mockup's own. */
+:root {
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px;
+  --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px;
+  --space-fluid-4-8: clamp(var(--space-4), 2vi + 4px, var(--space-8));
+  --radius: 8px;
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sheet: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --bar-h: 64px;
+
+  /* Light: a drawing sheet on paper. */
+  --surface: #EEF1F3;
+  --sheet: #FFFFFF;
+  --sheet-alt: #F6F8F9;
+  --ink: #172026;
+  --ink-2: #49555D;
+  --line: #CBD2D7;
+  --line-strong: #6A767E;
+  --markup: #B8203A;
+  --markup-soft: #FBEAED;
+  --hold: #7A5200;
+  --hold-hatch: rgba(184, 128, 0, .30);
+  --hold-soft: #FFF4D8;
+  --accent: #075F7B;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #E1F0F5;
+  --ok: #276640;
+  --ok-soft: #E2F1E7;
+  --banner-bg: #172026;
+  --banner-ink: #F3F6F7;
+  /* A PDF preview stays paper in both themes, as the file itself is. */
+  --paper: #FFFFFF; --paper-ink: #172026; --paper-ink-2: #49555D; --paper-line: #CBD2D7;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    /* Dark: CAD model space. */
+    --surface: #161D22; --sheet: #1E272E; --sheet-alt: #232D35;
+    --ink: #E3E9EC; --ink-2: #A6B2BA; --line: #34414A; --line-strong: #7E8C95;
+    --markup: #FF6F86; --markup-soft: #3B2229;
+    --hold: #F1C266; --hold-hatch: rgba(241, 194, 102, .22); --hold-soft: #332A19;
+    --accent: #62C9E8; --accent-ink: #0B1A20; --accent-soft: #15323C;
+    --ok: #7FD49D; --ok-soft: #173020;
+    --banner-bg: #F1C266; --banner-ink: #1E1606;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --surface: #161D22; --sheet: #1E272E; --sheet-alt: #232D35;
+  --ink: #E3E9EC; --ink-2: #A6B2BA; --line: #34414A; --line-strong: #7E8C95;
+  --markup: #FF6F86; --markup-soft: #3B2229;
+  --hold: #F1C266; --hold-hatch: rgba(241, 194, 102, .22); --hold-soft: #332A19;
+  --accent: #62C9E8; --accent-ink: #0B1A20; --accent-soft: #15323C;
+  --ok: #7FD49D; --ok-soft: #173020;
+  --banner-bg: #F1C266; --banner-ink: #1E1606;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--surface); color: var(--ink);
+  font-family: var(--font-ui); font-size: 0.9375rem; line-height: 1.5;
+  overflow-x: hidden;
+}
+h1, h2, h3, h4, p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+[hidden] { display: none !important; }
+
+/* Layout primitives */
+.stack { display: flex; flex-direction: column; gap: var(--space-3); }
+.stack-lg { display: flex; flex-direction: column; gap: var(--space-6); }
+.stack-sm { display: flex; flex-direction: column; gap: var(--space-2); }
+.cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.sidebar { display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-start; }
+.sidebar > .side { flex: 1 1 18rem; }
+.sidebar > .main { flex: 999 1 0; min-inline-size: 58%; }
+.grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); }
+.center { max-inline-size: 76rem; margin-inline: auto; padding-inline: var(--space-fluid-4-8); }
+
+/* Sample banner */
+.banner {
+  background: var(--banner-bg); color: var(--banner-ink);
+  padding: var(--space-2) var(--space-4); font-size: 0.8125rem; text-align: center;
+}
+.banner strong { font-weight: 700; }
+
+/* Header */
+.top { background: var(--sheet); border-bottom: 1px solid var(--line); }
+.top-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-3); }
+.brand { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.brand-mark {
+  inline-size: 36px; block-size: 36px; border: 2px solid var(--ink); border-radius: var(--radius);
+  display: grid; place-items: center; font-family: var(--font-sheet); font-weight: 700; font-size: 1.125rem; flex: none;
+}
+.brand-name { font-weight: 650; font-size: 1rem; }
+.brand-sub { color: var(--ink-2); font-size: 0.8125rem; }
+.top-tools { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-block-size: 40px; padding: var(--space-2) var(--space-4); border-radius: var(--radius);
+  border: 1px solid var(--line-strong); background: var(--sheet); cursor: pointer; font-weight: 550; font-size: 0.875rem;
+  text-decoration: none; color: var(--ink);
+}
+.btn:hover { background: var(--sheet-alt); }
+.btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn-primary:hover { background: var(--accent); filter: brightness(1.08); }
+.btn-quiet { border-color: transparent; background: transparent; }
+.btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+.btn-sm { min-block-size: 32px; padding: var(--space-1) var(--space-3); font-size: 0.8125rem; }
+
+/* Deal context strip: the set's title block */
+.deal-strip { border-top: 1px solid var(--line); background: var(--sheet-alt); }
+.deal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); }
+.deal-cell { padding: var(--space-2) var(--space-3); border-inline-start: 1px solid var(--line); }
+.deal-cell:first-child { border-inline-start: 0; padding-inline-start: 0; }
+.deal-k { font-size: 0.75rem; color: var(--ink-2); }
+.deal-v { font-family: var(--font-sheet); font-weight: 600; font-size: 1.125rem; line-height: 1.2; }
+
+/* Top tabs (wide) */
+.tabs { display: flex; gap: var(--space-1); overflow-x: auto; scrollbar-width: none; }
+.tab {
+  border: 0; background: none; padding: var(--space-3) var(--space-3); cursor: pointer; white-space: nowrap;
+  border-bottom: 3px solid transparent; color: var(--ink-2); font-weight: 550; font-size: 0.875rem;
+  display: inline-flex; align-items: center; gap: var(--space-2);
+}
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.tab .step { font-family: var(--font-sheet); font-weight: 700; font-size: 0.9375rem; color: var(--ink-2); }
+.tab-sep { inline-size: 1px; background: var(--line); margin-block: var(--space-3); }
+
+/* Bottom bar (phone) */
+.bbar { display: none; }
+.more-sheet { display: none; }
+
+main { padding-block: var(--space-fluid-4-8) var(--space-12); }
+.screen { display: none; }
+.screen.on { display: block; }
+body.all .screen { display: block; padding-block-end: var(--space-12); border-bottom: 2px dashed var(--line); margin-block-end: var(--space-12); }
+
+.screen-head { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end; justify-content: space-between; margin-block-end: var(--space-6); }
+.screen-title { font-family: var(--font-sheet); font-weight: 700; font-size: clamp(1.75rem, 1.2rem + 1.6vi, 2.5rem); line-height: 1.05; letter-spacing: .005em; }
+.lede { color: var(--ink-2); max-inline-size: 60ch; }
+.kind-stamp { font-size: 0.75rem; color: var(--ink-2); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-1) var(--space-2); }
+
+/* The sheet: a bordered drawing panel */
+.panel { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-5); }
+.panel-title { font-family: var(--font-sheet); font-weight: 600; font-size: 1.25rem; line-height: 1.2; }
+.panel-sub { color: var(--ink-2); font-size: 0.875rem; }
+.muted { color: var(--ink-2); }
+.small { font-size: 0.8125rem; }
+
+/* Today / New marks */
+.mark { display: inline-flex; align-items: center; gap: var(--space-1); border: 1.5px dashed var(--line-strong); color: var(--ink-2);
+  border-radius: var(--radius); padding: 0 var(--space-2); font-size: 0.75rem; line-height: 1.6; white-space: nowrap; }
+.mark-new { border-color: var(--accent); color: var(--accent); }
+
+/* Revision cloud: the one loud element. A change since the last revision. */
+.cloud { position: relative; isolation: isolate; }
+.cloud::before {
+  content: ""; position: absolute; inset: -7px; pointer-events: none; z-index: -1;
+  background:
+    radial-gradient(circle at 50% 100%, transparent 4.5px, var(--markup) 5px, var(--markup) 6.5px, transparent 7px) top left / 14px 7px repeat-x,
+    radial-gradient(circle at 50% 0, transparent 4.5px, var(--markup) 5px, var(--markup) 6.5px, transparent 7px) bottom left / 14px 7px repeat-x,
+    radial-gradient(circle at 100% 50%, transparent 4.5px, var(--markup) 5px, var(--markup) 6.5px, transparent 7px) top left / 7px 14px repeat-y,
+    radial-gradient(circle at 0 50%, transparent 4.5px, var(--markup) 5px, var(--markup) 6.5px, transparent 7px) top right / 7px 14px repeat-y;
+}
+@media (forced-colors: active) { .cloud::before { background: none; border: 2px dashed CanvasText; } }
+.delta {
+  display: inline-grid; place-items: center; inline-size: 26px; block-size: 23px; flex: none;
+  background: var(--markup); color: var(--sheet);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  font-family: var(--font-sheet); font-weight: 700; font-size: 0.8125rem; padding-top: 6px;
+}
+@media (forced-colors: active) { .delta { clip-path: none; border: 1px solid CanvasText; } }
+.markup-text { color: var(--markup); }
+
+/* Hold: a do-not-share rule. Hatched, like a held area on a drawing. */
+.hold {
+  background-color: var(--hold-soft);
+  background-image: repeating-linear-gradient(135deg, var(--hold-hatch) 0 2px, transparent 2px 9px);
+  border: 1px solid var(--hold); border-radius: var(--radius); color: var(--ink);
+}
+.hold-word { color: var(--hold); font-weight: 700; }
+.struck { text-decoration: line-through; text-decoration-color: var(--hold); text-decoration-thickness: 2px; color: var(--ink-2); }
+
+/* Confidence: three bars, plus words */
+.conf { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 0.8125rem; white-space: nowrap; color: var(--ink-2); }
+.bars { display: inline-flex; gap: 2px; align-items: flex-end; }
+.bars i { display: block; inline-size: 4px; background: var(--line); border-radius: 1px; }
+.bars i:nth-child(1) { block-size: 6px; } .bars i:nth-child(2) { block-size: 10px; } .bars i:nth-child(3) { block-size: 14px; }
+.c3 .bars i, .c2 .bars i:nth-child(-n+2), .c1 .bars i:nth-child(1) { background: var(--ink); }
+.c1 { color: var(--markup); } .c1 .bars i:nth-child(1) { background: var(--markup); }
+.c0 .bars i { background: transparent; border: 1px dashed var(--line-strong); }
+
+/* Answers */
+.summary { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); font-size: 0.875rem; }
+.summary b { font-family: var(--font-sheet); font-size: 1.125rem; font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.chip {
+  border: 1px solid var(--line-strong); background: var(--sheet); border-radius: 999px; padding: var(--space-1) var(--space-3);
+  font-size: 0.8125rem; cursor: pointer; min-block-size: 32px; display: inline-flex; align-items: center; gap: var(--space-2);
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
+.chip .n { font-family: var(--font-sheet); font-weight: 700; }
+
+.answers { display: flex; flex-direction: column; gap: var(--space-5); }
+.ans { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--radius); display: flex; flex-direction: column; }
+.ans-head { display: flex; gap: var(--space-3); align-items: baseline; padding: var(--space-4) var(--space-5) 0; flex-wrap: wrap; }
+.qno { font-family: var(--font-sheet); font-weight: 700; font-size: 1.125rem; color: var(--ink-2); min-inline-size: 2.5rem; }
+.q { font-weight: 600; font-size: 1rem; line-height: 1.4; flex: 1 1 18rem; }
+.ans-body { padding: var(--space-4) var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); }
+.draft { padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: var(--sheet-alt); }
+.draft.cloud { margin: 7px; }
+.draft.hold { background-color: var(--hold-soft); background-image: repeating-linear-gradient(135deg, var(--hold-hatch) 0 2px, transparent 2px 9px); }
+.draft-k { font-size: 0.75rem; color: var(--ink-2); }
+.notes { display: flex; flex-direction: column; gap: var(--space-2); font-size: 0.875rem; }
+.note { display: flex; gap: var(--space-2); align-items: flex-start; }
+.note-ico { flex: none; inline-size: 26px; display: grid; place-items: center; padding-top: 1px; }
+.pin { inline-size: 14px; block-size: 14px; border: 2px solid var(--ink); border-radius: 50%; }
+.src { font-size: 0.8125rem; }
+.src summary { cursor: pointer; color: var(--ink-2); }
+.src code { display: block; margin-block-start: var(--space-1); word-break: break-all; font-size: 0.75rem; color: var(--ink-2); }
+
+/* Title block: who drafted, checked and approved */
+.tb { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.tb > div { padding: var(--space-2) var(--space-3); border-inline-start: 1px solid var(--line); min-width: 0; }
+.tb > div:first-child { border-inline-start: 0; padding-inline-start: var(--space-5); }
+.tb-k { font-size: 0.6875rem; color: var(--ink-2); }
+.tb-v { font-family: var(--font-sheet); font-weight: 600; font-size: 1rem; line-height: 1.2; overflow-wrap: anywhere; }
+.tb-v.wait { color: var(--ink-2); font-weight: 500; }
+.slot { display: inline-block; inline-size: 4.5rem; block-size: 1rem; border: 1.5px dashed var(--line-strong); border-radius: 4px; vertical-align: middle; }
+.ans-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-3) var(--space-5); border-top: 1px solid var(--line); align-items: center; }
+.ans-acts .grow { flex: 1 1 auto; }
+.press-answer { font-size: 0.8125rem; color: var(--ok); min-inline-size: 9rem; }
+
+.record { display: flex; flex-direction: column; gap: var(--space-4); }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: var(--space-2) var(--space-4); font-size: 0.875rem; }
+.kv dt { color: var(--ink-2); } .kv dd { margin: 0; font-family: var(--font-sheet); font-weight: 600; font-size: 1.0625rem; text-align: end; }
+.loglist { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-2); font-size: 0.8125rem; }
+.loglist li { display: grid; grid-template-columns: 4.5rem 1fr; gap: var(--space-2); }
+.loglist time { color: var(--ink-2); }
+
+/* Forms */
+.field { display: flex; flex-direction: column; gap: var(--space-1); }
+.field label, .field .lbl { font-weight: 600; font-size: 0.875rem; }
+.hint { font-size: 0.8125rem; color: var(--ink-2); }
+input[type="text"], input[type="search"], select, textarea {
+  border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--sheet); padding: var(--space-2) var(--space-3);
+  min-block-size: 40px; inline-size: 100%;
+}
+textarea { min-block-size: 6.5rem; resize: vertical; line-height: 1.5; }
+.seg { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.seg label { border: 1px solid var(--line-strong); border-radius: var(--radius); padding: var(--space-2) var(--space-3); cursor: pointer; font-size: 0.875rem; display: inline-flex; gap: var(--space-2); align-items: center; }
+.seg input { accent-color: var(--accent); }
+.seg label:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.drop { border: 2px dashed var(--line-strong); border-radius: var(--radius); padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; }
+.file-row { display: flex; gap: var(--space-3); align-items: center; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--sheet-alt); flex-wrap: wrap; }
+.file-ico { inline-size: 28px; block-size: 34px; border: 2px solid var(--ink-2); border-radius: 3px; flex: none; position: relative; }
+.file-ico::after { content: ""; position: absolute; inset: 6px 4px auto; block-size: 2px; background: var(--ink-2); box-shadow: 0 6px 0 var(--ink-2), 0 12px 0 var(--ink-2); }
+.holds { display: flex; flex-direction: column; gap: var(--space-2); }
+.hold-row { display: flex; gap: var(--space-3); align-items: center; padding: var(--space-3); flex-wrap: wrap; }
+.hold-row p { flex: 1 1 14rem; }
+.hold-add { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.hold-add input { flex: 1 1 14rem; inline-size: auto; }
+.sticky-act { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: flex-end; }
+
+/* Experts */
+.route { display: flex; flex-direction: column; gap: var(--space-3); }
+.route-top { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: baseline; justify-content: space-between; }
+.route-n { font-family: var(--font-sheet); font-weight: 700; font-size: 1.5rem; line-height: 1; }
+.why { font-size: 0.875rem; border-inline-start: 3px solid var(--line-strong); padding-inline-start: var(--space-3); }
+
+/* Send */
+.pdf { background: var(--paper); color: var(--paper-ink); --line: var(--paper-line); --line-strong: var(--paper-ink-2); --ink-2: var(--paper-ink-2); --accent: #075F7B; border: 1px solid var(--line-strong); border-radius: 4px; padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); font-size: 0.8125rem; }
+.pdf-row { display: grid; grid-template-columns: 2.5rem 1fr; gap: var(--space-2); border-bottom: 1px solid var(--line); padding-block-end: var(--space-2); }
+.pdf-foot { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line-strong); }
+.pdf-foot > div { padding: var(--space-1) var(--space-2); border-inline-start: 1px solid var(--line-strong); }
+.pdf-foot > div:first-child { border-inline-start: 0; }
+.mail { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--sheet); overflow: hidden; }
+.mail-row { display: grid; grid-template-columns: 4.5rem 1fr; gap: var(--space-2); padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--line); font-size: 0.875rem; align-items: center; }
+.mail-row span:first-child { color: var(--ink-2); }
+.mail-body { padding: var(--space-4); font-size: 0.875rem; display: flex; flex-direction: column; gap: var(--space-3); }
+.toggle { display: flex; gap: var(--space-3); align-items: flex-start; cursor: pointer; }
+.toggle input { inline-size: 20px; block-size: 20px; accent-color: var(--accent); flex: none; margin-top: 2px; }
+.gate { font-size: 0.8125rem; color: var(--ink-2); }
+
+/* History */
+.filters { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); }
+.htable { inline-size: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.htable th { text-align: start; font-weight: 600; color: var(--ink-2); font-size: 0.8125rem; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line-strong); }
+.htable td { padding: var(--space-3); border-bottom: 1px solid var(--line); vertical-align: top; }
+.htable td.fam { font-family: var(--font-sheet); font-weight: 600; font-size: 1.0625rem; white-space: nowrap; }
+.lineage { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+.lineage li { display: grid; grid-template-columns: 3.5rem 1fr; gap: var(--space-4); position: relative; padding-block-end: var(--space-5); }
+.lineage li::before { content: ""; position: absolute; inset-inline-start: calc(3.5rem + var(--space-4) - 2px); top: 10px; bottom: 0; border-inline-start: 2px solid var(--line); }
+.lineage li:last-child::before { display: none; }
+.lineage .rev { font-family: var(--font-sheet); font-weight: 700; font-size: 1.125rem; text-align: end; }
+.lineage .body { padding-inline-start: var(--space-4); position: relative; display: flex; flex-direction: column; gap: var(--space-1); }
+.lineage .body::before { content: ""; position: absolute; inset-inline-start: -7px; top: 6px; inline-size: 12px; block-size: 12px; border-radius: 50%; background: var(--sheet); border: 2px solid var(--ink); }
+.lineage li.now .body::before { background: var(--accent); border-color: var(--accent); }
+.empty-filter { padding: var(--space-6); text-align: center; display: flex; flex-direction: column; gap: var(--space-3); align-items: center; }
+
+/* Answer key: the revision schedule */
+.revtable { inline-size: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.revtable th { text-align: start; font-size: 0.8125rem; color: var(--ink-2); font-weight: 600; padding: var(--space-2) var(--space-3); border-bottom: 2px solid var(--ink); }
+.revtable td { padding: var(--space-3); border-bottom: 1px solid var(--line); vertical-align: top; }
+.revtable td:first-child { inline-size: 3rem; }
+.stance { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+.stance:last-child { border-bottom: 0; }
+
+/* Leadership */
+.story { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: var(--space-4); }
+.story-card { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); }
+.story-claim { font-family: var(--font-sheet); font-weight: 700; font-size: 1.375rem; line-height: 1.15; }
+.story-fix { border-top: 1px dashed var(--line-strong); padding-top: var(--space-3); font-size: 0.875rem; }
+.story-fix b { font-weight: 600; }
+.reuse { display: flex; flex-direction: column; gap: var(--space-3); }
+.reuse-row { display: grid; grid-template-columns: minmax(9rem, 14rem) 1fr; gap: var(--space-4); align-items: center; font-size: 0.875rem; }
+.reuse-bar { display: flex; block-size: 22px; border-radius: 4px; overflow: hidden; border: 1px solid var(--line-strong); }
+.reuse-bar span { display: block; block-size: 100%; }
+.seg-carried { background: var(--ink); }
+.seg-updated { background: var(--markup); }
+.seg-new { background: repeating-linear-gradient(135deg, var(--line-strong) 0 2px, transparent 2px 6px); }
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-4); font-size: 0.8125rem; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.legend i { inline-size: 14px; block-size: 14px; border-radius: 3px; border: 1px solid var(--line-strong); display: inline-block; }
+
+/* Options shown: one press hides one option */
+.opts { position: relative; }
+.opts > summary { list-style: none; }
+.opts > summary::-webkit-details-marker { display: none; }
+.opts-panel {
+  position: absolute; inset-inline-end: 0; top: calc(100% + var(--space-2)); z-index: 30; inline-size: min(22rem, calc(100vw - 32px));
+  background: var(--sheet); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: var(--space-4);
+  box-shadow: 0 8px 24px rgba(0,0,0,.18); display: flex; flex-direction: column; gap: var(--space-2); max-block-size: 70vh; max-block-size: 70dvh; overflow: auto;
+}
+.opts-panel label { display: flex; gap: var(--space-2); align-items: flex-start; font-size: 0.875rem; }
+.opts-panel input { accent-color: var(--accent); margin-top: 3px; }
+
+/* Phone frame */
+@media (max-width: 47.99rem) { /* --bp-phone */
+  .tabs-wrap { display: none; }
+  body { padding-block-end: calc(var(--bar-h) + env(safe-area-inset-bottom)); }
+  .bbar {
+    display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; inset: auto 0 0 0; z-index: 20;
+    background: var(--sheet); border-top: 1px solid var(--line-strong); padding-block-end: env(safe-area-inset-bottom);
+  }
+  .bbar button {
+    border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    block-size: var(--bar-h); font-size: 0.6875rem; color: var(--ink-2); cursor: pointer; padding: 0;
+  }
+  .bbar button[aria-current="page"] { color: var(--ink); font-weight: 700; }
+  .bbar button[aria-current="page"] svg { stroke-width: 2.4; }
+  .bbar svg { inline-size: 22px; block-size: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+  .more-sheet {
+    display: flex; flex-direction: column; gap: var(--space-1); position: fixed; inset-inline: var(--space-4); bottom: calc(var(--bar-h) + var(--space-2) + env(safe-area-inset-bottom));
+    background: var(--sheet); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: var(--space-2); z-index: 25;
+    box-shadow: 0 8px 24px rgba(0,0,0,.2);
+  }
+  .more-sheet[hidden] { display: none !important; }
+  .more-sheet button { text-align: start; border: 0; background: none; padding: var(--space-3); border-radius: var(--radius); font-weight: 600; cursor: pointer; }
+  .more-sheet button[aria-current="page"] { background: var(--sheet-alt); }
+  .brand-sub { display: none; }
+  .deal-cell:nth-child(n+3) { display: none; }
+  .deal-grid { grid-template-columns: 1fr 1fr; }
+  .tb > div:first-child { padding-inline-start: var(--space-3); }
+  .ans-head, .ans-body, .ans-acts { padding-inline: var(--space-4); }
+  .panel { padding: var(--space-4); }
+  #s-history .filters { grid-template-columns: 1fr 1fr; }
+  .htable thead { display: none; }
+  .htable tr { display: grid; grid-template-columns: 1fr auto; gap: 0 var(--space-3); border-bottom: 1px solid var(--line); padding-block: var(--space-3); }
+  .htable td { border: 0; padding: 0; }
+  .htable td.wide { grid-column: 1 / -1; }
+  .lineage li { grid-template-columns: 4rem 1fr; gap: var(--space-3); }
+  .lineage li::before { inset-inline-start: calc(4rem + var(--space-3) - 2px); }
+  .reuse-row { grid-template-columns: 1fr; gap: var(--space-1); }
+  .revtable thead { display: none; }
+  .revtable tr { display: grid; grid-template-columns: 2.5rem 1fr; border-bottom: 1px solid var(--line); padding-block: var(--space-2); }
+  .revtable td { border: 0; padding: var(--space-1) var(--space-2); }
+  .revtable td:nth-child(n+3) { grid-column: 2; }
+  .press-answer { min-inline-size: 0; flex-basis: 100%; order: 9; }
+  .press-answer:empty { display: none; }
+  .sticky-act { position: sticky; bottom: calc(var(--bar-h) + var(--space-2)); background: var(--surface); padding-block: var(--space-2); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .press-answer:not(:empty) { animation: pop .25s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+}
+</style>
+</head>
+<body>
+<div class="banner" role="note"><strong>Sample.</strong> No figure, name, file or deal on this page is real. Roles stand in for people. Blind designer 3: revision set.</div>
+
+<header class="top">
+  <div class="center top-row">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">A</div>
+      <div>
+        <div class="brand-name">Diligence answers</div>
+        <div class="brand-sub">A record on top of SharePoint. The bank still runs the data room.</div>
+      </div>
+    </div>
+    <div class="top-tools">
+      <details class="opts" id="opts">
+        <summary class="btn btn-sm">Options shown</summary>
+        <div class="opts-panel" id="opts-panel">
+          <p class="small muted">Each item is one idea from the meeting. Clear a box to hide that idea everywhere on the page.</p>
+        </div>
+      </details>
+      <button class="btn btn-sm" id="theme-btn" type="button" aria-label="Switch to dark theme">Dark</button>
+    </div>
+  </div>
+  <div class="deal-strip">
+    <div class="center deal-grid">
+      <div class="deal-cell"><div class="deal-k">Deal family</div><div class="deal-v">Deal Family A 2.0</div></div>
+      <div class="deal-cell"><div class="deal-k">Earlier revision</div><div class="deal-v">Deal Family A 1.0</div></div>
+      <div class="deal-cell"><div class="deal-k">Asked by</div><div class="deal-v">Bank A</div></div>
+      <div class="deal-cell"><div class="deal-k">Team lead</div><div class="deal-v">Capital Markets lead</div></div>
+    </div>
+  </div>
+  <div class="center tabs-wrap">
+    <nav class="tabs" role="tablist" aria-label="Screens">
+      <button class="tab" role="tab" data-s="describe" data-opt="describe"><span class="step">1</span>Describe</button>
+      <button class="tab" role="tab" data-s="answers"><span class="step">2</span>Answers</button>
+      <button class="tab" role="tab" data-s="experts" data-opt="experts"><span class="step">3</span>Experts</button>
+      <button class="tab" role="tab" data-s="send"><span class="step">4</span>Send</button>
+      <span class="tab-sep" aria-hidden="true"></span>
+      <button class="tab" role="tab" data-s="history" data-opt="history">History</button>
+      <button class="tab" role="tab" data-s="key" data-opt="key">Answer key</button>
+      <button class="tab" role="tab" data-s="leadership" data-opt="leadership">Leadership</button>
+    </nav>
+  </div>
+</header>
+
+<main class="center">
+
+<!-- ============ 1 DESCRIBE ============ -->
+<section class="screen" id="s-describe" data-screen="describe" data-opt="describe" aria-labelledby="h-describe">
+  <div class="screen-head">
+    <div class="stack-sm">
+      <h1 class="screen-title" id="h-describe">Describe</h1>
+      <p class="lede">Say what the deal is before anything is drafted. The description picks which past answers apply, and which holds to keep.</p>
+    </div>
+    <span class="kind-stamp">Designer kind: blind</span>
+  </div>
+
+  <div class="sidebar">
+    <div class="main stack-lg">
+      <div class="panel stack" id="describe-form">
+        <h2 class="panel-title">The transaction</h2>
+        <div class="field">
+          <span class="lbl">Is this a new revision of an earlier deal?</span>
+          <div class="seg" role="radiogroup" aria-label="Deal family">
+            <label><input type="radio" name="fam" checked> Yes: Deal Family A, from 1.0 to 2.0</label>
+            <label><input type="radio" name="fam"> No: start a new deal family</label>
+          </div>
+          <span class="hint">A new revision carries the answers and stances of 1.0, then the answer key reopens what changed.</span>
+        </div>
+        <div class="filters">
+          <div class="field"><label for="d-type">Kind of request</label>
+            <select id="d-type"><option>Lender diligence list</option><option>KYC for a lender</option><option>Appraisal</option><option>Rating agency</option><option>Data tape update</option></select></div>
+          <div class="field"><label for="d-party">Asked by</label>
+            <select id="d-party"><option>Bank A</option><option>Bank B</option><option>Investor A</option><option>Appraiser C (small firm)</option></select></div>
+          <div class="field"><label for="d-campus">Campuses</label>
+            <select id="d-campus"><option>Campus North, Campus West</option><option>Campus West only</option><option>All campuses</option></select></div>
+        </div>
+        <div class="field">
+          <label for="d-words">In your own words</label>
+          <textarea id="d-words">Refinancing of Deal Family A with Bank A. Two more buildings at Campus West than in 1.0. Same sponsor entity, new borrower name. Construction documents stay out of scope, as in 1.0.</textarea>
+          <span class="hint">Plain words are enough. The tool reads this to filter past answers; it does not send it anywhere.</span>
+        </div>
+      </div>
+
+      <div class="panel stack" data-opt="intake">
+        <div class="cluster"><h2 class="panel-title">The request</h2><span class="mark">Today: a blank sheet arrives by email</span></div>
+        <div class="drop">
+          <strong>Drop the request sheet here, or forward the email to the team's request inbox</strong>
+          <span class="hint">PDF, Word or Excel. The questions are read out of the sheet; the sheet itself is kept as it came.</span>
+          <div class="cluster"><button class="btn btn-sm" type="button">Choose a file</button><button class="btn btn-sm btn-quiet" type="button">Pick from an email</button></div>
+        </div>
+        <div class="file-row">
+          <span class="file-ico" aria-hidden="true"></span>
+          <div style="flex:1 1 12rem"><strong>Bank A diligence list (sample).xlsx</strong><div class="hint">From email, today. 42 questions found.</div></div>
+          <button class="btn btn-sm btn-quiet" type="button">Check the questions</button>
+        </div>
+      </div>
+
+      <div class="panel stack" data-opt="holds" id="opt-holds">
+        <div class="cluster"><h2 class="panel-title">Holds: what we do not share</h2><span class="mark mark-new">New: plain-language holds</span></div>
+        <p class="panel-sub">Write each hold the way you would say it to an analyst. Every draft is cleaned again when a hold changes, and the answers it touched are flagged for a look.</p>
+        <div class="holds">
+          <div class="hold hold-row"><span class="hold-word">Hold</span><p>We are not sharing tenant names on this deal.</p><span class="small muted">3 answers cleaned</span><button class="btn btn-sm btn-quiet" type="button">Remove</button></div>
+          <div class="hold hold-row"><span class="hold-word">Hold</span><p>No construction documents. Same stance as Deal Family A 1.0.</p><span class="small muted">1 answer cleaned</span><button class="btn btn-sm btn-quiet" type="button">Remove</button></div>
+        </div>
+        <div class="hold-add">
+          <input type="text" aria-label="New hold" placeholder="For example: no power rates by building on this deal">
+          <button class="btn btn-sm" type="button" id="add-hold">Add hold</button>
+        </div>
+        <p class="press-answer" id="hold-answer" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <aside class="side stack">
+      <div class="panel stack-sm">
+        <h2 class="panel-title">What the description changes</h2>
+        <ul class="stack-sm small" style="margin:0;padding-inline-start:var(--space-5)">
+          <li>Past answers from Deal Family A 1.0 come first. Other families come only if nothing in A fits.</li>
+          <li>Only Campus North and Campus West files are read.</li>
+          <li>"New borrower name" reopens every entity and KYC answer.</li>
+        </ul>
+      </div>
+      <div class="sticky-act"><button class="btn btn-primary" type="button" data-go="answers">Draft the answers</button></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ 2 ANSWERS ============ -->
+<section class="screen" id="s-answers" data-screen="answers" aria-labelledby="h-answers">
+  <div class="screen-head">
+    <div class="stack-sm">
+      <h1 class="screen-title" id="h-answers">Answers</h1>
+      <p class="lede">Each answer is a sheet in the Deal Family A set. A red cloud marks what changed since 1.0. Nothing leaves until the team lead approves it.</p>
+    </div>
+    <span class="kind-stamp">Designer kind: blind</span>
+  </div>
+
+  <div class="sidebar">
+    <div class="main stack-lg">
+      <div class="stack">
+        <p class="summary" aria-label="What is not done"><span><b>11</b> of 42 not approved:</span><span><b>5</b> need a look</span><span><b>3</b> changed since 1.0</span><span><b>2</b> waiting on an expert</span><span><b>1</b> business decision</span></p>
+        <div class="chips" role="group" aria-label="Show">
+          <button class="chip" aria-pressed="true" data-f="all">All open</button>
+          <button class="chip" aria-pressed="false" data-f="low">Low confidence</button>
+          <button class="chip" aria-pressed="false" data-f="changed" data-opt="key">Changed since 1.0</button>
+          <button class="chip" aria-pressed="false" data-f="held" data-opt="holds">Held</button>
+          <button class="chip" aria-pressed="false" data-f="expert" data-opt="experts">With an expert</button>
+        </div>
+      </div>
+
+      <div class="answers" id="answers">
+
+        <article class="ans" data-tags="changed expert" id="a12">
+          <header class="ans-head"><span class="qno">Q12</span><h2 class="q">State the utility power capacity at each building in the transaction.</h2><span class="conf c2"><span class="bars"><i></i><i></i><i></i></span>Medium confidence</span></header>
+          <div class="ans-body">
+            <div class="draft cloud" data-opt="key">
+              <div class="draft-k">Draft</div>
+              <p>Campus North buildings 1 to 3: as in 1.0. Campus West buildings 4 and 5: capacity from the October power agreement summary. The Power SME confirms the figures before approval.</p>
+            </div>
+            <div class="notes">
+              <div class="note" data-opt="key"><span class="note-ico"><span class="delta">2</span></span><span><span class="markup-text">Changed since 1.0</span>: answer key line 2 adds two buildings at Campus West. The 1.0 answer covered three buildings.</span></div>
+              <div class="note" data-opt="recency" id="opt-recency"><span class="note-ico"><span class="pin" aria-hidden="true"></span></span><span>Newest file used: the October 2026 summary replaces the March 2025 file that 1.0 used. <button class="btn btn-sm btn-quiet" type="button">Use the older file</button></span></div>
+              <div class="note" data-opt="experts"><span class="note-ico" aria-hidden="true">&#9678;</span><span>With the Power SME. The team lead assigned it on Monday.</span></div>
+            </div>
+            <details class="src"><summary>Source: power agreement summary, Campus West, October 2026 <span class="mark">Today: a SharePoint file</span></summary><code>Finance external / Bank deals / Deal Family A 2.0 / Power / summary-oct (sample path)</code></details>
+          </div>
+          <div class="tb" data-opt="checked">
+            <div><div class="tb-k">Drafted</div><div class="tb-v">Tool, from 1.0</div></div>
+            <div><div class="tb-k">Checked</div><div class="tb-v wait">Power SME, open</div></div>
+            <div><div class="tb-k">Approved</div><div class="tb-v wait"><span class="slot" role="img" aria-label="Not yet"></span></div></div>
+          </div>
+          <div class="ans-acts"><button class="btn btn-sm" type="button">Open the source</button><span class="grow"></span><span class="press-answer" aria-live="polite"></span><button class="btn btn-sm" type="button" data-act="reject">Reject</button><button class="btn btn-sm" type="button">Edit</button><button class="btn btn-sm btn-primary" type="button" aria-disabled="true" title="The Power SME has not checked this answer yet" data-act="approve">Approve</button></div>
+        </article>
+
+        <article class="ans" data-tags="held low" id="a18">
+          <header class="ans-head"><span class="qno">Q18</span><h2 class="q">List each tenant with its lease end date.</h2><span class="conf c1"><span class="bars"><i></i><i></i><i></i></span>Low confidence</span></header>
+          <div class="ans-body">
+            <div class="draft hold" data-opt="holds">
+              <div class="draft-k"><span class="hold-word">Held</span>, cleaned again under "no tenant names on this deal"</div>
+              <p>Lease end dates by building: building 1, 2031; building 2, 2033; building 4, 2036 (sample). <span class="struck">Tenant names</span> removed.</p>
+            </div>
+            <div class="notes">
+              <div class="note"><span class="note-ico" aria-hidden="true">!</span><span>Low confidence: the wording no longer answers the question as asked. Check that Bank A accepts dates by building.</span></div>
+              <div class="note" data-opt="consistency"><span class="note-ico"><span class="pin" aria-hidden="true"></span></span><span>In 1.0, tenant names went to Bank A under its NDA. This deal holds them back. <a href="#s=history">See the 1.0 answer</a></span></div>
+            </div>
+            <details class="src"><summary>Source: lease abstracts, Campus North and Campus West</summary><code>Capital markets / Deal prep / Deal Family A / Leases (sample path)</code></details>
+          </div>
+          <div class="tb" data-opt="checked">
+            <div><div class="tb-k">Drafted</div><div class="tb-v">Tool, cleaned</div></div>
+            <div><div class="tb-k">Checked</div><div class="tb-v wait">Analyst, open</div></div>
+            <div><div class="tb-k">Approved</div><div class="tb-v wait"><span class="slot" role="img" aria-label="Not yet"></span></div></div>
+          </div>
+          <div class="ans-acts"><button class="btn btn-sm" type="button">Open the source</button><span class="grow"></span><span class="press-answer" aria-live="polite"></span><button class="btn btn-sm" type="button" data-act="reject">Reject</button><button class="btn btn-sm" type="button">Edit</button><button class="btn btn-sm btn-primary" type="button" aria-disabled="true" title="The Analyst has not checked this answer yet" data-act="approve">Approve</button></div>
+        </article>
+
+        <article class="ans" data-tags="held" id="a7">
+          <header class="ans-head"><span class="qno">Q7</span><h2 class="q">Provide the construction contracts for every building.</h2><span class="conf c3"><span class="bars"><i></i><i></i><i></i></span>High confidence</span></header>
+          <div class="ans-body">
+            <div class="draft">
+              <div class="draft-k">Draft</div>
+              <p>Construction documents are out of scope for this transaction, as agreed with lenders in Deal Family A 1.0.</p>
+            </div>
+            <div class="notes">
+              <div class="note" data-opt="consistency" id="opt-consistency"><span class="note-ico"><span class="pin" aria-hidden="true"></span></span><span><strong>Carried stance from 1.0.</strong> The team pushed back on this in 1.0 and the lender accepted. The answer key keeps the stance. <span class="mark mark-new">New: stances carry to the next revision</span></span></div>
+            </div>
+            <details class="src"><summary>Source: the 1.0 answer, approved by the Capital Markets lead</summary><code>Answer record / Deal Family A 1.0 / Q9 (sample)</code></details>
+          </div>
+          <div class="tb" data-opt="checked">
+            <div><div class="tb-k">Drafted</div><div class="tb-v">Tool, from 1.0</div></div>
+            <div><div class="tb-k">Checked</div><div class="tb-v">Analyst, Dec 14</div></div>
+            <div><div class="tb-k">Approved</div><div class="tb-v wait"><span class="slot" role="img" aria-label="Not yet"></span></div></div>
+          </div>
+          <div class="ans-acts"><button class="btn btn-sm" type="button">Open the 1.0 answer</button><span class="grow"></span><span class="press-answer" aria-live="polite"></span><button class="btn btn-sm" type="button" data-act="reject">Reject</button><button class="btn btn-sm" type="button">Edit</button><button class="btn btn-sm btn-primary" type="button" data-act="approve">Approve</button></div>
+        </article>
+
+        <article class="ans" data-tags="low expert" id="a21">
+          <header class="ans-head"><span class="qno">Q21</span><h2 class="q">Confirm the board has approved the transaction.</h2><span class="conf c0"><span class="bars"><i></i><i></i><i></i></span>No draft</span></header>
+          <div class="ans-body">
+            <div class="draft">
+              <div class="draft-k">Why</div>
+              <p>No file answers this. It is a business decision, not a document on SharePoint.</p>
+            </div>
+            <div class="notes">
+              <div class="note" data-opt="experts"><span class="note-ico" aria-hidden="true">&#9678;</span><span>Sent to the Capital Markets lead, who answers business decisions. <a href="#s=experts">Change who answers</a></span></div>
+            </div>
+          </div>
+          <div class="tb" data-opt="checked">
+            <div><div class="tb-k">Drafted</div><div class="tb-v wait">Capital Markets lead, open</div></div>
+            <div><div class="tb-k">Checked</div><div class="tb-v wait"><span class="slot" role="img" aria-label="Not yet"></span></div></div>
+            <div><div class="tb-k">Approved</div><div class="tb-v wait"><span class="slot" role="img" aria-label="Not yet"></span></div></div>
+          </div>
+          <div class="ans-acts"><span class="grow"></span><span class="press-answer" aria-live="polite"></span><button class="btn btn-sm" type="button">Write the answer</button></div>
+        </article>
+
+        <article class="ans" data-tags="changed" id="a3">
+          <header class="ans-head"><span class="qno">Q3</span><h2 class="q">Provide the certificate of formation for the borrower.</h2><span class="conf c3"><span class="bars"><i></i><i></i><i></i></span>High confidence</span></header>
+          <div class="ans-body">
+            <div class="draft cloud" data-opt="key">
+              <div class="draft-k">Draft</div>
+              <p>Certificate of formation for the borrower under its new name, attached as filed.</p>
+            </div>
+            <div class="notes">
+              <div class="note" data-opt="key"><span class="note-ico"><span class="delta">1</span></span><span><span class="markup-text">Changed since 1.0</span>: answer key line 1 renames the borrower. The 1.0 certificate is not reused.</span></div>
+            </div>
+            <details class="src"><summary>Source: entity documents, borrower, filed November 2026</summary><code>Capital markets / KYC and onboarding / Entity docs (sample path)</code></details>
+          </div>
+          <div class="tb" data-opt="checked">
+            <div><div class="tb-k">Drafted</div><div class="tb-v">Tool</div></div>
+            <div><div class="tb-k">Checked</div><div class="tb-v">Analyst, Dec 15</div></div>
+            <div><div class="tb-k">Approved</div><div class="tb-v wait"><span class="slot" role="img" aria-label="Not yet"></span></div></div>
+          </div>
+          <div class="ans-acts"><button class="btn btn-sm" type="button">Open the source</button><span class="grow"></span><span class="press-answer" aria-live="polite"></span><button class="btn btn-sm" type="button" data-act="reject">Reject</button><button class="btn btn-sm" type="button">Edit</button><button class="btn btn-sm btn-primary" type="button" data-act="approve">Approve</button></div>
+        </article>
+
+        <div class="panel empty-filter" id="ans-empty" hidden>
+          <p>No open answer matches this filter.</p>
+          <button class="btn btn-sm" type="button" id="ans-clear">Show all open answers</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side record">
+      <div class="panel stack" data-opt="checked" id="opt-checked">
+        <h2 class="panel-title">Who checked what</h2>
+        <p class="panel-sub">The record for this request. It stays with the deal family after the email goes.</p>
+        <dl class="kv">
+          <dt>Drafted by the tool</dt><dd>37</dd>
+          <dt>Written by a person</dt><dd>5</dd>
+          <dt>Checked</dt><dd>34</dd>
+          <dt>Approved by the team lead</dt><dd>31</dd>
+        </dl>
+        <ol class="loglist">
+          <li><time>Dec 15</time><span>Analyst checked Q3.</span></li>
+          <li><time>Dec 15</time><span>Hold added: no tenant names. 3 answers cleaned again.</span></li>
+          <li><time>Dec 14</time><span>Team lead sent 8 power questions to the Power SME.</span></li>
+          <li><time>Dec 14</time><span>Request read from Bank A's email.</span></li>
+        </ol>
+      </div>
+      <div class="panel stack-sm" data-opt="holds">
+        <h2 class="panel-title">Holds on this deal</h2>
+        <p class="small">No tenant names. No construction documents.</p>
+        <a class="small" href="#s=describe">Change the holds</a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ 3 EXPERTS ============ -->
+<section class="screen" id="s-experts" data-screen="experts" data-opt="experts" aria-labelledby="h-experts">
+  <div class="screen-head">
+    <div class="stack-sm">
+      <h1 class="screen-title" id="h-experts">Experts</h1>
+      <p class="lede">The tool suggests who answers each group of questions, and says why. The team lead decides. A topic tag alone names no one, so every group names a person's role.</p>
+    </div>
+    <span class="mark mark-new" id="opt-experts">New: a named expert per group, team lead decides</span>
+  </div>
+
+  <div class="grid">
+    <div class="panel route">
+      <div class="route-top"><h2 class="panel-title">Power and interconnection</h2><span class="route-n">8</span></div>
+      <div class="field"><label for="r-power">Answers</label><select id="r-power"><option>Power SME</option><option>Analyst</option><option>Capital Markets lead</option></select></div>
+      <p class="why">Why: the Power SME answered these questions for Deal Family A 1.0, and Campus West's power agreement changed.</p>
+      <p class="small muted">Power SME has 1 other open request.</p>
+      <div class="cluster"><button class="btn btn-sm btn-primary" type="button" data-act="assign">Assign</button><span class="press-answer" aria-live="polite">Assigned Monday</span></div>
+    </div>
+    <div class="panel route">
+      <div class="route-top"><h2 class="panel-title">Entity and KYC</h2><span class="route-n">11</span></div>
+      <div class="field"><label for="r-kyc">Answers</label><select id="r-kyc"><option>Analyst</option><option>Legal counsel (inside)</option></select></div>
+      <p class="why">Why: standard documents, all found on SharePoint. The borrower's new name reopens all 11.</p>
+      <p class="small muted">Analyst has 2 other open requests.</p>
+      <div class="cluster"><button class="btn btn-sm btn-primary" type="button" data-act="assign">Assign</button><span class="press-answer" aria-live="polite"></span></div>
+    </div>
+    <div class="panel route">
+      <div class="route-top"><h2 class="panel-title">Tax</h2><span class="route-n">3</span></div>
+      <div class="field"><label for="r-tax">Answers</label><select id="r-tax"><option>Tax lead</option><option>Analyst</option></select></div>
+      <p class="why">Why: the tax structure is unchanged since 1.0, so the drafts are carried. The Tax lead confirms only.</p>
+      <div class="cluster"><button class="btn btn-sm btn-primary" type="button" data-act="assign">Assign</button><span class="press-answer" aria-live="polite"></span></div>
+    </div>
+    <div class="panel route">
+      <div class="route-top"><h2 class="panel-title">Business decisions</h2><span class="route-n">1</span></div>
+      <div class="field"><label for="r-biz">Answers</label><select id="r-biz"><option>Capital Markets lead</option></select></div>
+      <p class="why">Why: no file can answer it. A person who owns the decision writes it.</p>
+      <div class="cluster"><button class="btn btn-sm btn-primary" type="button" data-act="assign">Assign</button><span class="press-answer" aria-live="polite"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 SEND ============ -->
+<section class="screen" id="s-send" data-screen="send" aria-labelledby="h-send">
+  <div class="screen-head">
+    <div class="stack-sm">
+      <h1 class="screen-title" id="h-send">Send</h1>
+      <p class="lede">A person sends the filled sheet as a PDF, by email, from their own mailbox. The tool never writes to a bank.</p>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="side stack">
+      <div class="pdf" aria-label="Filled PDF preview">
+        <div class="cluster" style="justify-content:space-between"><strong>Bank A diligence list, answered</strong><span class="mark">Today: the bank's own sheet</span></div>
+        <div class="pdf-row"><span>Q3</span><span>Certificate of formation for the borrower under its new name, attached as filed.</span></div>
+        <div class="pdf-row"><span>Q7</span><span>Construction documents are out of scope for this transaction.</span></div>
+        <div class="pdf-row"><span>Q12</span><span>Campus North buildings 1 to 3 ... (waiting)</span></div>
+        <div class="pdf-row"><span>Q18</span><span>Lease end dates by building ... (waiting)</span></div>
+        <div class="pdf-foot small"><div>Prepared by Capital Markets</div><div>Dec 2026</div><div>Page 1 of 4</div></div>
+      </div>
+    </div>
+    <div class="main stack-lg">
+      <div class="mail">
+        <div class="mail-row"><span>To</span><span>Bank A deal team (you add the address)</span></div>
+        <div class="mail-row"><span>From</span><span>Your own mailbox</span></div>
+        <div class="mail-row"><span>Attached</span><span>Bank A diligence list, answered.pdf</span></div>
+        <div class="mail-body">
+          <p>Please find our responses to your diligence list attached. Files referenced are loaded to your data room.</p>
+          <label class="toggle" data-opt="ainote" id="opt-ainote"><input type="checkbox" id="ai-note"><span><strong>Say in the PDF that a tool drafted the first version</strong><br><span class="hint">Off: the PDF reads as the team's work. Inside Compass, the record always shows which answers the tool drafted.</span></span></label>
+          <div class="cluster">
+            <button class="btn btn-primary" type="button" aria-disabled="true" title="11 answers are not approved yet" aria-describedby="send-gate">Open in Outlook to send</button>
+            <a class="btn btn-sm btn-quiet" href="#s=answers">Go to the open answers</a>
+          </div>
+          <p class="gate" id="send-gate">Ready when all 42 answers are approved. 31 are approved now.</p>
+        </div>
+      </div>
+
+      <div class="panel stack" data-opt="smallfirm" id="opt-smallfirm">
+        <div class="cluster"><h2 class="panel-title">Appraiser C has no data room</h2><span class="mark mark-new">New: a link for a small firm</span></div>
+        <p class="panel-sub">For a small outside firm, share one SharePoint folder that holds only the approved files for its request. Nothing else in the deal family is visible.</p>
+        <dl class="kv">
+          <dt>Who can open it</dt><dd>Appraiser C, 2 people</dd>
+          <dt>Files</dt><dd>9 approved files</dd>
+          <dt>Link ends</dt><dd>Jan 15, 2027</dd>
+        </dl>
+        <div class="cluster"><button class="btn btn-sm" type="button" data-act="share">Make the link</button><span class="press-answer" aria-live="polite"></span></div>
+        <p class="hint">You still send the link yourself, by email.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HISTORY ============ -->
+<section class="screen" id="s-history" data-screen="history" data-opt="history" aria-labelledby="h-history">
+  <div class="screen-head">
+    <div class="stack-sm">
+      <h1 class="screen-title" id="h-history">History</h1>
+      <p class="lede">Every request the team has answered, and how. A new analyst starts here.</p>
+    </div>
+    <span class="mark mark-new" id="opt-history">New: past requests and answers in one place</span>
+  </div>
+
+  <div class="stack-lg">
+    <div class="panel stack">
+      <div class="field"><label for="h-q">Search past questions and answers</label><input type="search" id="h-q" value="construction contracts"></div>
+      <div class="filters">
+        <div class="field"><label for="f-party">Bank or investor</label><select id="f-party" data-hf="party"><option value="">Any</option><option>Bank A</option><option>Bank B</option><option>Investor A</option><option>Appraiser C</option></select></div>
+        <div class="field"><label for="f-campus">Campus</label><select id="f-campus" data-hf="campus"><option value="">Any</option><option>Campus North</option><option>Campus West</option><option>Campus South</option></select></div>
+        <div class="field"><label for="f-kind">Transaction</label><select id="f-kind" data-hf="kind"><option value="">Any</option><option>Refinancing</option><option>Bond issue</option><option>Appraisal</option><option>Campus sale</option></select></div>
+        <div class="field"><label for="f-fam">Deal family</label><select id="f-fam" data-hf="fam"><option value="">Any</option><option>Deal Family A</option><option>Deal Family B</option><option>Deal Family C</option></select></div>
+      </div>
+    </div>
+
+    <div class="sidebar">
+      <div class="main panel">
+        <table class="htable" id="htable">
+          <thead><tr><th>Deal family</th><th>Asked by</th><th>Transaction</th><th>Campuses</th><th>How we answered</th></tr></thead>
+          <tbody>
+            <tr data-party="Bank A" data-campus="Campus North" data-kind="Refinancing" data-fam="Deal Family A"><td class="fam">A 1.0</td><td>Bank A</td><td class="wide">Refinancing, 2025</td><td class="wide">Campus North</td><td class="wide">Out of scope. Lender accepted.</td></tr>
+            <tr data-party="Investor A" data-campus="Campus South" data-kind="Bond issue" data-fam="Deal Family B"><td class="fam">B 1.0</td><td>Investor A</td><td class="wide">Bond issue, 2025</td><td class="wide">Campus South</td><td class="wide">Summary of contract terms only, no full contracts.</td></tr>
+            <tr data-party="Appraiser C" data-campus="Campus West" data-kind="Appraisal" data-fam="Deal Family A"><td class="fam">A 1.0</td><td>Appraiser C</td><td class="wide">Appraisal, 2025</td><td class="wide">Campus West</td><td class="wide">Cost to complete by building, no contracts.</td></tr>
+            <tr data-party="Bank B" data-campus="Campus North" data-kind="Campus sale" data-fam="Deal Family C"><td class="fam">C 1.0</td><td>Bank B</td><td class="wide">Campus sale, 2026</td><td class="wide">Campus North</td><td class="wide">Full contracts, buyer's counsel only.</td></tr>
+          </tbody>
+        </table>
+        <div class="empty-filter" id="h-empty" hidden><p>No past request matches these filters.</p><button class="btn btn-sm" type="button" id="h-clear">Clear the filters</button></div>
+      </div>
+      <div class="side panel stack">
+        <h2 class="panel-title">This question across the set</h2>
+        <p class="panel-sub">"Construction contracts", in Deal Family A</p>
+        <ol class="lineage">
+          <li><span class="rev">A 1.0</span><div class="body"><strong>Out of scope</strong><span class="small muted">Bank A pushed back once, then accepted. Approved by the Capital Markets lead.</span></div></li>
+          <li><span class="rev">A 1.0</span><div class="body"><strong>Cost to complete only</strong><span class="small muted">Appraiser C. Same stance, a smaller file.</span></div></li>
+          <li class="now"><span class="rev">A 2.0</span><div class="body"><strong>Out of scope, carried</strong><span class="small muted">Drafting now. <a href="#s=answers">Go to Q7</a></span></div></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ANSWER KEY ============ -->
+<section class="screen" id="s-key" data-screen="key" data-opt="key" aria-labelledby="h-key">
+  <div class="screen-head">
+    <div class="stack-sm">
+      <h1 class="screen-title" id="h-key">Answer key</h1>
+      <p class="lede">What changed from Deal Family A 1.0 to 2.0, written once. Each line reopens the answers it touches. Today this lives in people's notes.</p>
+    </div>
+    <span class="mark mark-new" id="opt-key">New: a revision table for the deal</span>
+  </div>
+
+  <div class="sidebar">
+    <div class="main stack-lg">
+      <div class="panel stack">
+        <div class="cluster" style="justify-content:space-between"><h2 class="panel-title">Revisions, 1.0 to 2.0</h2><button class="btn btn-sm" type="button">Add a change</button></div>
+        <table class="revtable">
+          <thead><tr><th>Line</th><th>What changed</th><th>Answers it reopens</th><th>Written by</th></tr></thead>
+          <tbody>
+            <tr><td><span class="delta">1</span></td><td>The borrower has a new name. Same sponsor.</td><td>11 entity and KYC answers</td><td class="muted">Capital Markets lead</td></tr>
+            <tr><td><span class="delta">2</span></td><td>Two buildings added at Campus West.</td><td>8 power, 4 lease, 2 title answers</td><td class="muted">Capital Markets lead</td></tr>
+            <tr><td><span class="delta">3</span></td><td>New appraisal date for Campus North.</td><td>2 valuation answers</td><td class="muted">Analyst</td></tr>
+          </tbody>
+        </table>
+        <div class="drop">
+          <strong>Or upload the deal structure sheet</strong>
+          <span class="hint">The tool reads the sheet and suggests lines for the table. A person accepts each line.</span>
+          <button class="btn btn-sm" type="button">Choose a file</button>
+        </div>
+      </div>
+
+      <div class="panel stack" data-opt="consistency">
+        <h2 class="panel-title">Stances that carry to 2.0</h2>
+        <p class="panel-sub">Positions the team took in 1.0. A draft in 2.0 keeps them unless a line above changes them.</p>
+        <div>
+          <div class="stance"><span class="pin" aria-hidden="true" style="margin-top:4px"></span><div class="stack-sm" style="flex:1"><strong>Construction documents are out of scope.</strong><span class="small muted">Set in 1.0 after Bank A pushed back.</span></div><button class="btn btn-sm btn-quiet" type="button">Stop carrying</button></div>
+          <div class="stance"><span class="pin" aria-hidden="true" style="margin-top:4px"></span><div class="stack-sm" style="flex:1"><strong>Financial models go out as outputs only, never the model file.</strong><span class="small muted">Set in 1.0.</span></div><button class="btn btn-sm btn-quiet" type="button">Stop carrying</button></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side stack">
+      <div class="panel stack" data-opt="recency">
+        <h2 class="panel-title">Newest file wins</h2>
+        <p class="small">When two files answer the same question, the draft uses the newer one. It says which file it replaced, on the answer.</p>
+        <h3 class="small" style="font-weight:600">Exceptions on this deal</h3>
+        <div class="stance"><div class="stack-sm" style="flex:1"><span class="small">Campus North lease abstract: keep the version sent in 1.0.</span><span class="small muted">Pinned by the Capital Markets lead.</span></div></div>
+        <button class="btn btn-sm" type="button">Add an exception</button>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ LEADERSHIP ============ -->
+<section class="screen" id="s-leadership" data-screen="leadership" data-opt="leadership" aria-labelledby="h-leadership">
+  <div class="screen-head">
+    <div class="stack-sm">
+      <h1 class="screen-title" id="h-leadership">Leadership</h1>
+      <p class="lede">The same record, told as a platform. Each claim on top is backed by one plain fix the team uses below it.</p>
+    </div>
+    <span class="mark mark-new" id="opt-leadership">New: one record, two stories</span>
+  </div>
+
+  <div class="stack-lg">
+    <div class="story">
+      <div class="story-card">
+        <p class="story-claim">One answer record across every deal</p>
+        <p class="small muted">Every request, answer and approver since the record began.</p>
+        <p class="story-fix"><b>The team's fix:</b> History, filtered by bank, campus or transaction.</p>
+      </div>
+      <div class="story-card">
+        <p class="story-claim">Consistent answers within a deal family</p>
+        <p class="small muted">A stance taken in 1.0 holds in 2.0 unless someone changes it.</p>
+        <p class="story-fix"><b>The team's fix:</b> the answer key and carried stances.</p>
+      </div>
+      <div class="story-card">
+        <p class="story-claim">Expert knowledge, routed</p>
+        <p class="small muted">Questions reach the person who knows, and the lead sees the load.</p>
+        <p class="story-fix"><b>The team's fix:</b> the team lead assigns each group of questions.</p>
+      </div>
+      <div class="story-card">
+        <p class="story-claim">Controlled release</p>
+        <p class="small muted">No answer leaves without a named checker and approver. Holds apply to every draft.</p>
+        <p class="story-fix"><b>The team's fix:</b> the title block on each answer, and plain-language holds.</p>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <div class="cluster" style="justify-content:space-between"><h2 class="panel-title">Where each answer came from, by request</h2><span class="mark">Sample figures</span></div>
+      <div class="legend"><span><i class="seg-carried"></i>Carried from an earlier revision</span><span><i class="seg-updated"></i>Updated by the answer key</span><span><i class="seg-new"></i>Written new</span></div>
+      <div class="reuse" role="list">
+        <div class="reuse-row" role="listitem"><span>Deal Family A 1.0, Bank A</span><div class="reuse-bar" aria-label="0 carried, 0 updated, 40 new"><span class="seg-new" style="width:100%"></span></div></div>
+        <div class="reuse-row" role="listitem"><span>Deal Family B 1.0, Investor A</span><div class="reuse-bar" aria-label="6 carried, 0 updated, 30 new"><span class="seg-carried" style="width:17%"></span><span class="seg-new" style="width:83%"></span></div></div>
+        <div class="reuse-row" role="listitem"><span>Deal Family A 2.0, Bank A</span><div class="reuse-bar" aria-label="24 carried, 16 updated, 2 new"><span class="seg-carried" style="width:57%"></span><span class="seg-updated" style="width:38%"></span><span class="seg-new" style="width:5%"></span></div></div>
+      </div>
+      <p class="small muted">Hours saved: not measured yet. The record can time each request from intake to send once it runs.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<nav class="bbar" aria-label="Screens">
+  <button type="button" data-s="describe" data-opt="describe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M8 12h8M8 16h6"/></svg>Describe</button>
+  <button type="button" data-s="answers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M4 15h16M10 15v4M15 15v4"/></svg>Answers</button>
+  <button type="button" data-s="send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="M3 6l9 7 9-7"/></svg>Send</button>
+  <button type="button" data-s="history" data-opt="history"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>History</button>
+  <button type="button" id="more-btn" aria-expanded="false" aria-controls="more-sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>More</button>
+</nav>
+<div class="more-sheet" id="more-sheet" hidden>
+  <button type="button" data-s="experts" data-opt="experts">Experts</button>
+  <button type="button" data-s="key" data-opt="key">Answer key</button>
+  <button type="button" data-s="leadership" data-opt="leadership">Leadership</button>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var screens = ['describe', 'answers', 'experts', 'send', 'history', 'key', 'leadership'];
+  var OPTIONS = [
+    ['describe', 'Describe the transaction first'],
+    ['intake', 'Intake by upload or email'],
+    ['holds', 'Plain-language holds that clean drafts again'],
+    ['consistency', 'Carried stances within a deal family'],
+    ['key', 'Answer key of what changed'],
+    ['recency', 'Newest file wins'],
+    ['experts', 'Named expert per group, team lead decides'],
+    ['checked', 'Who checked what'],
+    ['ainote', 'Choice to say a tool drafted it'],
+    ['smallfirm', 'A link for a small outside firm'],
+    ['history', 'History of past requests'],
+    ['leadership', 'Leadership view']
+  ];
+
+  function readHash() {
+    var o = {};
+    location.hash.replace(/^#/, '').split('&').forEach(function (p) {
+      var kv = p.split('='); if (kv[0]) o[kv[0]] = decodeURIComponent(kv[1] || '');
+    });
+    return o;
+  }
+  function writeHash(o) {
+    var parts = [];
+    if (o.s) parts.push('s=' + o.s);
+    if (o.t) parts.push('t=' + o.t);
+    history.replaceState(null, '', parts.length ? '#' + parts.join('&') : location.pathname);
+  }
+
+  function show(s) {
+    var all = s === 'all';
+    document.body.classList.toggle('all', all);
+    if (!all && screens.indexOf(s) < 0) s = 'answers';
+    screens.forEach(function (n) {
+      document.getElementById('s-' + n).classList.toggle('on', n === s);
+    });
+    document.querySelectorAll('[data-s]').forEach(function (b) {
+      var on = b.getAttribute('data-s') === s;
+      if (b.classList.contains('tab')) b.setAttribute('aria-selected', on ? 'true' : 'false');
+      else if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    var more = document.getElementById('more-btn');
+    if (['experts', 'key', 'leadership'].indexOf(s) >= 0) more.setAttribute('aria-current', 'page'); else more.removeAttribute('aria-current');
+    document.getElementById('more-sheet').hidden = true;
+    more.setAttribute('aria-expanded', 'false');
+  }
+
+  function setTheme(t) {
+    if (t === 'dark' || t === 'light') root.setAttribute('data-theme', t); else root.removeAttribute('data-theme');
+    var dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    var btn = document.getElementById('theme-btn');
+    btn.textContent = dark ? 'Light' : 'Dark';
+    btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+
+  function apply() {
+    var h = readHash();
+    show(h.s || 'answers');
+    setTheme(h.t);
+  }
+
+  document.addEventListener('click', function (e) {
+    var go = e.target.closest('[data-s], [data-go]');
+    if (go) {
+      var h = readHash(); h.s = go.getAttribute('data-s') || go.getAttribute('data-go');
+      writeHash(h); show(h.s); window.scrollTo(0, 0); return;
+    }
+    var act = e.target.closest('[data-act]');
+    if (act) {
+      var a = act.getAttribute('data-act');
+      var out = act.parentElement.querySelector('.press-answer');
+      if (act.getAttribute('aria-disabled') === 'true') { if (out) out.textContent = act.title; return; }
+      if (a === 'approve') {
+        var card = act.closest('.ans');
+        var cell = card.querySelector('.tb > div:last-child .tb-v');
+        if (cell) { cell.textContent = 'Team lead, today'; cell.classList.remove('wait'); }
+        if (out) out.textContent = 'Approved';
+      } else if (a === 'reject') { if (out) out.textContent = 'Sent back to the drafter'; }
+      else if (a === 'assign') { if (out) out.textContent = 'Assigned now'; }
+      else if (a === 'share') { if (out) out.textContent = 'Link made. Copy it into your email.'; }
+    }
+  });
+
+  document.getElementById('theme-btn').addEventListener('click', function () {
+    var cur = root.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    var h = readHash(); h.t = cur === 'dark' ? 'light' : 'dark'; writeHash(h); setTheme(h.t);
+  });
+
+  var moreBtn = document.getElementById('more-btn');
+  moreBtn.addEventListener('click', function () {
+    var sheet = document.getElementById('more-sheet');
+    sheet.hidden = !sheet.hidden;
+    moreBtn.setAttribute('aria-expanded', sheet.hidden ? 'false' : 'true');
+  });
+
+  /* Answer filters */
+  var chips = document.querySelectorAll('.chip[data-f]');
+  function filterAnswers(f) {
+    chips.forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-f') === f ? 'true' : 'false'); });
+    var shown = 0;
+    document.querySelectorAll('#answers .ans').forEach(function (c) {
+      var ok = f === 'all' || (' ' + c.getAttribute('data-tags') + ' ').indexOf(' ' + f + ' ') >= 0;
+      c.hidden = !ok; if (ok) shown++;
+    });
+    document.getElementById('ans-empty').hidden = shown > 0;
+  }
+  chips.forEach(function (c) { c.addEventListener('click', function () { filterAnswers(c.getAttribute('data-f')); }); });
+  document.getElementById('ans-clear').addEventListener('click', function () { filterAnswers('all'); });
+
+  /* History filters */
+  var hsel = document.querySelectorAll('[data-hf]');
+  function filterHistory() {
+    var shown = 0;
+    document.querySelectorAll('#htable tbody tr').forEach(function (r) {
+      var ok = true;
+      hsel.forEach(function (s) { var v = s.value; if (v && r.getAttribute('data-' + s.getAttribute('data-hf')) !== v) ok = false; });
+      r.hidden = !ok; if (ok) shown++;
+    });
+    document.getElementById('h-empty').hidden = shown > 0;
+    document.querySelector('#htable thead').hidden = shown === 0;
+  }
+  hsel.forEach(function (s) { s.addEventListener('change', filterHistory); });
+  document.getElementById('h-clear').addEventListener('click', function () { hsel.forEach(function (s) { s.value = ''; }); filterHistory(); });
+
+  /* Holds */
+  document.getElementById('add-hold').addEventListener('click', function () {
+    var inp = this.parentElement.querySelector('input');
+    document.getElementById('hold-answer').textContent = inp.value.trim()
+      ? 'Hold added. Every draft is cleaned again; changed answers are flagged for a look.'
+      : 'Write the hold first, in plain words.';
+  });
+
+  /* Options shown: one box per meeting idea */
+  var panel = document.getElementById('opts-panel');
+  OPTIONS.forEach(function (o) {
+    var l = document.createElement('label');
+    l.innerHTML = '<input type="checkbox" checked data-opt-toggle="' + o[0] + '"><span>' + o[1] + '</span>';
+    panel.appendChild(l);
+  });
+  panel.addEventListener('change', function (e) {
+    var k = e.target.getAttribute('data-opt-toggle'); if (!k) return;
+    document.querySelectorAll('[data-opt="' + k + '"]').forEach(function (el) { el.hidden = !e.target.checked; });
+    if (!e.target.checked && document.getElementById('s-' + k) && document.getElementById('s-' + k).classList.contains('on')) {
+      var h = readHash(); h.s = 'answers'; writeHash(h); show('answers');
+    }
+  });
+
+  window.addEventListener('hashchange', apply);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { setTheme(readHash().t); });
+  apply();
+})();
+</script>
+</body>
+</html>
