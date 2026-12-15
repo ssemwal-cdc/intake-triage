@@ -1,0 +1,1021 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KYC request walkthrough</title>
+<style>
+:root {
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px;
+  --radius: 8px;
+  --surface: #EDF1EF; --panel: #FFFFFF; --panel-2: #F5F8F6; --line: #CFD8D4; --line-2: #E2E8E5;
+  --text: #15201C; --text-2: #4A5853; --text-3: #66736E;
+  --lead: #1D3FA8; --lead-soft: #E2E8FA; --lead-ink: #FFFFFF;
+  --lender: #6A2C9B; --lender-soft: #F1E6F8; --lender-ink: #FFFFFF;
+  --ok: #1B6A39; --ok-soft: #DFF0E5;
+  --warn: #7F5200; --warn-soft: #FAEDCF;
+  --bad: #A2251E; --bad-soft: #F7E0DE;
+  --note: #5A4A00; --note-soft: #FFF6C9;
+  --paper: #FFFFFF; --paper-ink: #1E2421; --mark: #FCE7A6;
+  --seat: var(--lead); --seat-soft: var(--lead-soft); --seat-ink: var(--lead-ink);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface: #0F1513; --panel: #161E1B; --panel-2: #1B2521; --line: #2F3C37; --line-2: #24302B;
+    --text: #E4EBE8; --text-2: #A6B3AE; --text-3: #8D9A95;
+    --lead: #93ADFF; --lead-soft: #1C2748; --lead-ink: #0B1330;
+    --lender: #D3A6F5; --lender-soft: #2C1E3B; --lender-ink: #1E0F2C;
+    --ok: #82D6A0; --ok-soft: #173023; --warn: #F0C36A; --warn-soft: #33270E;
+    --bad: #F3A097; --bad-soft: #3A1B19; --note: #F5E08A; --note-soft: #2E2A12;
+    --paper: #E9ECEA; --paper-ink: #1E2421; --mark: #F3D77A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --surface: #0F1513; --panel: #161E1B; --panel-2: #1B2521; --line: #2F3C37; --line-2: #24302B;
+  --text: #E4EBE8; --text-2: #A6B3AE; --text-3: #8D9A95;
+  --lead: #93ADFF; --lead-soft: #1C2748; --lead-ink: #0B1330;
+  --lender: #D3A6F5; --lender-soft: #2C1E3B; --lender-ink: #1E0F2C;
+  --ok: #82D6A0; --ok-soft: #173023; --warn: #F0C36A; --warn-soft: #33270E;
+  --bad: #F3A097; --bad-soft: #3A1B19; --note: #F5E08A; --note-soft: #2E2A12;
+  --paper: #E9ECEA; --paper-ink: #1E2421; --mark: #F3D77A;
+  color-scheme: dark;
+}
+body[data-seat="lender"] { --seat: var(--lender); --seat-soft: var(--lender-soft); --seat-ink: var(--lender-ink); }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--surface); color: var(--text);
+  font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  overflow-x: hidden;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--seat); outline-offset: 2px; }
+h1, h2, h3, p { margin: 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.stack { display: flex; flex-direction: column; gap: var(--space-3); }
+.stack.tight { gap: var(--space-1); min-width: 0; }
+.cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+svg.i { width: 1.125rem; height: 1.125rem; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Banner and top bar */
+.sample { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); padding: var(--space-1) var(--space-4); background: var(--note-soft); color: var(--note); font-size: .8125rem; border-bottom: 1px dashed var(--note); }
+.sample strong { font-weight: 650; }
+.jserr { padding: var(--space-2) var(--space-4); background: var(--bad-soft); color: var(--bad); font-size: .875rem; }
+.top { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4); background: var(--panel); border-top: 4px solid var(--seat); border-bottom: 1px solid var(--line); position: relative; }
+.brand { display: flex; align-items: center; gap: var(--space-2); font-weight: 650; white-space: nowrap; }
+.brand svg { color: var(--seat); }
+.seats { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius); padding: 2px; gap: 2px; background: var(--panel-2); min-width: 0; }
+.seats button { border: 0; background: transparent; padding: var(--space-1) var(--space-3); border-radius: 6px; font-size: .875rem; white-space: nowrap; color: var(--text-2); }
+.seats button[data-arg="lead"][aria-pressed="true"] { background: var(--lead); color: var(--lead-ink); }
+.seats button[data-arg="lender"][aria-pressed="true"] { background: var(--lender); color: var(--lender-ink); }
+.seat-short { display: none; }
+.tools { margin-inline-start: auto; display: flex; align-items: center; gap: var(--space-2); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 2.25rem; padding: var(--space-1) var(--space-3); border-radius: var(--radius); border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: .875rem; font-weight: 550; white-space: nowrap; }
+.btn:hover { border-color: var(--text-3); }
+.btn.primary { background: var(--seat); border-color: var(--seat); color: var(--seat-ink); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.quiet { border-color: transparent; background: transparent; color: var(--text-2); }
+.btn.quiet:hover { background: var(--panel-2); }
+.btn.icon { padding: var(--space-1) var(--space-2); }
+.btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+.btn.small { min-height: 2rem; padding: 2px var(--space-2); font-size: .8125rem; }
+.btn.ok { color: var(--ok); }
+.btn.bad { color: var(--bad); }
+.only-wide { display: inline-flex; }
+
+.menu { position: absolute; z-index: 30; top: calc(100% + 4px); right: var(--space-4); width: min(20rem, calc(100vw - 32px)); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
+.menu[hidden] { display: none; }
+.menu fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.menu legend { font-size: .8125rem; color: var(--text-2); padding: 0 0 var(--space-1); }
+.menu label { display: flex; gap: var(--space-2); align-items: flex-start; font-size: .875rem; }
+.menu input { accent-color: var(--seat); margin-top: 3px; }
+
+/* Guide */
+.guide { background: var(--panel); border-bottom: 1px solid var(--line); padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+.rail { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: var(--space-1); }
+.rail button { width: 100%; min-height: 1.5rem; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; border: 0; background: transparent; padding: 0; text-align: left; color: var(--text-3); font-size: .75rem; line-height: 1.3; }
+.rail .bar { display: block; width: 100%; height: 4px; border-radius: 2px; background: var(--line); }
+.rail li[data-seat="lead"] .done .bar, .rail li[data-seat="lead"] .cur .bar { background: var(--lead); }
+.rail li[data-seat="lender"] .done .bar, .rail li[data-seat="lender"] .cur .bar { background: var(--lender); }
+.rail .cur { color: var(--text); font-weight: 650; }
+.rail .cur .bar { height: 6px; margin-top: -1px; }
+.rail .who { font-weight: 400; }
+.grow { display: flex; align-items: center; gap: var(--space-4); }
+.g-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.g-count { font-size: .8125rem; color: var(--text-2); }
+.g-title { font-size: 1.125rem; font-weight: 650; }
+.g-task { font-size: .875rem; color: var(--text-2); max-width: 70ch; }
+.g-state { font-size: .8125rem; color: var(--ok); display: inline-flex; gap: var(--space-1); align-items: center; }
+.g-state.auto { color: var(--text-2); }
+.g-ctl { display: flex; align-items: center; gap: var(--space-2); }
+.btn.next.ready { outline: 3px solid var(--seat-soft); outline-offset: 1px; }
+.explore-bar { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; font-size: .875rem; color: var(--text-2); }
+
+/* Shell */
+.shell { display: grid; grid-template-columns: 13rem minmax(0, 1fr) 18rem; max-width: 90rem; margin: 0 auto; min-height: 60dvh; }
+.shell.no-tape { grid-template-columns: 13rem minmax(0, 1fr); }
+.side { padding: var(--space-4) var(--space-3); display: flex; flex-direction: column; gap: var(--space-1); border-right: 1px solid var(--line-2); }
+.side .room { font-size: .8125rem; color: var(--text-2); padding: 0 var(--space-2) var(--space-2); }
+.navbtn { display: flex; align-items: center; gap: var(--space-2); width: 100%; border: 0; background: transparent; padding: var(--space-2); border-radius: var(--radius); text-align: left; color: var(--text-2); font-size: .9375rem; }
+.navbtn:hover { background: var(--panel); }
+.navbtn[aria-current="page"] { background: var(--seat-soft); color: var(--text); font-weight: 600; }
+.navbtn .count { margin-inline-start: auto; min-width: 1.5rem; padding: 0 6px; border-radius: 999px; background: var(--seat); color: var(--seat-ink); font-size: .75rem; text-align: center; font-weight: 650; }
+main { padding: var(--space-6) var(--space-6) var(--space-8); min-width: 0; display: flex; flex-direction: column; gap: var(--space-5); }
+main:focus { outline: none; }
+.tape { border-left: 1px solid var(--line-2); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.tape[hidden] { display: none; }
+.tape h2 { font-size: .9375rem; font-weight: 650; }
+.tape ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.tape li { display: grid; grid-template-columns: 3rem 1fr; gap: var(--space-2); font-size: .8125rem; color: var(--text-2); }
+.tape li.fresh { color: var(--text); }
+.tape time { color: var(--text-3); font-variant-numeric: tabular-nums; }
+.tabbar { display: none; }
+
+/* Common content */
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3) var(--space-6); }
+.head .stack { gap: var(--space-1); flex: 1 1 22rem; min-width: 0; }
+h1 { font-size: 1.5rem; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; }
+.meta { color: var(--text-2); font-size: .875rem; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.anno { border: 1.5px dashed var(--note); background: var(--note-soft); color: var(--note); border-radius: var(--radius); padding: var(--space-2) var(--space-3); font-size: .8125rem; }
+.anno b { font-weight: 650; }
+.annos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: var(--space-2); }
+body.no-notes .anno, body.no-notes .annos { display: none; }
+.banner { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: var(--warn-soft); color: var(--warn); font-size: .875rem; }
+.banner p { flex: 1 1 16rem; }
+.empty { padding: var(--space-8) var(--space-4); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+.chip { display: inline-flex; align-items: center; gap: var(--space-1); padding: 2px var(--space-2); border-radius: 999px; font-size: .8125rem; background: var(--panel-2); border: 1px solid var(--line); color: var(--text-2); white-space: nowrap; }
+.chip.seat { background: var(--seat-soft); border-color: transparent; color: var(--text); }
+
+/* Requests inbox */
+.inbox { list-style: none; margin: 0; padding: 0; overflow: hidden; }
+.inbox li + li { border-top: 1px solid var(--line-2); }
+.req { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-4); width: 100%; padding: var(--space-4); text-align: left; border: 0; background: transparent; }
+button.req:hover { background: var(--panel-2); }
+.req .t { font-weight: 600; }
+.req .s { color: var(--text-2); font-size: .875rem; grid-column: 1; }
+.req .r { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-size: .8125rem; color: var(--text-2); }
+.req.new { border-left: 4px solid var(--lead); }
+.req.past .t { font-weight: 500; color: var(--text-2); }
+.newdot { display: inline-block; width: .5rem; height: .5rem; border-radius: 50%; background: var(--lead); margin-inline-end: var(--space-2); vertical-align: middle; }
+
+/* Request: counter */
+.counter { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); padding: var(--space-4); }
+.count-big { display: flex; align-items: baseline; gap: var(--space-2); }
+.count-big b { font-size: 2.5rem; line-height: 1; font-weight: 750; font-variant-numeric: tabular-nums; color: var(--seat); min-width: 2.2ch; text-align: right; }
+.count-big span { color: var(--text-2); font-size: .9375rem; }
+.count-big.zero b { color: var(--ok); }
+.prog { flex: 1 1 12rem; display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--line-2); min-width: 8rem; }
+.prog i { display: block; height: 100%; }
+.prog .p-ok { background: var(--ok); } .prog .p-ed { background: var(--lead); } .prog .p-rj { background: var(--bad); } .prog .p-at { background: var(--warn); }
+.press-msg { font-size: .8125rem; color: var(--ok); min-height: 1.2em; flex-basis: 100%; }
+.press-msg:focus { outline: none; }
+.filters { display: flex; gap: var(--space-1); flex-wrap: wrap; }
+.filters button { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 2px var(--space-3); font-size: .8125rem; color: var(--text-2); min-height: 2rem; }
+.filters button[aria-pressed="true"] { background: var(--text); color: var(--panel); border-color: var(--text); }
+
+/* Request: lines */
+.lines { list-style: none; margin: 0; padding: 0; background: var(--panel-2); overflow: hidden; }
+.line { display: grid; grid-template-columns: 2rem minmax(0, 1fr) 15rem max-content; gap: var(--space-2) var(--space-4); padding: var(--space-4); align-items: start; border-top: 1px solid var(--line-2); }
+.lines li:first-child .line { border-top: 0; }
+.line[data-st="open"] { background: var(--panel); }
+.mk { width: 1.75rem; height: 1.75rem; border-radius: 50%; display: grid; place-items: center; font-size: .75rem; font-weight: 650; border: 2px solid var(--line); color: var(--text-2); background: var(--panel); font-variant-numeric: tabular-nums; }
+.mk svg.i { width: 1rem; height: 1rem; stroke-width: 2.5; }
+.line[data-st="approved"] .mk { background: var(--ok); border-color: var(--ok); color: var(--panel); }
+.line[data-st="edited"] .mk { background: var(--lead); border-color: var(--lead); color: var(--panel); }
+.line[data-st="rejected"] .mk { background: var(--panel); border-color: var(--bad); color: var(--bad); border-style: dashed; }
+.line[data-st="attached"] .mk { background: var(--warn); border-color: var(--warn); color: var(--panel); }
+.q { font-size: .8125rem; color: var(--text-2); }
+.a { font-weight: 550; overflow-wrap: anywhere; }
+.a.none { color: var(--text-3); font-weight: 400; }
+.line[data-st="rejected"] .a { text-decoration: line-through; color: var(--text-3); font-weight: 400; }
+.why { font-size: .8125rem; color: var(--warn); display: flex; gap: var(--space-1); }
+.why svg { margin-top: 1px; }
+.why.bad { color: var(--bad); }
+.follow { font-size: .8125rem; color: var(--bad); font-weight: 550; }
+.changed { font-size: .8125rem; color: var(--text-2); }
+.changed summary { cursor: pointer; color: var(--lead); }
+.src { display: inline-flex; align-items: flex-start; gap: var(--space-1); border: 0; background: transparent; padding: 0; text-align: left; color: var(--seat); font-size: .8125rem; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.src svg { margin-top: 2px; }
+.nosrc { font-size: .8125rem; color: var(--bad); }
+.conf { display: flex; align-items: center; gap: var(--space-2); font-size: .8125rem; color: var(--text-2); margin-top: var(--space-1); }
+.bars { display: inline-flex; gap: 2px; }
+.bars i { width: 6px; height: 12px; border-radius: 1px; background: var(--line); }
+.bars[data-c="high"] i { background: var(--ok); }
+.bars[data-c="med"] i:nth-child(-n+2) { background: var(--warn); }
+.bars[data-c="low"] i:first-child { background: var(--bad); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-1); justify-content: flex-end; }
+.drawer { grid-column: 2 / -1; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius); background: var(--panel-2); border: 1px solid var(--line); min-width: 0; }
+.drawer h3 { font-size: .875rem; font-weight: 650; }
+.drawer textarea { width: 100%; min-height: 4.5rem; padding: var(--space-2); border-radius: 6px; border: 1px solid var(--line); background: var(--panel); resize: vertical; }
+.drawer .hint { font-size: .8125rem; color: var(--text-2); }
+.drawer label { display: flex; gap: var(--space-2); align-items: flex-start; font-size: .875rem; }
+.drawer input { accent-color: var(--seat); margin-top: 4px; }
+.drawer fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.excerpts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: var(--space-3); }
+.excerpt { background: var(--paper); color: var(--paper-ink); border-radius: 6px; padding: var(--space-3); border: 1px solid var(--line); font: .9375rem/1.6 Charter, "Iowan Old Style", "Palatino Linotype", Georgia, serif; }
+.excerpt .from { font: .75rem/1.4 system-ui, sans-serif; color: #4F5B56; margin-bottom: var(--space-1); }
+.excerpt mark { background: var(--mark); color: inherit; padding: 0 2px; border-radius: 2px; }
+.files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.file { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; flex-wrap: wrap; }
+.file span { flex: 1 1 12rem; font-size: .875rem; overflow-wrap: anywhere; }
+
+/* Release */
+.release { padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); scroll-margin-top: var(--space-4); }
+.release h2 { font-size: 1.125rem; font-weight: 650; }
+.rel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: var(--space-4); }
+.rel-grid fieldset { border: 1px solid var(--line-2); border-radius: var(--radius); margin: 0; padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.rel-grid legend { font-size: .875rem; font-weight: 650; padding: 0 var(--space-1); }
+.rel-grid label { display: flex; gap: var(--space-2); align-items: flex-start; font-size: .875rem; }
+.rel-grid label.col { flex-direction: column; gap: var(--space-1); }
+.rel-grid input { accent-color: var(--seat); margin-top: 4px; }
+.rel-grid select { padding: var(--space-1) var(--space-2); border-radius: 6px; border: 1px solid var(--line); background: var(--panel); min-height: 2.25rem; }
+.rel-grid .sub { font-size: .8125rem; color: var(--text-2); }
+.wm-prev { position: relative; height: 4.5rem; border-radius: 6px; background: var(--paper); overflow: hidden; border: 1px solid var(--line); }
+.wm-prev span { position: absolute; inset: 0; display: grid; place-items: center; transform: rotate(-6deg); color: rgba(106, 44, 155, .5); font-size: .75rem; font-weight: 650; white-space: nowrap; }
+.rel-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.rel-done { color: var(--ok); font-size: .9375rem; font-weight: 600; display: inline-flex; gap: var(--space-1); align-items: center; }
+.reason { font-size: .8125rem; color: var(--text-2); }
+.summary-list { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-1) var(--space-4); font-size: .875rem; }
+.summary-list dt { color: var(--text-2); }
+.summary-list dd { margin: 0; overflow-wrap: anywhere; }
+
+/* Lender */
+.nda { max-width: 40rem; padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
+.terms { max-height: 13rem; overflow: auto; overscroll-behavior: contain; padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--paper-ink); font: .9375rem/1.6 Charter, "Iowan Old Style", Georgia, serif; display: flex; flex-direction: column; gap: var(--space-2); }
+.nda label { display: flex; gap: var(--space-2); align-items: flex-start; }
+.nda input { accent-color: var(--lender); margin-top: 5px; }
+.pack { list-style: none; margin: 0; padding: 0; }
+.pack li { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--line-2); align-items: start; }
+.pack li:first-child { border-top: 0; }
+.pack .n { color: var(--text-3); font-size: .8125rem; font-variant-numeric: tabular-nums; padding-top: 2px; }
+.pack .later { color: var(--bad); font-size: .875rem; display: inline-flex; gap: var(--space-1); align-items: center; }
+
+/* Document viewer */
+.viewer { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: var(--space-5); align-items: start; }
+.page { position: relative; overflow: hidden; background: var(--paper); color: var(--paper-ink); border-radius: 4px; box-shadow: 0 2px 12px rgba(0,0,0,.14); padding: var(--space-8) var(--space-6); min-height: 32rem; font: 1rem/1.6 Charter, "Iowan Old Style", Georgia, serif; display: flex; flex-direction: column; gap: var(--space-4); }
+.page h2 { font-size: 1.25rem; }
+.page .small { font-size: .8125rem; color: #4F5B56; font-family: system-ui, sans-serif; }
+.wm { position: absolute; inset: -40%; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 3.5rem 2.5rem; transform: rotate(-24deg); pointer-events: none; user-select: none; }
+.wm span { color: rgba(106, 44, 155, .17); font: 600 .875rem/1 system-ui, sans-serif; white-space: nowrap; }
+.tree { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); font-family: system-ui, sans-serif; font-size: .8125rem; }
+.tree .row { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: center; }
+.node { border: 1.5px solid #3A4642; border-radius: 4px; padding: var(--space-2) var(--space-3); background: #fff; text-align: center; min-width: 8rem; }
+.node b { display: block; }
+.node.note3 { border-style: dashed; }
+.edge { width: 2px; height: 1.25rem; background: #3A4642; }
+.fakeline { height: .6rem; border-radius: 3px; background: #DCE2DF; }
+.side-panel { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+.side-panel h2 { font-size: 1rem; font-weight: 650; }
+.side-panel textarea { width: 100%; min-height: 6rem; padding: var(--space-2); border-radius: 6px; border: 1px solid var(--line); background: var(--panel); resize: vertical; }
+.lock { display: flex; gap: var(--space-2); font-size: .8125rem; color: var(--text-2); }
+
+/* Questions */
+.qcard { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+.qtext { font-size: 1.0625rem; font-weight: 550; }
+.draft { border-left: 3px solid var(--seat); padding: var(--space-2) var(--space-3); background: var(--panel-2); border-radius: 0 6px 6px 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.draft textarea { width: 100%; min-height: 5rem; padding: var(--space-2); border-radius: 6px; border: 1px solid var(--line); background: var(--panel); }
+.sent { color: var(--ok); font-size: .875rem; font-weight: 550; display: inline-flex; gap: var(--space-1); align-items: center; }
+.answer { border-left: 3px solid var(--lead); padding: var(--space-2) var(--space-3); background: var(--panel-2); border-radius: 0 6px 6px 0; }
+.waiting { color: var(--text-2); font-size: .875rem; display: inline-flex; gap: var(--space-1); align-items: center; }
+
+/* Audit */
+.auditlist { list-style: none; margin: 0; padding: 0; }
+.auditlist li { display: grid; grid-template-columns: 4rem 13rem minmax(0, 1fr); gap: var(--space-1) var(--space-4); padding: var(--space-2) var(--space-4); border-top: 1px solid var(--line-2); font-size: .875rem; align-items: baseline; }
+.auditlist li:first-child { border-top: 0; }
+.auditlist time { font-variant-numeric: tabular-nums; color: var(--text-3); }
+.who-tag { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-2); }
+.who-tag::before { content: ""; width: .625rem; height: .625rem; border-radius: 2px; background: var(--text-3); flex: none; }
+.who-tag[data-w="lead"]::before { background: var(--lead); }
+.who-tag[data-w="lender"]::before { background: var(--lender); border-radius: 50%; }
+.who-tag[data-w="index"]::before { background: transparent; border: 2px solid var(--text-3); }
+
+/* Index */
+.docs { list-style: none; margin: 0; padding: 0; }
+.docs li { display: grid; grid-template-columns: minmax(0, 1fr) 14rem 7rem; gap: var(--space-1) var(--space-4); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--line-2); font-size: .875rem; align-items: baseline; }
+.docs li:first-child { border-top: 0; }
+.docs .old { color: var(--text-3); }
+
+@media (max-width: 75rem) {
+  .shell, .shell.no-tape { grid-template-columns: 12rem minmax(0, 1fr); }
+  .tape { display: none; }
+  .line { grid-template-columns: 2rem minmax(0, 1fr) 13rem; }
+  .line .acts { grid-column: 2 / -1; justify-content: flex-start; }
+  .viewer { grid-template-columns: 1fr; }
+}
+@media (max-width: 47.5rem) {
+  .brand-name, .only-wide { display: none; }
+  .seat-long { display: none; }
+  .seat-short { display: inline; }
+  .top { padding: var(--space-2) var(--space-3); gap: var(--space-2); }
+  .shell, .shell.no-tape { display: block; }
+  .side { display: none; }
+  main { padding: var(--space-4) var(--space-4) calc(var(--guide-h, 10rem) + 3.5rem + var(--space-4)); gap: var(--space-4); }
+  .btn, .btn.small, .filters button, .seats button { min-height: 44px; }
+  .btn.icon { min-width: 44px; }
+  .src { min-height: 44px; align-items: center; }
+  .drawer label, .rel-grid label, .nda label, .menu label { min-height: 44px; align-items: center; }
+  .rel-grid label.col { align-items: stretch; }
+  .rel-grid select { min-height: 44px; }
+  input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin: 0; flex: none; }
+  .guide { position: fixed; z-index: 20; left: 0; right: 0; bottom: calc(3.5rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); border-bottom: 0; padding: var(--space-2) var(--space-3); gap: var(--space-2); box-shadow: 0 -4px 12px rgba(0,0,0,.08); }
+  .rail { display: none; }
+  .grow { gap: var(--space-2); }
+  .g-title { font-size: 1rem; }
+  .g-task { font-size: .8125rem; }
+  .guide .back-label { display: none; }
+  .tabbar { display: flex; position: fixed; z-index: 21; left: 0; right: 0; bottom: 0; height: calc(3.5rem + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--panel); border-top: 1px solid var(--line); }
+  .tabbar .navbtn { flex: 1; flex-direction: column; gap: 0; justify-content: center; font-size: .6875rem; border-radius: 0; padding: var(--space-1); text-align: center; position: relative; }
+  .tabbar .navbtn .count { position: absolute; top: 4px; left: calc(50% + 6px); margin: 0; min-width: 1.1rem; font-size: .625rem; }
+  h1 { font-size: 1.25rem; }
+  .line { grid-template-columns: 1.75rem minmax(0, 1fr); padding: var(--space-3); }
+  .line > .srccol, .line .acts, .drawer { grid-column: 2 / -1; }
+  .count-big b { font-size: 2rem; }
+  .auditlist li { grid-template-columns: 3.25rem minmax(0, 1fr); }
+  .auditlist li .what { grid-column: 2; }
+  .docs li { grid-template-columns: minmax(0, 1fr); }
+  .page { padding: var(--space-5) var(--space-4); min-height: 24rem; }
+  .pack li { grid-template-columns: 1.5rem minmax(0, 1fr); }
+  .pack li > :last-child { grid-column: 2; }
+  .nda { padding: var(--space-4); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .line, .btn, .navbtn { transition: background-color .15s ease, border-color .15s ease; }
+}
+@media (forced-colors: active) {
+  .prog i, .bars i, .rail .bar, .mk { forced-color-adjust: none; }
+}
+</style>
+</head>
+<body data-seat="lead">
+<noscript><p style="padding:16px">This walkthrough needs JavaScript. Turn it on to click through the story.</p></noscript>
+<div id="jserr" class="jserr" role="alert" hidden></div>
+<div class="sample"><span><strong>Sample.</strong> Every party, figure, date and document here is fictional.</span><span>Designer kind: directed. Direction: one clickable walkthrough of a single story.</span></div>
+<header class="top">
+  <div class="brand"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg><span class="brand-name">Deal room</span></div>
+  <div class="seats" role="group" aria-label="Seat">
+    <button data-act="seat" data-arg="lead" aria-pressed="true"><span class="seat-long">Capital Markets lead</span><span class="seat-short">Lead</span></button>
+    <button data-act="seat" data-arg="lender" aria-pressed="false"><span class="seat-long">Lender: Bank A</span><span class="seat-short">Bank A</span></button>
+  </div>
+  <div class="tools">
+    <button class="btn quiet only-wide" data-act="mode" id="modeBtn">Free explore</button>
+    <button class="btn quiet icon only-wide" data-act="theme" id="themeBtn" aria-label="Switch theme"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+    <button class="btn quiet" data-act="reset"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg>Reset</button>
+    <button class="btn quiet icon" data-act="menu" id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Options"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+  </div>
+  <div class="menu" id="menu" hidden>
+    <fieldset><legend>Walkthrough</legend>
+      <label><input type="radio" name="m-mode" value="guided" data-chg="mode">Guided, step by step</label>
+      <label><input type="radio" name="m-mode" value="explore" data-chg="mode">Free explore</label>
+    </fieldset>
+    <fieldset><legend>Theme</legend>
+      <label><input type="radio" name="m-theme" value="system" data-chg="theme">Match the device</label>
+      <label><input type="radio" name="m-theme" value="light" data-chg="theme">Light</label>
+      <label><input type="radio" name="m-theme" value="dark" data-chg="theme">Dark</label>
+    </fieldset>
+    <fieldset><legend>Design options (untick to hide one)</legend>
+      <label><input type="checkbox" data-chg="opt" value="tape" checked>Live activity column (wide screens)</label>
+      <label><input type="checkbox" data-chg="opt" value="bulk" checked>Approve all High lines in one press</label>
+      <label><input type="checkbox" data-chg="opt" value="notes" checked>Today and New notes</label>
+    </fieldset>
+  </div>
+</header>
+<section class="guide" id="guide" aria-label="Walkthrough guide"></section>
+<div class="shell" id="shell">
+  <nav class="side" id="side" aria-label="Room"></nav>
+  <main id="main" tabindex="-1"></main>
+  <aside class="tape" id="tape" aria-label="Activity"></aside>
+</div>
+<nav class="tabbar" id="tabbar" aria-label="Room, phone"></nav>
+
+<script>
+"use strict";
+(function () {
+  const errBox = document.getElementById("jserr");
+  window.addEventListener("error", (e) => { errBox.hidden = false; errBox.textContent = "Script error in this mockup: " + (e.message || "unknown"); });
+})();
+
+const I = {
+  check: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>',
+  x: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  pen: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  clip: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L14 7"/></svg>',
+  doc: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>',
+  inbox: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg>',
+  index: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg>',
+  qa: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  log: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>',
+  pack: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>',
+  lock: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  later: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4h4"/></svg>',
+  warn: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>',
+  left: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+  right: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+};
+
+/* ---------- Fixed sample data ---------- */
+const DOCS = {
+  d1: { name: "Certificate of formation", topic: "Entity and KYC", scope: "Borrower Entity A LLC", date: "Mar 2019" },
+  d2: { name: "Operating agreement (amended)", topic: "Entity and KYC", scope: "Borrower Entity A LLC", date: "Jun 2024" },
+  d3: { name: "Form W-9", topic: "Tax", scope: "Borrower Entity A LLC", date: "Jan 2025" },
+  d4: { name: "Ownership chart v6", topic: "Entity and KYC", scope: "Group", date: "Mar 2026", old: true },
+  d5: { name: "Ownership chart v7", topic: "Entity and KYC", scope: "Group", date: "Oct 2026" },
+  d6: { name: "Incumbency certificate", topic: "Entity and KYC", scope: "Borrower Entity A LLC", date: "Nov 2026" },
+  d7: { name: "ID record, signatory 1", topic: "Signer IDs", scope: "Signatory 1", date: "Valid to 2029" },
+  d8: { name: "ID record, signatory 2", topic: "Signer IDs", scope: "Signatory 2", date: "Expired Aug 2026" },
+  d9: { name: "Certificate of good standing", topic: "Entity and KYC", scope: "Borrower Entity A LLC", date: "Nov 2026" },
+  d10: { name: "Sanctions screening attestation", topic: "Compliance", scope: "Group", date: "Nov 2026" },
+  d11: { name: "Equity commitment summary", topic: "Financial", scope: "Fund I LP", date: "Feb 2026" },
+  d12: { name: "Power agreement summary", topic: "Power and interconnection", scope: "DFW III", date: "Jul 2025" },
+  d13: { name: "Lease abstract, building 2", topic: "Leases", scope: "ORD I", date: "May 2026" },
+  d15: { name: "Fund I partnership agreement summary", topic: "Entity and KYC", scope: "Fund I LP", date: "Jan 2026" },
+};
+const NEW_FILES = [
+  { id: "d14", name: "Audited financial statements FY2025", file: "Audited financial statements FY2025.pdf", pages: 48, topic: "Financial", scope: "Borrower Entity A LLC", date: "Apr 2026" },
+  { id: "d16", name: "Management accounts Q3 2026", file: "Management accounts Q3 2026.pdf", pages: 12, topic: "Financial", scope: "Borrower Entity A LLC", date: "Oct 2026" },
+];
+const LINES = [
+  { q: "Legal name of the borrower", draft: "Borrower Entity A LLC", src: "d1", loc: "page 1", conf: "high", ex: 'The name of the limited liability company is <mark>Borrower Entity A LLC</mark>.' },
+  { q: "Jurisdiction and date of formation", draft: "Delaware, formed 12 March 2019", src: "d1", loc: "page 1", conf: "high", ex: 'Filed with the Secretary of State of the State of <mark>Delaware</mark> on <mark>12 March 2019</mark>.' },
+  { q: "Principal business address", draft: "100 Sample Way, Suite 400, Example City, ST 00000", src: "d2", loc: "section 1.4", conf: "high", ex: 'The principal office of the Company shall be at <mark>100 Sample Way, Suite 400, Example City</mark>.' },
+  { q: "Taxpayer ID (from Form W-9)", draft: "On file. Last four digits 0000", src: "d3", loc: "part I", conf: "high", ex: 'Employer identification number: <mark>XX-XXX0000</mark> (sample).' },
+  { q: "Ownership structure chart", draft: "Ownership chart v7, October 2026 (attached)", src: "d5", loc: "page 1", conf: "high", ex: 'Group structure as at <mark>October 2026</mark>. Supersedes v6.' },
+  { q: "Beneficial owners with 25% or more", draft: "Fund I LP (62%), Partner B Holdings LP (38%)", src: "d4", loc: "page 1", conf: "med",
+    why: "Two chart versions disagree. This draft read v6 (March 2026). v7 (October 2026) shows 58% and 42%.",
+    ex: 'Fund I LP: <mark>62%</mark>. Partner B Holdings LP: <mark>38%</mark>.', ex2: { src: "d5", text: 'Fund I LP: <mark>58%</mark> (note 3). Partner B Holdings LP: <mark>42%</mark>.' },
+    fix: "Fund I LP (58%, with its parallel fund), Partner B Holdings LP (42%)" },
+  { q: "Control person", draft: "Chief Financial Officer of the managing member", src: "d6", loc: "section 2", conf: "high", ex: 'The officer with control is the <mark>Chief Financial Officer</mark> of the managing member.' },
+  { q: "Authorized signatories", draft: "Signatory 1 (CFO) and signatory 2 (General Counsel)", src: "d6", loc: "section 3", conf: "high", ex: 'Each of <mark>signatory 1</mark> and <mark>signatory 2</mark> may sign alone.' },
+  { q: "Photo ID, signatory 1", draft: "Government ID on file, valid to 2029", src: "d7", loc: "record", conf: "high", ex: 'ID held for signatory 1. Valid to <mark>2029</mark>. Image not shown in this view.' },
+  { q: "Photo ID, signatory 2", draft: "Government ID on file, valid to August 2026", src: "d8", loc: "record", conf: "low",
+    why: "The only ID on file for signatory 2 expired in August 2026.", ex: 'ID held for signatory 2. Valid to <mark>August 2026</mark>.' },
+  { q: "Audited financial statements, latest year", draft: "", src: null, loc: "", conf: "none", why: "No document in the index matches this line." },
+  { q: "Certificate of good standing", draft: "Delaware, dated 20 November 2026", src: "d9", loc: "page 1", conf: "high", ex: 'The company is in <mark>good standing</mark> as of <mark>20 November 2026</mark>.' },
+  { q: "Sanctions screening", draft: "No matches against listed sanctions programs, screened November 2026", src: "d10", loc: "page 1", conf: "high", ex: 'Screening returned <mark>no matches</mark>. Date of screening: <mark>November 2026</mark>.' },
+  { q: "Source of funds", draft: "Equity from Fund I LP under its 2026 commitment. No third-party loans to the borrower.", src: "d11", loc: "section 1", conf: "med",
+    why: "Read from a summary, not the signed commitment letter.", ex: 'Funding is by <mark>equity from Fund I LP</mark> under the 2026 commitment.' },
+];
+const CONF_WORD = { high: "High", med: "Medium", low: "Low", none: "No match" };
+const QUESTION = "Does the 58% held by Fund I LP include its parallel fund?";
+const ANSWER = "Yes. The 58% combines Fund I LP (51%) and Fund I Parallel LP (7%). Both have the same general partner. See note 3 of Ownership chart v7.";
+const LENDER_SEAT = "Lender: Bank A, KYC analyst";
+
+/* ---------- Story state (one object, snapshotted at each step) ---------- */
+function seed() {
+  return {
+    clock: 12,
+    requestOpened: false,
+    lines: LINES.map((l, i) => ({ id: i + 1, status: "open", text: l.draft, src: l.src, editText: l.draft, rejectWhy: "old", rejectFollow: true, follow: "", attached: null })),
+    added: [],
+    rel: { days: 30, watermark: true, viewOnly: true, seats: { credit: true, kyc: true, counsel: true } },
+    released: false, releasedAt: "",
+    ndaTick: false, nda: false,
+    docOpened: null,
+    qDraft: QUESTION,
+    question: null,
+    answerText: ANSWER, answered: false, answeredAt: "",
+    downloads: 0,
+    audit: [
+      { t: "09:12", w: "index", text: "Received a KYC request from Lender: Bank A (14 lines)" },
+      { t: "09:12", w: "index", text: "Drafted 13 of 14 lines from the index. Line 11 has no match." },
+    ],
+  };
+}
+let S = seed();
+const ui = { step: 1, seat: "lead", screen: "requests", mode: "guided", theme: "system", panel: null, filter: "all", auditFilter: "all", docId: null, offline: false, menu: false, opts: { tape: true, bulk: true, notes: true }, note: "", press: "", docPress: "", scrollRelease: false, editingAnswer: false };
+const snaps = { 1: JSON.stringify(S) };
+
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = (m) => { const h = 9 + Math.floor(m / 60), mm = m % 60; return String(h).padStart(2, "0") + ":" + String(mm).padStart(2, "0"); };
+function log(w, text, mins) { S.clock += mins || 1; S.audit.push({ t: fmt(S.clock), w, text }); }
+const toCheck = () => S.lines.filter((l) => l.status === "open").length;
+const docName = (id) => (DOCS[id] || S.added.find((d) => d.id === id) || {}).name || "";
+function expiry(days) { const d = new Date(Date.UTC(2026, 11, 14 + days)); return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }); }
+
+/* ---------- Acts on the story. Each act writes the audit log. ---------- */
+const A = {
+  openReq() { if (!S.requestOpened) { S.requestOpened = true; log("lead", "Opened the KYC request from Lender: Bank A", 2); } ui.screen = "request"; },
+  approve(id) { const l = S.lines[id - 1]; if (l.status !== "open") return; l.status = "approved"; log("lead", `Approved line ${id}: ${LINES[id - 1].q}`); ui.panel = null; ui.press = `Line ${id} approved.`; },
+  approveHigh() {
+    const ids = S.lines.filter((l) => l.status === "open" && LINES[l.id - 1].conf === "high").map((l) => l.id);
+    if (!ids.length) return;
+    ids.forEach((id) => (S.lines[id - 1].status = "approved"));
+    log("lead", `Approved ${ids.length} High lines (${ids.join(", ")})`, 2);
+    ui.press = `${ids.length} lines approved.`;
+  },
+  undo(id) {
+    const l = S.lines[id - 1];
+    if (l.status === "attached" && l.attached) { S.added = S.added.filter((d) => d.id !== l.attached); l.attached = null; l.src = null; l.text = ""; }
+    if (l.status === "edited") { l.text = LINES[id - 1].draft; l.src = LINES[id - 1].src; }
+    l.status = "open"; log("lead", `Reopened line ${id}: ${LINES[id - 1].q}`); ui.press = `Line ${id} reopened.`;
+  },
+  edit(id) { ui.panel = ui.panel === "edit" + id ? null : "edit" + id; },
+  useFix(id) { S.lines[id - 1].editText = LINES[id - 1].fix; },
+  editSave(id) {
+    const l = S.lines[id - 1]; const t = (l.editText || "").trim(); if (!t) return;
+    const changedSrc = !!LINES[id - 1].ex2 && t !== LINES[id - 1].draft;
+    l.text = t; if (changedSrc) l.src = LINES[id - 1].ex2.src; l.status = "edited";
+    log("lead", `Edited line ${id}: ${LINES[id - 1].q}${changedSrc ? ". Source changed to " + docName(l.src) : ""}`, 2);
+    ui.panel = null; ui.press = `Line ${id} saved with your edit.`;
+  },
+  reject(id) { ui.panel = ui.panel === "reject" + id ? null : "reject" + id; },
+  rejectSave(id) {
+    const l = S.lines[id - 1]; l.status = "rejected";
+    l.follow = l.rejectFollow ? "To follow: a current ID requested from signatory 2" : "";
+    log("lead", `Rejected line ${id}: ${LINES[id - 1].q}${l.rejectFollow ? ". Marked to follow" : ""}`);
+    ui.panel = null; ui.press = `Line ${id} rejected.`;
+  },
+  attach(id) { ui.panel = ui.panel === "attach" + id ? null : "attach" + id; },
+  attachPick(arg) {
+    const [id, fid] = String(arg).split(":"); const l = S.lines[+id - 1]; const f = NEW_FILES.find((x) => x.id === fid);
+    if (!S.added.find((d) => d.id === fid)) S.added.push(clone(f));
+    l.attached = fid; l.src = fid; l.text = f.name + " (attached)"; l.status = "attached";
+    log("lead", `Added ${f.name} to the index and attached it to line ${id}`, 3);
+    ui.panel = null; ui.press = `Line ${id}: file attached.`;
+  },
+  receipt(id) { ui.panel = ui.panel === "src" + id ? null : "src" + id; },
+  filter(f) { ui.filter = f; },
+  release() {
+    if (toCheck() > 0 || S.released) return;
+    S.released = true; S.clock += 2; S.releasedAt = fmt(S.clock);
+    const r = S.rel; const bits = [r.viewOnly ? "view only" : "downloads on", r.watermark ? "watermarked" : "no watermark", "access ends " + expiry(r.days)];
+    S.audit.push({ t: S.releasedAt, w: "lead", text: `Released the KYC pack to Lender: Bank A (${bits.join(", ")})` });
+    ui.flash = `Released at ${S.releasedAt}. You now sit in the lender's seat.`;
+  },
+  ndaEnter() { if (!S.ndaTick || S.nda) return; S.nda = true; log("lender", "Accepted the confidentiality terms", 6); ui.screen = "pack"; ui.flash = "Terms accepted."; },
+  openDoc(id) { ui.docId = id; ui.screen = "doc"; ui.docPress = ""; if (!S.docOpened) S.docOpened = id; log("lender", `Opened ${docName(id)}${S.rel.watermark ? " (watermarked view)" : ""}`, 2); },
+  ask() {
+    const t = (S.qDraft || "").trim(); if (!t || S.question) return;
+    S.clock += 3; S.question = { text: t, doc: ui.docId || "d5", t: fmt(S.clock) };
+    S.audit.push({ t: S.question.t, w: "lender", text: `Asked a question on ${docName(S.question.doc)}` });
+    S.audit.push({ t: S.question.t, w: "index", text: "Drafted an answer from Ownership chart v7 and the Fund I partnership agreement summary" });
+    ui.flash = `Question sent at ${S.question.t}. You are back in the lead's seat.`;
+  },
+  dl() { S.downloads++; log("lender", `Downloaded ${docName(ui.docId)}${S.rel.watermark ? " (watermarked copy)" : ""}`); ui.docPress = S.rel.watermark ? "Downloaded. The copy carries your seat and the date." : "Downloaded."; },
+  answerEdit() { ui.editingAnswer = !ui.editingAnswer; },
+  answerSend() {
+    if (!S.question || S.answered) return; const t = (S.answerText || "").trim(); if (!t) return;
+    S.answered = true; S.clock += 5; S.answeredAt = fmt(S.clock); ui.editingAnswer = false;
+    S.audit.push({ t: S.answeredAt, w: "lead", text: "Approved and sent the answer to Lender: Bank A" });
+    ui.flash = `Answer sent at ${S.answeredAt}. Bank A sees it now.`;
+  },
+  auditFilter(f) { ui.auditFilter = f; },
+  retry() { ui.offline = false; },
+};
+
+/* ---------- Steps: each has a done test and a scripted fill, so Next always works ---------- */
+const STEPS = [
+  { seat: "lead", screen: "requests", title: "Open the new request", short: "Request arrives",
+    task: "A KYC request from Lender: Bank A has arrived in the room. Open it.",
+    moves: true, done: () => S.requestOpened, fill: () => A.openReq() },
+  { seat: "lead", screen: "request", title: "Check each drafted line", short: "Check lines",
+    task: "Approve the High lines. Edit line 6, reject line 10, attach a file to line 11, approve line 14. Watch the count drop.",
+    moves: true, done: () => toCheck() === 0,
+    fill: () => {
+      A.approveHigh();
+      const l6 = S.lines[5]; if (l6.status === "open") { l6.editText = LINES[5].fix; A.editSave(6); }
+      if (S.lines[9].status === "open") A.rejectSave(10);
+      if (S.lines[10].status === "open") A.attachPick("11:d14");
+      S.lines.forEach((l) => { if (l.status === "open") A.approve(l.id); });
+    } },
+  { seat: "lead", screen: "request", title: "Release the pack", short: "Release",
+    task: "Set expiry, watermark and view only, then release the pack to Lender: Bank A.",
+    done: () => S.released, fill: () => A.release() },
+  { seat: "lender", screen: "nda", title: "Accept the confidentiality terms", short: "Terms",
+    task: "You now sit in the lender's seat, as the KYC analyst at Bank A. Accept the terms to enter.",
+    moves: true, done: () => S.nda, fill: () => { S.ndaTick = true; A.ndaEnter(); } },
+  { seat: "lender", screen: "pack", title: "See the pack", short: "See the pack",
+    task: "This is what Compass released to you: the answers, the files, what is still to follow, and when access ends.",
+    done: () => true, fill: () => {}, look: true },
+  { seat: "lender", screen: "pack", title: "Open a watermarked document", short: "Open a file",
+    task: "Open the ownership chart. Your seat and the time print across the page.",
+    moves: true, done: () => !!S.docOpened, fill: () => A.openDoc("d5") },
+  { seat: "lender", screen: "doc", title: "Ask a question on it", short: "Ask",
+    task: "Send the question beside the document. It goes to Compass, tied to this file.",
+    done: () => !!S.question, fill: () => A.ask() },
+  { seat: "lead", screen: "qa", title: "Answer from the index", short: "Answer",
+    task: "The index drafted an answer with its sources. Check it, then approve and send.",
+    done: () => S.answered, fill: () => A.answerSend() },
+  { seat: "lead", screen: "audit", title: "Read the audit log", short: "Audit",
+    task: "Every act in this story, with who did it and when. Filter by party. Switch to Bank A to see your answer arrive.",
+    done: () => true, fill: () => {}, look: true },
+];
+
+function enter(n, auto, msg) {
+  ui.step = n; const st = STEPS[n - 1];
+  ui.seat = st.seat; ui.screen = st.screen; ui.panel = null; ui.press = ""; ui.docPress = ""; ui.editingAnswer = false;
+  if (st.screen === "doc") ui.docId = S.docOpened || "d5";
+  ui.scrollRelease = n === 3;
+  ui.note = msg || (auto ? `Step ${n - 1} was done for you.` : "");
+}
+/* A step is passed when its task is done. A step that only asks the person to look is passed once the step after it is done. */
+function canPass(k) { const st = STEPS[k - 1]; if (!st.done()) return false; return st.look ? k < STEPS.length && STEPS[k].done() : true; }
+/* From step k, the first step not yet passed. Each step passed on the way keeps a snapshot, so Back still works. */
+function firstOpen(k) { let n = k; while (n < STEPS.length && canPass(n)) { snaps[n + 1] = JSON.stringify(S); n++; } return n; }
+function next() {
+  if (ui.step >= STEPS.length) return;
+  const st = STEPS[ui.step - 1]; let auto = false;
+  if (!st.done()) { st.fill(); auto = true; }
+  snaps[ui.step + 1] = JSON.stringify(S);
+  enter(firstOpen(ui.step + 1), auto);
+}
+/* When an act finishes the current step, the guide moves on with the person, across a seat change too. */
+function autoAdvance(msg) {
+  if (ui.mode !== "guided") return false;
+  const n = firstOpen(ui.step);
+  if (n === ui.step) return false;
+  enter(n, false, msg);
+  return true;
+}
+function back() { if (ui.step <= 1) return; const n = ui.step - 1; S = JSON.parse(snaps[n]); enter(n); }
+function jump(k) {
+  if (k === ui.step) { enter(k); return; }
+  if (k > ui.step) { while (ui.step < k) next(); ui.note = ""; }
+  else { S = JSON.parse(snaps[k]); enter(k); }
+}
+function reset() {
+  S = seed(); for (const k in snaps) delete snaps[k]; snaps[1] = JSON.stringify(S);
+  ui.mode = "guided"; ui.offline = false; ui.filter = "all"; ui.auditFilter = "all"; enter(1);
+}
+
+/* ---------- Rendering ---------- */
+const $ = (id) => document.getElementById(id);
+function navItems() {
+  if (ui.seat === "lead") {
+    return [
+      ["requests", "Requests", I.inbox, S.requestOpened ? 0 : 1, ["request"]],
+      ["index", "Index", I.index, 0, []],
+      ["qa", "Questions", I.qa, S.question && !S.answered ? 1 : 0, []],
+      ["audit", "Audit log", I.log, 0, []],
+    ];
+  }
+  return [["pack", "Pack", I.pack, 0, ["doc", "nda", "empty"]], ["lqa", "Questions", I.qa, S.answered ? 1 : 0, []]];
+}
+function renderNav() {
+  const html = navItems().map(([k, label, icon, count, also]) => {
+    const cur = ui.screen === k || also.includes(ui.screen);
+    return `<button class="navbtn" data-act="nav" data-arg="${k}" ${cur ? 'aria-current="page"' : ""}>${icon}<span>${label}</span>${count ? `<span class="count"><span class="sr">New: </span>${count}</span>` : ""}</button>`;
+  }).join("");
+  $("side").innerHTML = `<p class="room">${ui.seat === "lead" ? "Compass deal room" : "Shared by Compass"}</p>` + html;
+  $("tabbar").innerHTML = html;
+}
+function renderGuide() {
+  const g = $("guide");
+  if (ui.mode === "explore") {
+    g.innerHTML = `<div class="explore-bar"><span>Free explore. Every control works on the same story.</span><button class="btn small" data-act="mode">Back to the guide</button></div>`;
+    return;
+  }
+  const st = STEPS[ui.step - 1]; const done = st.done(); const last = ui.step === STEPS.length;
+  const rail = STEPS.map((s, i) => {
+    const n = i + 1; const cls = n === ui.step ? "cur" : n < ui.step ? "done" : "";
+    return `<li data-seat="${s.seat}"><button class="${cls}" data-act="step" data-arg="${n}" ${n === ui.step ? 'aria-current="step"' : ""}><span class="bar"></span><span>${n}. ${s.short}</span><span class="sr">, ${s.seat === "lead" ? "lead seat" : "lender seat"}</span></button></li>`;
+  }).join("");
+  const state = ui.note ? `<p class="g-state auto">${ui.note}</p>` : (done && !st.look ? `<p class="g-state">${I.check}Done. Press Next.</p>` : "");
+  g.innerHTML = `<ol class="rail" aria-label="Steps">${rail}</ol>
+  <div class="grow">
+    <button class="btn back" data-act="back" aria-label="Back" ${ui.step === 1 ? 'aria-disabled="true" title="This is the first step"' : ""}>${I.left}<span class="back-label">Back</span></button>
+    <div class="g-text" aria-live="polite">
+      <p class="g-count">Step ${ui.step} of ${STEPS.length}, ${st.seat === "lead" ? "Capital Markets lead" : "Lender: Bank A"}</p>
+      <h2 class="g-title">${st.title}</h2>
+      <p class="g-task">${st.task}</p>
+      ${state}
+    </div>
+    <div class="g-ctl">
+      ${last ? `<button class="btn primary next" data-act="reset">Start again</button>` : `<button class="btn primary next ${done ? "ready" : ""}" data-act="next" data-fid="next">Next${I.right}</button>`}
+    </div>
+  </div>`;
+}
+function renderTape() {
+  const t = $("tape"); const show = ui.seat === "lead" && ui.opts.tape && ui.screen !== "audit";
+  $("shell").classList.toggle("no-tape", !show);
+  t.hidden = !show; if (!show) { t.innerHTML = ""; return; }
+  const items = S.audit.slice(-8);
+  t.innerHTML = `<h2>Activity</h2><p class="meta">Latest 8, oldest first.</p>
+  <div class="anno"><b>New:</b> each act lands here as it happens. Today nothing records who saw what in Box.</div>
+  <ol>${items.map((a, i) => `<li class="${i === items.length - 1 ? "fresh" : ""}"><time>${a.t}</time><span>${esc(a.text)}</span></li>`).join("")}</ol>
+  <button class="btn small" data-act="nav" data-arg="audit">Open the audit log</button>`;
+}
+
+function screenRequests() {
+  return `<div class="head"><div class="stack"><h1>Requests</h1><p class="meta">Lists that outside parties sent to Compass.</p></div></div>
+  <div class="annos"><div class="anno"><b>Today:</b> a lender emails a PDF form. Someone types each answer by hand from Box and SharePoint.</div><div class="anno"><b>New:</b> the request lands in the room, split into lines, each one drafted from the index.</div></div>
+  <ul class="inbox panel">
+    <li><button class="req ${S.requestOpened ? "" : "new"}" data-act="openReq" data-fid="req1"><span class="t">${S.requestOpened ? "" : '<span class="newdot" aria-hidden="true"></span><span class="sr">New. </span>'}KYC request from Lender: Bank A</span><span class="s">Revolving credit facility (sample). 14 lines. Due 19 Dec 2026.</span><span class="r">${S.released ? "Released" : S.requestOpened ? `${toCheck()} to check` : "Received 09:12"}</span></button></li>
+    <li><div class="req past"><span class="t">Data tape questions from Investor: Fund C</span><span class="s">ABS data tape update (sample). 6 lines.</span><span class="r">Closed 2 Dec</span></div></li>
+    <li><div class="req past"><span class="t">Year-end confirmations from Auditor: Firm D</span><span class="s">Audit (sample). 9 lines.</span><span class="r">Closed 18 Nov</span></div></li>
+  </ul>
+  <p class="meta">Only the Bank A request opens in this sample.</p>`;
+}
+
+function lineRow(l) {
+  const L = LINES[l.id - 1]; const st = l.status; const open = st === "open";
+  const conf = st === "attached" ? "" : `<div class="conf"><span class="bars" data-c="${L.conf}" aria-hidden="true"><i></i><i></i><i></i></span>${CONF_WORD[L.conf]}</div>`;
+  const loc = l.attached ? "" : ", " + (st === "edited" && L.ex2 ? "page 1" : L.loc);
+  const srcBtn = l.src ? `<button class="src" data-act="receipt" data-arg="${l.id}" aria-expanded="${ui.panel === "src" + l.id}">${I.doc}<span>${esc(docName(l.src))}${loc}</span></button>` : `<span class="nosrc">No source</span>`;
+  const answer = st === "rejected" ? `<p class="a">${esc(l.text)}</p><p class="follow">${esc(l.follow || "Left out of the pack")}</p>` :
+    l.text ? `<p class="a">${esc(l.text)}</p>` : `<p class="a none">No draft</p>`;
+  const why = open && L.why ? `<p class="why ${L.conf === "low" || L.conf === "none" ? "bad" : ""}">${I.warn}<span>${L.why}</span></p>` : "";
+  const changed = st === "edited" ? `<details class="changed"><summary>Changed from the draft</summary>${esc(L.draft)}</details>` : "";
+  let acts;
+  if (open && L.conf === "none") acts = `<button class="btn small primary" data-act="attach" data-arg="${l.id}" data-fid="at${l.id}" aria-expanded="${ui.panel === "attach" + l.id}">${I.clip}Attach a file</button>`;
+  else if (open) acts = `<button class="btn small ok" data-act="approve" data-arg="${l.id}" data-fid="ap${l.id}">${I.check}Approve</button><button class="btn small" data-act="edit" data-arg="${l.id}" data-fid="ed${l.id}" aria-expanded="${ui.panel === "edit" + l.id}">${I.pen}Edit</button><button class="btn small bad" data-act="reject" data-arg="${l.id}" data-fid="rj${l.id}" aria-expanded="${ui.panel === "reject" + l.id}">${I.x}Reject</button>`;
+  else acts = S.released ? "" : `<button class="btn small quiet" data-act="undo" data-arg="${l.id}" data-fid="un${l.id}">Undo</button>`;
+  const mk = { open: l.id, approved: I.check, edited: I.pen, rejected: I.x, attached: I.clip }[st];
+  const stWord = { open: "to check", approved: "approved", edited: "edited and approved", rejected: "rejected", attached: "file attached" }[st];
+  let drawer = "";
+  if (ui.panel === "src" + l.id && l.src) {
+    if (l.attached) { const f = S.added.find((d) => d.id === l.attached); drawer = `<div class="drawer"><h3>Source</h3><p class="hint">${esc(f.file)}, ${f.pages} pages. You added it to the index.</p></div>`; }
+    else drawer = `<div class="drawer"><h3>${L.ex2 ? "Two versions in the index" : "Where this answer came from"}</h3><div class="excerpts">
+      <div class="excerpt"><p class="from">${esc(DOCS[L.src].name)}, ${L.loc}${DOCS[L.src].old ? " (older)" : ""}</p>${L.ex}</div>
+      ${L.ex2 ? `<div class="excerpt"><p class="from">${esc(DOCS[L.ex2.src].name)}, page 1 (newer)</p>${L.ex2.text}</div>` : ""}</div></div>`;
+  }
+  if (ui.panel === "edit" + l.id) drawer = `<div class="drawer"><h3>Edit the answer to line ${l.id}</h3>
+    <textarea data-inp="editText" data-arg="${l.id}" aria-label="Answer to line ${l.id}" data-fid="ta${l.id}">${esc(l.editText)}</textarea>
+    ${L.fix ? `<p class="hint">Ownership chart v7 is newer. <button class="btn small" data-act="useFix" data-arg="${l.id}">Use the v7 figures</button></p>` : ""}
+    <div class="cluster"><button class="btn small primary" data-act="editSave" data-arg="${l.id}">Save and approve</button><button class="btn small quiet" data-act="edit" data-arg="${l.id}">Cancel</button></div></div>`;
+  if (ui.panel === "reject" + l.id) drawer = `<div class="drawer"><h3>Reject the draft for line ${l.id}</h3>
+    <fieldset><legend class="hint">Why</legend>
+      ${[["old", "The source is out of date"], ["wrong", "Wrong document"], ["other", "Other"]].map(([v, t]) => `<label><input type="radio" name="rw${l.id}" value="${v}" data-chg="rejectWhy" data-arg="${l.id}" ${l.rejectWhy === v ? "checked" : ""}>${t}</label>`).join("")}</fieldset>
+    <label><input type="checkbox" data-chg="rejectFollow" data-arg="${l.id}" ${l.rejectFollow ? "checked" : ""}>Show it in the pack as to follow, and ask signatory 2 for a current ID</label>
+    <div class="cluster"><button class="btn small primary" data-act="rejectSave" data-arg="${l.id}">Reject line ${l.id}</button><button class="btn small quiet" data-act="reject" data-arg="${l.id}">Cancel</button></div></div>`;
+  if (ui.panel === "attach" + l.id) drawer = `<div class="drawer"><h3>Attach a file to line ${l.id}</h3><p class="hint">Nothing in the index matches. Pick a file. It joins the index, so the next request finds it.</p>
+    <ul class="files">${NEW_FILES.map((f) => `<li class="file">${I.doc}<span>${esc(f.file)}, ${f.pages} pages (sample)</span><button class="btn small primary" data-act="attachPick" data-arg="${l.id}:${f.id}">Add and attach</button></li>`).join("")}</ul>
+    <div class="cluster"><button class="btn small quiet" data-act="attach" data-arg="${l.id}">Cancel</button></div></div>`;
+  return `<li><article class="line" data-st="${st}" id="line${l.id}">
+    <span class="mk" aria-hidden="true">${mk}</span>
+    <div class="stack tight"><p class="q"><span class="sr">Line ${l.id}, ${stWord}. </span>${esc(L.q)}</p>${answer}${why}${changed}</div>
+    <div class="srccol" style="min-width:0">${srcBtn}${conf}</div>
+    <div class="acts">${acts}</div>
+    ${drawer}
+  </article></li>`;
+}
+
+function screenRequest() {
+  const n = toCheck(); const by = (s) => S.lines.filter((l) => l.status === s).length;
+  const highOpen = S.lines.filter((l) => l.status === "open" && LINES[l.id - 1].conf === "high").length;
+  const seg = (cls, k) => k ? `<i class="${cls}" style="width:${(k / 14) * 100}%"></i>` : "";
+  const shown = S.lines.filter((l) => ui.filter === "all" || (ui.filter === "open" ? l.status === "open" : l.status !== "open"));
+  const r = S.rel;
+  const relBody = S.released ? `
+      <p class="rel-done" role="status">${I.check}Released at ${S.releasedAt}.</p>
+      <dl class="summary-list"><dt>Who</dt><dd>Lender: Bank A, ${Object.values(r.seats).filter(Boolean).length} people</dd><dt>Access ends</dt><dd>${expiry(r.days)}</dd><dt>Watermark</dt><dd>${r.watermark ? "On" : "Off"}</dd><dt>Downloads</dt><dd>${r.viewOnly ? "Off (view only)" : "On"}</dd></dl>
+      <div class="cluster"><button class="btn small" data-act="seeAs" data-arg="lender">See it as Bank A</button></div>` : `
+      <div class="anno"><b>New:</b> access per party, with an end date, a watermark and view only. Today a Box link stays live until someone remembers to end it.</div>
+      <div class="rel-grid">
+        <fieldset><legend>Who gets it</legend>
+          ${[["credit", "Credit officer"], ["kyc", "KYC analyst"], ["counsel", "Outside counsel"]].map(([k, t]) => `<label><input type="checkbox" data-chg="relSeat" value="${k}" ${r.seats[k] ? "checked" : ""}>Lender: Bank A, ${t}</label>`).join("")}
+        </fieldset>
+        <fieldset><legend>Access ends</legend>
+          <label class="col"><span class="sub">After</span><select data-chg="relDays">${[7, 14, 30, 60].map((d) => `<option value="${d}" ${r.days === d ? "selected" : ""}>${d} days</option>`).join("")}</select></label>
+          <p class="sub">On ${expiry(r.days)}. Bank A loses access that day.</p>
+        </fieldset>
+        <fieldset><legend>Protection</legend>
+          <label><input type="checkbox" data-chg="relWm" ${r.watermark ? "checked" : ""}>Watermark each page with the viewer and time</label>
+          <label><input type="checkbox" data-chg="relVo" ${r.viewOnly ? "checked" : ""}>View only: no download, no print</label>
+          ${r.watermark ? `<div class="wm-prev" aria-hidden="true"><span>Lender: Bank A / KYC analyst / 14 Dec 2026</span></div>` : ""}
+        </fieldset>
+      </div>`;
+  const relFoot = S.released ? "" : `<div class="rel-foot">
+      <button class="btn primary" data-act="release" data-fid="rel" ${n ? 'aria-disabled="true" aria-describedby="relwhy"' : ""}>${I.pack}Release to Lender: Bank A</button>
+      ${n ? `<span class="reason" id="relwhy">Release opens when every line is checked. ${n} to go.</span>` : `<span class="reason">${14 - by("rejected")} answers go out. ${by("rejected") ? `Line 10 shows as to follow.` : ""}</span>`}</div>`;
+  const relSection = `<section class="panel release" id="release" aria-labelledby="relh"><h2 id="relh">Pack access for Bank A</h2>${relBody}${relFoot}</section>`;
+  return `${ui.offline ? `<div class="banner" role="status">${I.warn}<p>The index cannot be reached. These drafts are from 09:12. New drafts are paused.</p><button class="btn small" data-act="retry">Try again</button></div>` : ""}
+  <div class="head"><div class="stack"><h1>KYC request from Lender: Bank A</h1><p class="meta">Revolving credit facility (sample). Received 14 Dec 2026, 09:12. Due 19 Dec.</p></div></div>
+  <section class="panel counter" aria-label="Progress">
+    <p class="count-big ${n === 0 ? "zero" : ""}"><b>${n}</b><span>${n === 1 ? "line" : "lines"} to check of 14</span></p>
+    <div class="prog" role="img" aria-label="${by("approved")} approved, ${by("edited")} edited, ${by("rejected")} rejected, ${by("attached")} attached">${seg("p-ok", by("approved"))}${seg("p-ed", by("edited"))}${seg("p-rj", by("rejected"))}${seg("p-at", by("attached"))}</div>
+    ${ui.opts.bulk && highOpen ? `<button class="btn primary" data-act="approveHigh" data-fid="bulk">${I.check}Approve the ${highOpen} High lines</button>` : ""}
+    <p class="press-msg" role="status" id="pressmsg">${esc(ui.press)}</p>
+  </section>
+  ${n === 0 ? relSection : ""}
+  <div class="filters" role="group" aria-label="Show lines">
+    ${[["all", `All (14)`], ["open", `To check (${n})`], ["checked", `Checked (${14 - n})`]].map(([k, t]) => `<button data-act="filter" data-arg="${k}" aria-pressed="${ui.filter === k}">${t}</button>`).join("")}
+  </div>
+  ${shown.length ? `<ol class="lines panel">${shown.map(lineRow).join("")}</ol>` : `<div class="panel empty"><p>No line matches this filter.</p><button class="btn small" data-act="filter" data-arg="all">Show all lines</button></div>`}
+  ${n === 0 ? "" : relSection}`;
+}
+
+function screenIndex() {
+  const all = Object.entries(DOCS).map(([id, d]) => ({ id, ...d })).concat(S.added);
+  const used = (id) => S.lines.filter((l) => l.src === id).length;
+  return `<div class="head"><div class="stack"><h1>Index</h1><p class="meta">${all.length} documents, each held once. Answers point here.</p></div></div>
+  <div class="anno"><b>New:</b> one index across campuses and topics. Today the same chart lives in SharePoint, an external link and Box.</div>
+  <ul class="docs panel">${all.map((d) => `<li><span class="${d.old ? "old" : ""}">${esc(d.name)}${d.old ? " (superseded by v7)" : ""}</span><span class="meta">${esc(d.topic)}, ${esc(d.scope)}</span><span class="meta">${used(d.id) ? `${used(d.id)} answer${used(d.id) > 1 ? "s" : ""}` : esc(d.date)}</span></li>`).join("")}</ul>`;
+}
+
+function screenQA() {
+  if (!S.question) return `<div class="head"><div class="stack"><h1>Questions</h1></div></div><div class="panel empty"><p>No questions yet. Questions that a lender asks on a document land here.</p><button class="btn small" data-act="nav" data-arg="request">Open the Bank A request</button></div>`;
+  const q = S.question;
+  return `<div class="head"><div class="stack"><h1>Questions</h1><p class="meta">From outside parties, each tied to a document.</p></div></div>
+  <article class="panel qcard">
+    <p class="meta">${LENDER_SEAT}, ${q.t}, on ${esc(docName(q.doc))}</p>
+    <p class="qtext">${esc(q.text)}</p>
+    ${S.answered ? `<div class="answer"><p>${esc(S.answerText)}</p></div><p class="sent" role="status">${I.check}Sent at ${S.answeredAt}. Bank A sees it now.</p><div class="cluster"><button class="btn small" data-act="seeAs" data-arg="lender">See it as Bank A</button></div>` : `
+    <div class="draft">
+      <p class="meta">Drafted from the index</p>
+      ${ui.editingAnswer ? `<textarea data-inp="answerText" aria-label="Answer" data-fid="ansta">${esc(S.answerText)}</textarea>` : `<p>${esc(S.answerText)}</p>`}
+      <div class="cluster"><button class="src" data-act="nav" data-arg="index">${I.doc}<span>Ownership chart v7, note 3</span></button><button class="src" data-act="nav" data-arg="index">${I.doc}<span>Fund I partnership agreement summary, section 2.1</span></button></div>
+      <div class="conf"><span class="bars" data-c="high" aria-hidden="true"><i></i><i></i><i></i></span>High</div>
+    </div>
+    <div class="cluster"><button class="btn primary" data-act="answerSend" data-fid="send">${I.check}Approve and send</button><button class="btn" data-act="answerEdit" data-fid="ansedit">${ui.editingAnswer ? "Done editing" : `${I.pen}Edit`}</button></div>`}
+  </article>`;
+}
+
+function screenAudit() {
+  const map = { all: () => true, lead: (a) => a.w === "lead", lender: (a) => a.w === "lender", index: (a) => a.w === "index" };
+  const list = S.audit.filter(map[ui.auditFilter]);
+  const who = { lead: "Capital Markets lead", lender: LENDER_SEAT, index: "Index (automatic)" };
+  return `<div class="head"><div class="stack"><h1>Audit log</h1><p class="meta">Every act in the room, oldest first. Kept for the life of the deal.</p></div></div>
+  <div class="filters" role="group" aria-label="Show acts by">${[["all", "Everyone"], ["lead", "Compass"], ["lender", "Bank A"], ["index", "Index"]].map(([k, t]) => `<button data-act="auditFilter" data-arg="${k}" aria-pressed="${ui.auditFilter === k}">${t}</button>`).join("")}</div>
+  ${list.length ? `<ol class="auditlist panel">${list.map((a) => `<li><time>${a.t}</time><span class="who-tag" data-w="${a.w}">${who[a.w]}</span><span class="what">${esc(a.text)}</span></li>`).join("")}</ol>` : `<div class="panel empty"><p>No acts by this party yet.</p><button class="btn small" data-act="auditFilter" data-arg="all">Show everyone</button></div>`}`;
+}
+
+function screenLenderEmpty() {
+  return `<div class="panel empty"><h1>Nothing shared with you yet</h1><p>When Compass releases a pack to Bank A, it shows here.</p><button class="btn small" data-act="seat" data-arg="lead">Go to the lead seat to release one</button></div>`;
+}
+function screenNDA() {
+  return `<section class="panel nda" aria-labelledby="ndah"><h1 id="ndah">Before you enter: confidentiality terms</h1>
+  <p class="meta">Compass shared a KYC pack with Lender: Bank A. Accept these terms once to open it.</p>
+  <div class="terms" tabindex="0" role="region" aria-label="Terms"><p>1. The material in this room is confidential. You use it only to assess the revolving credit facility (sample).</p><p>2. You do not copy, forward or store it outside this room, except as the law requires.</p><p>3. Each view is logged with your seat and the time.</p><p>4. Access ends on the date Compass set. Compass may end it sooner.</p><p>Sample terms. Not legal text.</p></div>
+  <label><input type="checkbox" data-chg="ndaTick" ${S.ndaTick ? "checked" : ""}>I accept these terms for Lender: Bank A</label>
+  <div class="cluster"><button class="btn primary" data-act="ndaEnter" data-fid="nda" ${S.ndaTick ? "" : 'aria-disabled="true" aria-describedby="ndawhy"'}>Enter the room</button>${S.ndaTick ? "" : '<span class="reason" id="ndawhy">Tick the box to accept first.</span>'}</div></section>`;
+}
+function lenderChips() {
+  const r = S.rel;
+  return `<div class="cluster">${r.viewOnly ? `<span class="chip seat">${I.lock}View only</span>` : ""}${r.watermark ? `<span class="chip seat">Watermarked</span>` : ""}<span class="chip">${I.later}Access ends ${expiry(r.days)}</span></div>`;
+}
+function screenPack() {
+  return `<div class="head"><div class="stack"><h1>KYC pack for Lender: Bank A</h1><p class="meta">From Compass Capital Markets, released 14 Dec 2026 at ${S.releasedAt}.</p></div>${lenderChips()}</div>
+  <ol class="pack panel">${S.lines.map((l) => {
+    const L = LINES[l.id - 1]; const later = l.status === "rejected";
+    const fileLike = (l.id === 5 || l.attached);
+    return `<li><span class="n">${l.id}</span><div class="stack tight"><p class="q">${esc(L.q)}</p>${later ? `<p class="later">${I.later}To follow</p>` : `<p class="a">${esc(l.text)}</p>`}</div><div>${!later && fileLike ? `<button class="btn small" data-act="openDoc" data-arg="${l.src}" data-fid="od${l.src}">${I.doc}Open</button>` : ""}</div></li>`;
+  }).join("")}</ol>`;
+}
+function screenDoc() {
+  const id = ui.docId || "d5"; const r = S.rel; const name = docName(id);
+  const stamp = `Lender: Bank A / KYC analyst / 14 Dec 2026`;
+  const wm = r.watermark ? `<div class="wm" aria-hidden="true">${Array.from({ length: 60 }, () => `<span>${stamp}</span>`).join("")}</div>` : "";
+  const body = id === "d5" ? `<h2>Group ownership chart, v7</h2><p class="small">October 2026. Sample. Supersedes v6.</p>
+    <div class="tree"><div class="row"><div class="node"><b>Fund I LP</b>51%</div><div class="node note3"><b>Fund I Parallel LP</b>7% (note 3)</div><div class="node"><b>Partner B Holdings LP</b>42%</div></div><div class="edge"></div><div class="row"><div class="node"><b>Holdco A LLC</b>100%</div></div><div class="edge"></div><div class="row"><div class="node"><b>Borrower Entity A LLC</b>Borrower</div></div></div>
+    <p>Note 3. Fund I LP and Fund I Parallel LP share one general partner. Where one holder figure is needed they show together as 58%.</p>` :
+    `<h2>${esc(name)}</h2><p class="small">Sample page. Text is withheld in this mockup.</p>${Array.from({ length: 12 }, (_, i) => `<div class="fakeline" style="width:${70 + ((i * 37) % 30)}%"></div>`).join("")}`;
+  const ask = S.question ? `<p class="sent" role="status">${I.check}Sent at ${S.question.t}.</p><p class="meta">${esc(S.question.text)}</p>${S.answered ? `<div class="answer"><p>${esc(S.answerText)}</p></div>` : `<p class="waiting">${I.later}Waiting for Compass.</p>`}` :
+    `<label for="qdraft" class="meta">Your question goes to Compass, tied to this document.</label><textarea id="qdraft" data-inp="qDraft" data-fid="qta">${esc(S.qDraft)}</textarea><div class="cluster"><button class="btn primary" data-act="ask" data-fid="ask">Send question</button></div>`;
+  return `<div class="head"><div class="stack"><button class="btn small quiet" data-act="nav" data-arg="pack" style="align-self:flex-start">${I.left}Pack</button><h1>${esc(name)}</h1></div>${lenderChips()}</div>
+  <div class="viewer"><div class="page" role="document" aria-label="${esc(name)}${r.watermark ? ", watermarked with your seat and the date" : ""}">${wm}${body}</div>
+  <aside class="panel side-panel" aria-label="Ask about this document"><h2>Ask about this document</h2>${ask}
+    <p class="lock">${I.lock}<span>${r.viewOnly ? "View only. Download and print are off for this pack." : "Downloads are on for this pack."}</span></p>
+    ${r.viewOnly ? "" : `<div class="cluster"><button class="btn small" data-act="dl" data-fid="dl">Download${r.watermark ? " a watermarked copy" : ""}</button><span class="reason" role="status">${esc(ui.docPress)}</span></div>`}
+  </aside></div>`;
+}
+function screenLenderQA() {
+  if (!S.question) return `<div class="head"><div class="stack"><h1>Questions</h1></div></div><div class="panel empty"><p>You have not asked anything yet. Ask from any document in the pack.</p><button class="btn small" data-act="nav" data-arg="pack">Open the pack</button></div>`;
+  return `<div class="head"><div class="stack"><h1>Questions</h1></div></div>
+  <article class="panel qcard"><p class="meta">You asked at ${S.question.t}, on ${esc(docName(S.question.doc))}</p><p class="qtext">${esc(S.question.text)}</p>
+  ${S.answered ? `<div class="answer"><p>${esc(S.answerText)}</p></div><p class="meta">Compass Capital Markets answered at ${S.answeredAt}.</p>` : `<p class="waiting">${I.later}Waiting for Compass.</p>`}</article>`;
+}
+
+function lenderScreen() {
+  if (!S.released) return "empty";
+  if (!S.nda) return "nda";
+  if (["pack", "doc", "lqa"].includes(ui.screen)) return ui.screen;
+  return "pack";
+}
+function renderMain() {
+  let html;
+  if (ui.seat === "lead") {
+    if (ui.screen === "request" && !S.requestOpened) A.openReq();
+    html = ({ requests: screenRequests, request: screenRequest, index: screenIndex, qa: screenQA, audit: screenAudit }[ui.screen] || screenRequests)();
+  } else {
+    ui.screen = lenderScreen();
+    html = { empty: screenLenderEmpty, nda: screenNDA, pack: screenPack, doc: screenDoc, lqa: screenLenderQA }[ui.screen]();
+  }
+  $("main").innerHTML = html;
+}
+let hashStep = 0, lastHash = "";
+function writeHash() {
+  const p = new URLSearchParams(); p.set("s", ui.step);
+  if (ui.theme !== "system") p.set("t", ui.theme);
+  if (ui.mode === "explore") { p.set("mode", "explore"); p.set("seat", ui.seat); }
+  if (ui.offline) p.set("x", "offline");
+  const h = "#" + p.toString();
+  if (location.hash !== h) { if (hashStep && ui.step !== hashStep) history.pushState(null, "", h); else history.replaceState(null, "", h); }
+  hashStep = ui.step; lastHash = location.hash;
+}
+/* Read the hash: #s=1..9, t=light|dark, mode=explore, seat=lead|lender, x=offline. Boot, browser Back and hand edits all come here. */
+function readHash(first) {
+  const p = new URLSearchParams(location.hash.slice(1));
+  const t = p.get("t"); ui.theme = t === "dark" || t === "light" ? t : "system";
+  ui.offline = p.get("x") === "offline";
+  const s = Math.min(STEPS.length, Math.max(1, parseInt(p.get("s") || "1", 10) || 1));
+  if (first) { enter(1); if (s > 1) jump(s); ui.note = ""; ui.scrollRelease = s === 3; }
+  else if (s !== ui.step) { jump(s); ui.note = ""; }
+  ui.mode = p.get("mode") === "explore" ? "explore" : "guided";
+  if (ui.mode === "explore") { const seat = p.get("seat"); if (seat === "lead" || seat === "lender") ui.seat = seat; }
+  hashStep = ui.step;
+  render();
+}
+function onHash() { if (location.hash !== lastHash) readHash(false); }
+window.addEventListener("hashchange", onHash);
+window.addEventListener("popstate", onHash);
+function render(focusFid) {
+  const active = document.activeElement; const fid = focusFid || (active && active.dataset && active.dataset.fid);
+  document.body.dataset.seat = ui.seat;
+  document.body.classList.toggle("no-notes", !ui.opts.notes);
+  if (ui.theme === "system") document.documentElement.removeAttribute("data-theme"); else document.documentElement.dataset.theme = ui.theme;
+  document.querySelectorAll(".seats button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.arg === ui.seat)));
+  $("modeBtn").textContent = ui.mode === "explore" ? "Guided" : "Free explore";
+  renderGuide(); renderNav(); renderMain(); renderTape(); renderMenu();
+  if (fid) { const el = document.querySelector(`[data-fid="${fid}"]`); if (el) el.focus({ preventScroll: true }); }
+  if (ui.scrollRelease) { ui.scrollRelease = false; const r = $("release"); if (r) r.scrollIntoView({ block: "start" }); }
+  writeHash();
+}
+function renderMenu() {
+  const m = $("menu"); m.hidden = !ui.menu; $("menuBtn").setAttribute("aria-expanded", String(ui.menu));
+  m.querySelectorAll('[name="m-mode"]').forEach((r) => (r.checked = r.value === ui.mode));
+  m.querySelectorAll('[name="m-theme"]').forEach((r) => (r.checked = r.value === ui.theme));
+  m.querySelectorAll('[data-chg="opt"]').forEach((c) => (c.checked = ui.opts[c.value]));
+}
+function effectiveDark() { return ui.theme === "dark" || (ui.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches); }
+
+/* ---------- Events ---------- */
+const LINE_ACTS = ["approve", "editSave", "rejectSave", "attachPick", "undo"];
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]");
+  if (!b) { if (ui.menu && !e.target.closest("#menu")) { ui.menu = false; renderMenu(); } return; }
+  if (b.getAttribute("aria-disabled") === "true") return;
+  const act = b.dataset.act, arg = b.dataset.arg; let focus = null; let top = false;
+  switch (act) {
+    case "next": next(); top = true; focus = "next"; break;
+    case "back": back(); top = true; break;
+    case "step": jump(+arg); top = true; break;
+    case "reset": reset(); top = true; break;
+    case "mode": ui.mode = ui.mode === "explore" ? "guided" : "explore"; if (ui.mode === "guided") enter(firstOpen(ui.step)); top = true; break;
+    case "seeAs":
+      if (ui.mode === "guided" && ui.step < STEPS.length && STEPS[ui.step].seat === arg) { next(); top = true; break; }
+      ui.seat = arg; ui.panel = null; ui.screen = arg === "lead" ? "request" : (S.answered ? "lqa" : "pack"); top = true; break;
+    case "theme": ui.theme = effectiveDark() ? "light" : "dark"; break;
+    case "menu": ui.menu = !ui.menu; break;
+    case "seat":
+      ui.seat = arg; ui.panel = null;
+      ui.screen = arg === "lead" ? (S.question && !S.answered ? "qa" : S.requestOpened ? "request" : "requests") : (S.answered ? "lqa" : "pack");
+      top = true; break;
+    case "nav": ui.screen = arg; ui.panel = null; top = true; break;
+    default:
+      ui.flash = "";
+      if (A[act]) A[act](arg === undefined ? undefined : (isNaN(+arg) ? arg : +arg));
+      if (LINE_ACTS.includes(act)) {
+        const id = parseInt(arg, 10);
+        focus = !toCheck() ? "rel" : act === "undo" ? (LINES[id - 1].conf === "none" ? "at" : "ap") + id : "un" + id;
+      }
+      if (act === "approveHigh") focus = "pressmsg";
+      if (act === "openDoc" || act === "ndaEnter") top = true;
+      if (autoAdvance(ui.flash || (LINE_ACTS.includes(act) || act === "approveHigh" ? "Every line is checked." : ""))) {
+        if (ui.seat !== b.closest("body").dataset.seat || ui.screen !== "request") { top = true; focus = "next"; } else focus = "rel";
+      }
+      ui.flash = "";
+  }
+  const toRelease = ui.scrollRelease;
+  if (top && !toRelease) window.scrollTo(0, 0);
+  render(focus === "pressmsg" ? null : focus);
+  if (focus === "pressmsg") { const p = $("pressmsg"); if (p) { p.tabIndex = -1; p.focus({ preventScroll: true }); } }
+});
+document.addEventListener("input", (e) => {
+  const t = e.target; const k = t.dataset.inp; if (!k) return;
+  if (k === "editText") S.lines[+t.dataset.arg - 1].editText = t.value;
+  else S[k] = t.value;
+});
+document.addEventListener("change", (e) => {
+  const t = e.target; const k = t.dataset.chg; if (!k) return;
+  switch (k) {
+    case "mode": ui.mode = t.value; if (ui.mode === "guided") enter(ui.step); break;
+    case "theme": ui.theme = t.value; break;
+    case "opt": ui.opts[t.value] = t.checked; break;
+    case "rejectWhy": S.lines[+t.dataset.arg - 1].rejectWhy = t.value; return;
+    case "rejectFollow": S.lines[+t.dataset.arg - 1].rejectFollow = t.checked; return;
+    case "relSeat": S.rel.seats[t.value] = t.checked; break;
+    case "relDays": S.rel.days = +t.value; break;
+    case "relWm": S.rel.watermark = t.checked; break;
+    case "relVo": S.rel.viewOnly = t.checked; break;
+    case "ndaTick": S.ndaTick = t.checked; break;
+  }
+  const inMenu = !!t.closest("#menu"); const sel = t.type === "checkbox" || t.type === "radio" ? `[data-chg="${k}"][value="${t.value}"]` : `[data-chg="${k}"]`;
+  render();
+  if (!inMenu) { const again = document.querySelector(sel); if (again) again.focus({ preventScroll: true }); }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && ui.menu) { ui.menu = false; renderMenu(); $("menuBtn").focus(); } });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => render());
+
+/* ---------- Boot from the URL hash: #s=1..9, t=light|dark, mode=explore, seat=lead|lender, x=offline ---------- */
+readHash(true);
+/* The phone guide sits over the page; the page keeps room for it at whatever height its text needs. */
+if (window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty("--guide-h", $("guide").offsetHeight + "px")).observe($("guide"));
+</script>
+</body>
+</html>
