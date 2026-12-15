@@ -71,7 +71,6 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--surface); color: var(--ink);
   font-family: var(--font-ui); font-size: 0.9375rem; line-height: 1.5;
-  overflow-x: hidden;
 }
 h1, h2, h3, h4, p { margin: 0; }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -224,6 +223,12 @@ body.all .screen { display: block; padding-block-end: var(--space-12); border-bo
 .ans-body { padding: var(--space-4) var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); }
 .draft { padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: var(--sheet-alt); }
 .draft.cloud { margin: 7px; }
+html.no-key .cloud::before { display: none; }
+html.no-key .draft.cloud { margin: 0; }
+.if-noholds { display: none; }
+html.no-holds .if-holds { display: none; }
+html.no-holds .if-noholds { display: block; }
+html.no-holds .draft.hold { background-image: none; background-color: var(--sheet-alt); border-color: transparent; }
 .draft.hold { background-color: var(--hold-soft); background-image: repeating-linear-gradient(135deg, var(--hold-hatch) 0 2px, transparent 2px 9px); }
 .draft-k { font-size: 0.75rem; color: var(--ink-2); }
 .notes { display: flex; flex-direction: column; gap: var(--space-2); font-size: 0.875rem; }
@@ -238,7 +243,10 @@ body.all .screen { display: block; padding-block-end: var(--space-12); border-bo
 .tb { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
 .tb > div { padding: var(--space-2) var(--space-3); border-inline-start: 1px solid var(--line); min-width: 0; }
 .tb > div:first-child { border-inline-start: 0; padding-inline-start: var(--space-5); }
-.tb-k { font-size: 0.6875rem; color: var(--ink-2); }
+.tb > div { display: flex; gap: var(--space-2); align-items: center; }
+.g { inline-size: 16px; block-size: 16px; flex: none; fill: none; stroke: var(--ink-2); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tb-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); font-size: 0.8125rem; color: var(--ink-2); align-items: center; }
+.tb-legend span { display: inline-flex; gap: var(--space-2); align-items: center; }
 .tb-v { font-family: var(--font-sheet); font-weight: 600; font-size: 1rem; line-height: 1.2; overflow-wrap: anywhere; }
 .tb-v.wait { color: var(--ink-2); font-weight: 500; }
 .slot { display: inline-block; inline-size: 4.5rem; block-size: 1rem; border: 1.5px dashed var(--line-strong); border-radius: 4px; vertical-align: middle; }
@@ -248,7 +256,8 @@ body.all .screen { display: block; padding-block-end: var(--space-12); border-bo
 
 .record { display: flex; flex-direction: column; gap: var(--space-4); }
 .kv { display: grid; grid-template-columns: 1fr auto; gap: var(--space-2) var(--space-4); font-size: 0.875rem; }
-.kv dt { color: var(--ink-2); } .kv dd { margin: 0; font-family: var(--font-sheet); font-weight: 600; font-size: 1.0625rem; text-align: end; }
+.kv dt { color: var(--ink-2); }
+.dt-g { display: flex; gap: var(--space-2); align-items: center; } .kv dd { margin: 0; font-family: var(--font-sheet); font-weight: 600; font-size: 1.0625rem; text-align: end; }
 .loglist { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-2); font-size: 0.8125rem; }
 .loglist li { display: grid; grid-template-columns: 4.5rem 1fr; gap: var(--space-2); }
 .loglist time { color: var(--ink-2); }
@@ -374,6 +383,8 @@ textarea { min-block-size: 6.5rem; resize: vertical; line-height: 1.5; }
   .more-sheet button { text-align: start; border: 0; background: none; padding: var(--space-3); border-radius: var(--radius); font-weight: 600; cursor: pointer; }
   .more-sheet button[aria-current="page"] { background: var(--sheet-alt); }
   .brand-sub { display: none; }
+  .slot { inline-size: 2.5rem; }
+  .opts-panel { position: fixed; inset-inline: var(--space-4); top: 112px; inline-size: auto; }
   .deal-cell:nth-child(n+3) { display: none; }
   .deal-grid { grid-template-columns: 1fr 1fr; }
   .tb > div:first-child { padding-inline-start: var(--space-3); }
@@ -502,8 +513,8 @@ textarea { min-block-size: 6.5rem; resize: vertical; line-height: 1.5; }
         <div class="cluster"><h2 class="panel-title">Holds: what we do not share</h2><span class="mark mark-new">New: plain-language holds</span></div>
         <p class="panel-sub">Write each hold the way you would say it to an analyst. Every draft is cleaned again when a hold changes, and the answers it touched are flagged for a look.</p>
         <div class="holds">
-          <div class="hold hold-row"><span class="hold-word">Hold</span><p>We are not sharing tenant names on this deal.</p><span class="small muted">3 answers cleaned</span><button class="btn btn-sm btn-quiet" type="button">Remove</button></div>
-          <div class="hold hold-row"><span class="hold-word">Hold</span><p>No construction documents. Same stance as Deal Family A 1.0.</p><span class="small muted">1 answer cleaned</span><button class="btn btn-sm btn-quiet" type="button">Remove</button></div>
+          <div class="hold hold-row"><p>We are not sharing tenant names on this deal.</p><span class="small muted">3 answers cleaned</span><button class="btn btn-sm btn-quiet" type="button">Remove</button></div>
+          <div class="hold hold-row"><p>No construction documents. Same stance as Deal Family A 1.0.</p><span class="small muted">1 answer cleaned</span><button class="btn btn-sm btn-quiet" type="button">Remove</button></div>
         </div>
         <div class="hold-add">
           <input type="text" aria-label="New hold" placeholder="For example: no power rates by building on this deal">
@@ -543,20 +554,29 @@ textarea { min-block-size: 6.5rem; resize: vertical; line-height: 1.5; }
         <p class="summary" aria-label="What is not done"><span><b>11</b> of 42 not approved:</span><span><b>5</b> need a look</span><span><b>3</b> changed since 1.0</span><span><b>2</b> waiting on an expert</span><span><b>1</b> business decision</span></p>
         <div class="chips" role="group" aria-label="Show">
           <button class="chip" aria-pressed="true" data-f="all">All open</button>
-          <button class="chip" aria-pressed="false" data-f="low">Low confidence</button>
+          <button class="chip" aria-pressed="false" data-f="low">Needs a look</button>
           <button class="chip" aria-pressed="false" data-f="changed" data-opt="key">Changed since 1.0</button>
           <button class="chip" aria-pressed="false" data-f="held" data-opt="holds">Held</button>
           <button class="chip" aria-pressed="false" data-f="expert" data-opt="experts">With an expert</button>
         </div>
       </div>
 
+<div class="tb-legend" aria-label="How to read each answer"><span><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13l1-3 7-7 2 2-7 7z"/></svg>Drafted</span><span><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>Checked</span><span><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M5.5 8h5"/></svg>Approved</span><span class="conf c3"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>High</span><span class="conf c2"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>Medium</span><span class="conf c1"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>Low confidence</span></div>
       <div class="answers" id="answers">
+        <article class="ans" id="a14" data-state="failed" data-tags="low" hidden>
+          <header class="ans-head"><span class="qno">Q14</span><h2 class="q">Provide the title policy for each parcel.</h2></header>
+          <div class="ans-body">
+            <div class="draft"><p><strong>The source file could not be read, so there is no draft.</strong> The title folder for Campus West did not open.</p></div>
+            <details class="src"><summary>What SharePoint said</summary><code>403 Forbidden: access denied to the folder (sample)</code></details>
+          </div>
+          <div class="ans-acts"><span class="grow"></span><button class="btn btn-sm" type="button">Pick another file</button><button class="btn btn-sm btn-primary" type="button">Try again</button></div>
+        </article>
+
 
         <article class="ans" data-tags="changed expert" id="a12">
-          <header class="ans-head"><span class="qno">Q12</span><h2 class="q">State the utility power capacity at each building in the transaction.</h2><span class="conf c2"><span class="bars"><i></i><i></i><i></i></span>Medium confidence</span></header>
+          <header class="ans-head"><span class="qno">Q12</span><h2 class="q">State the utility power capacity at each building in the transaction.</h2><span class="conf c2" role="img" aria-label="Medium confidence"><span class="bars"><i></i><i></i><i></i></span></span></header>
           <div class="ans-body">
-            <div class="draft cloud" data-opt="key">
-              <div class="draft-k">Draft</div>
+            <div class="draft cloud">
               <p>Campus North buildings 1 to 3: as in 1.0. Campus West buildings 4 and 5: capacity from the October power agreement summary. The Power SME confirms the figures before approval.</p>
             </div>
             <div class="notes">
@@ -567,39 +587,39 @@ textarea { min-block-size: 6.5rem; resize: vertical; line-height: 1.5; }
             <details class="src"><summary>Source: power agreement summary, Campus West, October 2026 <span class="mark">Today: a SharePoint file</span></summary><code>Finance external / Bank deals / Deal Family A 2.0 / Power / summary-oct (sample path)</code></details>
           </div>
           <div class="tb" data-opt="checked">
-            <div><div class="tb-k">Drafted</div><div class="tb-v">Tool, from 1.0</div></div>
-            <div><div class="tb-k">Checked</div><div class="tb-v wait">Power SME, open</div></div>
-            <div><div class="tb-k">Approved</div><div class="tb-v wait"><span class="slot" role="img" aria-label="Not yet"></span></div></div>
+            <div><svg class="g" viewBox="0 0 16 16" role="img" aria-label="Drafted"><path d="M3 13l1-3 7-7 2 2-7 7z"/></svg><div class="tb-v">Tool, from 1.0</div></div>
+            <div><svg class="g" viewBox="0 0 16 16" role="img" aria-label="Checked"><path d="M3 8.5l3 3 7-7"/></svg><div class="tb-v wait">Power SME, open</div></div>
+            <div><svg class="g" viewBox="0 0 16 16" role="img" aria-label="Approved"><circle cx="8" cy="8" r="5.5"/><path d="M5.5 8h5"/></svg><div class="tb-v wait"><span class="slot" role="img" aria-label="Not yet"></span></div></div>
           </div>
           <div class="ans-acts"><button class="btn btn-sm" type="button">Open the source</button><span class="grow"></span><span class="press-answer" aria-live="polite"></span><button class="btn btn-sm" type="button" data-act="reject">Reject</button><button class="btn btn-sm" type="button">Edit</button><button class="btn btn-sm btn-primary" type="button" aria-disabled="true" title="The Power SME has not checked this answer yet" data-act="approve">Approve</button></div>
         </article>
 
         <article class="ans" data-tags="held low" id="a18">
-          <header class="ans-head"><span class="qno">Q18</span><h2 class="q">List each tenant with its lease end date.</h2><span class="conf c1"><span class="bars"><i></i><i></i><i></i></span>Low confidence</span></header>
+          <header class="ans-head"><span class="qno">Q18</span><h2 class="q">List each tenant with its lease end date.</h2><span class="conf c1" role="img" aria-label="Low confidence"><span class="bars"><i></i><i></i><i></i></span></span></header>
           <div class="ans-body">
-            <div class="draft hold" data-opt="holds">
-              <div class="draft-k"><span class="hold-word">Held</span>, cleaned again under "no tenant names on this deal"</div>
-              <p>Lease end dates by building: building 1, 2031; building 2, 2033; building 4, 2036 (sample). <span class="struck">Tenant names</span> removed.</p>
+            <div class="draft hold">
+              <div class="draft-k if-holds"><span class="hold-word">Held</span>, cleaned again under "no tenant names on this deal"</div>
+              <p class="if-holds">Lease end dates by building: building 1, 2031; building 2, 2033; building 4, 2036 (sample). <span class="struck">Tenant names</span> removed.</p>
+              <p class="if-noholds">Tenant A, building 1, 2031; Tenant B, building 2, 2033; Tenant C, building 4, 2036 (sample).</p>
             </div>
             <div class="notes">
-              <div class="note"><span class="note-ico" aria-hidden="true">!</span><span>Low confidence: the wording no longer answers the question as asked. Check that Bank A accepts dates by building.</span></div>
+              <div class="note"><span class="note-ico" aria-hidden="true">!</span><span>Check the wording: it no longer answers the question as asked. Check that Bank A accepts dates by building.</span></div>
               <div class="note" data-opt="consistency"><span class="note-ico"><span class="pin" aria-hidden="true"></span></span><span>In 1.0, tenant names went to Bank A under its NDA. This deal holds them back. <a href="#s=history">See the 1.0 answer</a></span></div>
             </div>
             <details class="src"><summary>Source: lease abstracts, Campus North and Campus West</summary><code>Capital markets / Deal prep / Deal Family A / Leases (sample path)</code></details>
           </div>
           <div class="tb" data-opt="checked">
-            <div><div class="tb-k">Drafted</div><div class="tb-v">Tool, cleaned</div></div>
-            <div><div class="tb-k">Checked</div><div class="tb-v wait">Analyst, open</div></div>
-            <div><div class="tb-k">Approved</div><div class="tb-v wait"><span class="slot" role="img" aria-label="Not yet"></span></div></div>
+            <div><svg class="g" viewBox="0 0 16 16" role="img" aria-label="Drafted"><path d="M3 13l1-3 7-7 2 2-7 7z"/></svg><div class="tb-v">Tool, cleaned</div></div>
+            <div><svg class="g" viewBox="0 0 16 16" role="img" aria-label="Checked"><path d="M3 8.5l3 3 7-7"/></svg><div class="tb-v wait">Analyst, open</div></div>
+            <div><svg class="g" viewBox="0 0 16 16" role="img" aria-label="Approved"><circle cx="8" cy="8" r="5.5"/><path d="M5.5 8h5"/></svg><div class="tb-v wait"><span class="slot" role="img" aria-label="Not yet"></span></div></div>
           </div>
           <div class="ans-acts"><button class="btn btn-sm" type="button">Open the source</button><span class="grow"></span><span class="press-answer" aria-live="polite"></span><button class="btn btn-sm" type="button" data-act="reject">Reject</button><button class="btn btn-sm" type="button">Edit</button><button class="btn btn-sm btn-primary" type="button" aria-disabled="true" title="The Analyst has not checked this answer yet" data-act="approve">Approve</button></div>
         </article>
 
         <article class="ans" data-tags="held" id="a7">
-          <header class="ans-head"><span class="qno">Q7</span><h2 class="q">Provide the construction contracts for every building.</h2><span class="conf c3"><span class="bars"><i></i><i></i><i></i></span>High confidence</span></header>
+          <header class="ans-head"><span class="qno">Q7</span><h2 class="q">Provide the construction contracts for every building.</h2><span class="conf c3" role="img" aria-label="High confidence"><span class="bars"><i></i><i></i><i></i></span></span></header>
           <div class="ans-body">
             <div class="draft">
-              <div class="draft-k">Draft</div>
               <p>Construction documents are out of scope for this transaction, as agreed with lenders in Deal Family A 1.0.</p>
             </div>
             <div class="notes">
@@ -608,18 +628,17 @@ textarea { min-block-size: 6.5rem; resize: vertical; line-height: 1.5; }
             <details class="src"><summary>Source: the 1.0 answer, approved by the Capital Markets lead</summary><code>Answer record / Deal Family A 1.0 / Q9 (sample)</code></details>
           </div>
           <div class="tb" data-opt="checked">
-            <div><div class="tb-k">Drafted</div><div class="tb-v">Tool, from 1.0</div></div>
-            <div><div class="tb-k">Checked</div><div class="tb-v">Analyst, Dec 14</div></div>
-            <div><div class="tb-k">Approved</div><div class="tb-v wait"><span class="slot" role="img" aria-label="Not yet"></span></div></div>
+            <div><svg class="g" viewBox="0 0 16 16" role="img" aria-label="Drafted"><path d="M3 13l1-3 7-7 2 2-7 7z"/></svg><div class="tb-v">Tool, from 1.0</div></div>
+            <div><svg class="g" viewBox="0 0 16 16" role="img" aria-label="Checked"><path d="M3 8.5l3 3 7-7"/></svg><div class="tb-v">Analyst, Dec 14</div></div>
+            <div><svg class="g" viewBox="0 0 16 16" role="img" aria-label="Approved"><circle cx="8" cy="8" r="5.5"/><path d="M5.5 8h5"/></svg><div class="tb-v wait"><span class="slot" role="img" aria-label="Not yet"></span></div></div>
           </div>
           <div class="ans-acts"><button class="btn btn-sm" type="button">Open the 1.0 answer</button><span class="grow"></span><span class="press-answer" aria-live="polite"></span><button class="btn btn-sm" type="button" data-act="reject">Reject</button><button class="btn btn-sm" type="button">Edit</button><button class="btn btn-sm btn-primary" type="button" data-act="approve">Approve</button></div>
         </article>
 
         <article class="ans" data-tags="low expert" id="a21">
-          <header class="ans-head"><span class="qno">Q21</span><h2 class="q">Confirm the board has approved the transaction.</h2><span class="conf c0"><span class="bars"><i></i><i></i><i></i></span>No draft</span></header>
+          <header class="ans-head"><span class="qno">Q21</span><h2 class="q">Confirm the board has approved the transaction.</h2><span class="conf c0" role="img" aria-label="No draft"><span class="bars"><i></i><i></i><i></i></span></span></header>
           <div class="ans-body">
             <div class="draft">
-              <div class="draft-k">Why</div>
               <p>No file answers this. It is a business decision, not a document on SharePoint.</p>
             </div>
             <div class="notes">
@@ -627,18 +646,17 @@ textarea { min-block-size: 6.5rem; resize: vertical; line-height: 1.5; }
             </div>
           </div>
           <div class="tb" data-opt="checked">
-            <div><div class="tb-k">Drafted</div><div class="tb-v wait">Capital Markets lead, open</div></div>
-            <div><div class="tb-k">Checked</div><div class="tb-v wait"><span class="slot" role="img" aria-label="Not yet"></span></div></div>
-            <div><div class="tb-k">Approved</div><div class="tb-v wait"><span class="slot" role="img" aria-label="Not yet"></span></div></div>
+            <div><svg class="g" viewBox="0 0 16 16" role="img" aria-label="Drafted"><path d="M3 13l1-3 7-7 2 2-7 7z"/></svg><div class="tb-v wait">Capital Markets lead, open</div></div>
+            <div><svg class="g" viewBox="0 0 16 16" role="img" aria-label="Checked"><path d="M3 8.5l3 3 7-7"/></svg><div class="tb-v wait"><span class="slot" role="img" aria-label="Not yet"></span></div></div>
+            <div><svg class="g" viewBox="0 0 16 16" role="img" aria-label="Approved"><circle cx="8" cy="8" r="5.5"/><path d="M5.5 8h5"/></svg><div class="tb-v wait"><span class="slot" role="img" aria-label="Not yet"></span></div></div>
           </div>
           <div class="ans-acts"><span class="grow"></span><span class="press-answer" aria-live="polite"></span><button class="btn btn-sm" type="button">Write the answer</button></div>
         </article>
 
         <article class="ans" data-tags="changed" id="a3">
-          <header class="ans-head"><span class="qno">Q3</span><h2 class="q">Provide the certificate of formation for the borrower.</h2><span class="conf c3"><span class="bars"><i></i><i></i><i></i></span>High confidence</span></header>
+          <header class="ans-head"><span class="qno">Q3</span><h2 class="q">Provide the certificate of formation for the borrower.</h2><span class="conf c3" role="img" aria-label="High confidence"><span class="bars"><i></i><i></i><i></i></span></span></header>
           <div class="ans-body">
-            <div class="draft cloud" data-opt="key">
-              <div class="draft-k">Draft</div>
+            <div class="draft cloud">
               <p>Certificate of formation for the borrower under its new name, attached as filed.</p>
             </div>
             <div class="notes">
@@ -647,9 +665,9 @@ textarea { min-block-size: 6.5rem; resize: vertical; line-height: 1.5; }
             <details class="src"><summary>Source: entity documents, borrower, filed November 2026</summary><code>Capital markets / KYC and onboarding / Entity docs (sample path)</code></details>
           </div>
           <div class="tb" data-opt="checked">
-            <div><div class="tb-k">Drafted</div><div class="tb-v">Tool</div></div>
-            <div><div class="tb-k">Checked</div><div class="tb-v">Analyst, Dec 15</div></div>
-            <div><div class="tb-k">Approved</div><div class="tb-v wait"><span class="slot" role="img" aria-label="Not yet"></span></div></div>
+            <div><svg class="g" viewBox="0 0 16 16" role="img" aria-label="Drafted"><path d="M3 13l1-3 7-7 2 2-7 7z"/></svg><div class="tb-v">Tool</div></div>
+            <div><svg class="g" viewBox="0 0 16 16" role="img" aria-label="Checked"><path d="M3 8.5l3 3 7-7"/></svg><div class="tb-v">Analyst, Dec 15</div></div>
+            <div><svg class="g" viewBox="0 0 16 16" role="img" aria-label="Approved"><circle cx="8" cy="8" r="5.5"/><path d="M5.5 8h5"/></svg><div class="tb-v wait"><span class="slot" role="img" aria-label="Not yet"></span></div></div>
           </div>
           <div class="ans-acts"><button class="btn btn-sm" type="button">Open the source</button><span class="grow"></span><span class="press-answer" aria-live="polite"></span><button class="btn btn-sm" type="button" data-act="reject">Reject</button><button class="btn btn-sm" type="button">Edit</button><button class="btn btn-sm btn-primary" type="button" data-act="approve">Approve</button></div>
         </article>
@@ -666,10 +684,10 @@ textarea { min-block-size: 6.5rem; resize: vertical; line-height: 1.5; }
         <h2 class="panel-title">Who checked what</h2>
         <p class="panel-sub">The record for this request. It stays with the deal family after the email goes.</p>
         <dl class="kv">
-          <dt>Drafted by the tool</dt><dd>37</dd>
+          <dt>Written by the tool</dt><dd>37</dd>
           <dt>Written by a person</dt><dd>5</dd>
-          <dt>Checked</dt><dd>34</dd>
-          <dt>Approved by the team lead</dt><dd>31</dd>
+          <dt class="dt-g"><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>Checked by a person</dt><dd>34</dd>
+          <dt class="dt-g"><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M5.5 8h5"/></svg>Approved by the team lead</dt><dd>31</dd>
         </dl>
         <ol class="loglist">
           <li><time>Dec 15</time><span>Analyst checked Q3.</span></li>
@@ -789,7 +807,16 @@ textarea { min-block-size: 6.5rem; resize: vertical; line-height: 1.5; }
   </div>
 
   <div class="stack-lg">
-    <div class="panel stack">
+    <div class="panel empty-filter" id="h-nodata" data-state="empty" hidden>
+      <p>No past requests are in the record yet. Last year's major transactions and the Q&amp;A tracker fill it first.</p>
+      <button class="btn btn-primary" type="button">Load last year's major transactions</button>
+    </div>
+    <div class="panel stack" id="h-failed" data-state="failed" hidden>
+      <p><strong>The history could not be read from SharePoint.</strong> Nothing is lost; the record is still there.</p>
+      <details class="src"><summary>What SharePoint said</summary><code>503 Service Unavailable: the list could not be reached (sample)</code></details>
+      <div class="cluster"><button class="btn btn-sm btn-primary" type="button">Try again</button></div>
+    </div>
+    <div class="panel stack" data-state-hide="empty failed">
       <div class="field"><label for="h-q">Search past questions and answers</label><input type="search" id="h-q" value="construction contracts"></div>
       <div class="filters">
         <div class="field"><label for="f-party">Bank or investor</label><select id="f-party" data-hf="party"><option value="">Any</option><option>Bank A</option><option>Bank B</option><option>Investor A</option><option>Appraiser C</option></select></div>
@@ -799,7 +826,7 @@ textarea { min-block-size: 6.5rem; resize: vertical; line-height: 1.5; }
       </div>
     </div>
 
-    <div class="sidebar">
+    <div class="sidebar" data-state-hide="empty failed">
       <div class="main panel">
         <table class="htable" id="htable">
           <thead><tr><th>Deal family</th><th>Asked by</th><th>Transaction</th><th>Campuses</th><th>How we answered</th></tr></thead>
@@ -881,7 +908,7 @@ textarea { min-block-size: 6.5rem; resize: vertical; line-height: 1.5; }
   <div class="screen-head">
     <div class="stack-sm">
       <h1 class="screen-title" id="h-leadership">Leadership</h1>
-      <p class="lede">The same record, told as a platform. Each claim on top is backed by one plain fix the team uses below it.</p>
+      <p class="lede">The same record, told as a platform. Each card gives the claim leadership reads, then, under the dashed line, the plain fix the team uses.</p>
     </div>
     <span class="mark mark-new" id="opt-leadership">New: one record, two stories</span>
   </div>
@@ -891,22 +918,22 @@ textarea { min-block-size: 6.5rem; resize: vertical; line-height: 1.5; }
       <div class="story-card">
         <p class="story-claim">One answer record across every deal</p>
         <p class="small muted">Every request, answer and approver since the record began.</p>
-        <p class="story-fix"><b>The team's fix:</b> History, filtered by bank, campus or transaction.</p>
+        <p class="story-fix">History, filtered by bank, campus or transaction.</p>
       </div>
       <div class="story-card">
         <p class="story-claim">Consistent answers within a deal family</p>
         <p class="small muted">A stance taken in 1.0 holds in 2.0 unless someone changes it.</p>
-        <p class="story-fix"><b>The team's fix:</b> the answer key and carried stances.</p>
+        <p class="story-fix">the answer key and carried stances.</p>
       </div>
       <div class="story-card">
         <p class="story-claim">Expert knowledge, routed</p>
         <p class="small muted">Questions reach the person who knows, and the lead sees the load.</p>
-        <p class="story-fix"><b>The team's fix:</b> the team lead assigns each group of questions.</p>
+        <p class="story-fix">the team lead assigns each group of questions.</p>
       </div>
       <div class="story-card">
         <p class="story-claim">Controlled release</p>
         <p class="small muted">No answer leaves without a named checker and approver. Holds apply to every draft.</p>
-        <p class="story-fix"><b>The team's fix:</b> the title block on each answer, and plain-language holds.</p>
+        <p class="story-fix">the title block on each answer, and plain-language holds.</p>
       </div>
     </div>
 
@@ -968,6 +995,8 @@ textarea { min-block-size: 6.5rem; resize: vertical; line-height: 1.5; }
     var parts = [];
     if (o.s) parts.push('s=' + o.s);
     if (o.t) parts.push('t=' + o.t);
+    if (o.state) parts.push('state=' + o.state);
+    if (o.opts) parts.push('opts=' + o.opts);
     history.replaceState(null, '', parts.length ? '#' + parts.join('&') : location.pathname);
   }
 
@@ -1001,13 +1030,16 @@ textarea { min-block-size: 6.5rem; resize: vertical; line-height: 1.5; }
     var h = readHash();
     show(h.s || 'answers');
     setTheme(h.t);
+    document.querySelectorAll('[data-state]').forEach(function (el) { el.hidden = el.getAttribute('data-state') !== h.state; });
+    document.querySelectorAll('[data-state-hide]').forEach(function (el) { el.hidden = !!h.state && el.getAttribute('data-state-hide').split(' ').indexOf(h.state) >= 0; });
+    document.getElementById('opts').open = h.opts === 'open';
   }
 
   document.addEventListener('click', function (e) {
     var go = e.target.closest('[data-s], [data-go]');
     if (go) {
       var h = readHash(); h.s = go.getAttribute('data-s') || go.getAttribute('data-go');
-      writeHash(h); show(h.s); window.scrollTo(0, 0); return;
+      delete h.state; delete h.opts; writeHash(h); apply(); window.scrollTo(0, 0); return;
     }
     var act = e.target.closest('[data-act]');
     if (act) {
@@ -1043,6 +1075,7 @@ textarea { min-block-size: 6.5rem; resize: vertical; line-height: 1.5; }
     chips.forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-f') === f ? 'true' : 'false'); });
     var shown = 0;
     document.querySelectorAll('#answers .ans').forEach(function (c) {
+      if (c.hasAttribute('data-state')) { c.hidden = c.getAttribute('data-state') !== readHash().state; return; }
       var ok = f === 'all' || (' ' + c.getAttribute('data-tags') + ' ').indexOf(' ' + f + ' ') >= 0;
       c.hidden = !ok; if (ok) shown++;
     });
@@ -1083,6 +1116,7 @@ textarea { min-block-size: 6.5rem; resize: vertical; line-height: 1.5; }
   });
   panel.addEventListener('change', function (e) {
     var k = e.target.getAttribute('data-opt-toggle'); if (!k) return;
+    root.classList.toggle('no-' + k, !e.target.checked);
     document.querySelectorAll('[data-opt="' + k + '"]').forEach(function (el) { el.hidden = !e.target.checked; });
     if (!e.target.checked && document.getElementById('s-' + k) && document.getElementById('s-' + k).classList.contains('on')) {
       var h = readHash(); h.s = 'answers'; writeHash(h); show('answers');
