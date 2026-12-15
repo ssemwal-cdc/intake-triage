@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio data room</title>
+<style>
+/* House tokens (tokens.md): 4 px space step, 8 px radius, colours by role, system font. */
+:root {
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px;
+  --space-6: 24px; --space-8: 32px; --space-10: 40px;
+  --radius: 8px; --radius-sm: 4px;
+  --tabbar-h: 60px;
+
+  --surface: #EDF0F2; --panel: #FFFFFF; --panel-2: #F5F7F8;
+  --text: #15202B; --muted: #55626E; --line: #D3DAE0; --line-strong: #7A8691; /* 3:1 or more on every surface */
+  --off-opacity: 0.75;
+  --accent: #2B4BCF; --accent-soft: #E2E7FB; --on-accent: #FFFFFF;
+  --ok: #1D7553; --ok-soft: #DCEFE5;
+  --stale: #935F06; --stale-soft: #F6E8CD;
+  --miss: #B0372E; --miss-soft: #F7DCD9;
+  --unk: #66727E;
+  --plan-ground: #E4E9EC; --plan-road: #CBD3D9;
+  --focus: #2B4BCF;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface: #0E141A; --panel: #151D25; --panel-2: #1A242E;
+    --text: #E3E9EE; --muted: #96A3AF; --line: #27333E; --line-strong: #6E7D8B;
+    --off-opacity: 0.62;
+    --accent: #8EA2FF; --accent-soft: #1E2748; --on-accent: #0E141A;
+    --ok: #4CC08F; --ok-soft: #12302A;
+    --stale: #E5B055; --stale-soft: #33291A;
+    --miss: #F27D72; --miss-soft: #3B1F1D;
+    --unk: #8E9AA6;
+    --plan-ground: #1A242E; --plan-road: #2B3743;
+    --focus: #8EA2FF;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --surface: #0E141A; --panel: #151D25; --panel-2: #1A242E;
+  --text: #E3E9EE; --muted: #96A3AF; --line: #27333E; --line-strong: #6E7D8B;
+  --off-opacity: 0.62;
+  --accent: #8EA2FF; --accent-soft: #1E2748; --on-accent: #0E141A;
+  --ok: #4CC08F; --ok-soft: #12302A;
+  --stale: #E5B055; --stale-soft: #33291A;
+  --miss: #F27D72; --miss-soft: #3B1F1D;
+  --unk: #8E9AA6;
+  --plan-ground: #1A242E; --plan-road: #2B3743;
+  --focus: #8EA2FF;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--surface); color: var(--text);
+  font: 400 0.9375rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 1.625rem; line-height: 1.2; font-weight: 650; letter-spacing: -0.01em; }
+h2 { font-size: 1.0625rem; line-height: 1.3; font-weight: 650; }
+h3 { font-size: 0.9375rem; font-weight: 600; }
+a { color: var(--accent); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.muted { color: var(--muted); }
+.small { font-size: 0.8125rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Layout primitives (layout.md) */
+.stack { display: flex; flex-direction: column; gap: var(--space-3); }
+.stack-lg { display: flex; flex-direction: column; gap: var(--space-6); }
+.cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.split { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start; }
+.split > .main-col { flex: 999 1 0; min-inline-size: min(100%, 34rem); }
+.split > .side-col { flex: 1 1 24rem; min-inline-size: 0; }
+
+/* Mockup chrome: reviewer bar */
+.reviewer { background: var(--panel); border-bottom: 1px solid var(--line); }
+.sample {
+  display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center;
+  padding: var(--space-2) var(--space-4); background: var(--stale-soft); color: var(--text);
+  font-size: 0.8125rem; border-bottom: 1px solid var(--line);
+}
+.sample strong { font-weight: 700; }
+.reviewer details { padding: var(--space-2) var(--space-4); font-size: 0.8125rem; }
+.reviewer summary { cursor: pointer; color: var(--muted); }
+.rv-grid { display: flex; flex-direction: column; gap: var(--space-2); padding-block: var(--space-2); }
+.rv-row { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); align-items: center; }
+.rv-row > span:first-child { color: var(--muted); min-inline-size: 4.5rem; }
+.rv-link { padding: 2px var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--line); text-decoration: none; color: var(--text); background: var(--panel-2); }
+.rv-link[aria-current="true"] { border-color: var(--accent); color: var(--accent); }
+.rv-toggle { padding: 2px var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--panel-2); cursor: pointer; }
+.anno {
+  border: 1.5px dashed var(--line-strong); border-radius: var(--radius); padding: var(--space-2) var(--space-3);
+  font-size: 0.8125rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4);
+}
+.anno b { color: var(--text); font-weight: 600; }
+body.hide-anno .anno { display: none; }
+
+/* App frame */
+.app { display: flex; min-block-size: 40rem; }
+.sidenav { display: none; }
+.content { flex: 1 1 auto; min-inline-size: 0; padding: var(--space-4) var(--space-4) calc(var(--tabbar-h) + var(--space-8)); }
+.content-inner { max-inline-size: 80rem; margin-inline: auto; }
+.tabbar {
+  position: fixed; inset-inline: 0; bottom: 0; z-index: 20; block-size: var(--tabbar-h);
+  display: grid; grid-template-columns: repeat(3, 1fr); background: var(--panel); border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabbar a, .sidenav a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  text-decoration: none; color: var(--muted); font-size: 0.75rem; font-weight: 500; position: relative;
+}
+.tabbar a[aria-current="page"], .sidenav a[aria-current="page"] { color: var(--accent); }
+.tabbar svg, .sidenav svg { inline-size: 22px; block-size: 22px; }
+.badge { display: inline-grid; place-items: center; min-inline-size: 1.25rem; padding: 0 5px; border-radius: 10px; background: var(--miss); color: var(--panel); font-size: 0.6875rem; font-weight: 700; line-height: 1.25rem; }
+.tabbar .badge { position: absolute; top: 6px; left: calc(50% + 6px); }
+@media (min-width: 64rem) { /* --bp-wide */
+  .tabbar { display: none; }
+  .sidenav {
+    display: flex; flex-direction: column; gap: var(--space-1); flex: 0 0 13.5rem;
+    padding: var(--space-5) var(--space-3); border-right: 1px solid var(--line); background: var(--panel);
+  }
+  .sidenav .brand { font-weight: 700; padding: 0 var(--space-3) var(--space-4); display: flex; gap: var(--space-2); align-items: center; }
+  .sidenav a { flex-direction: row; justify-content: flex-start; gap: var(--space-3); font-size: 0.9375rem; padding: var(--space-2) var(--space-3); border-radius: var(--radius); }
+  .sidenav a[aria-current="page"] { background: var(--accent-soft); }
+  .sidenav a .badge { margin-inline-start: auto; }
+  .content { padding: var(--space-6) var(--space-8) var(--space-10); }
+}
+
+.pagehead { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end; justify-content: space-between; }
+.pagehead .lede { color: var(--muted); max-inline-size: 60ch; }
+.crumb { font-size: 0.8125rem; }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-4); min-inline-size: 0; }
+.panel-head { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: baseline; justify-content: space-between; }
+@media (max-width: 30rem) { .panel { padding: var(--space-3); } .content { padding-inline: var(--space-3); } }
+
+.btn {
+  display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); min-block-size: 40px;
+  border-radius: var(--radius); border: 1px solid var(--line-strong); background: var(--panel); cursor: pointer;
+  font-weight: 550; text-decoration: none; color: var(--text); white-space: nowrap;
+}
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn-quiet { border-color: transparent; background: transparent; color: var(--accent); padding-inline: var(--space-2); }
+.btn-sm { min-block-size: 32px; padding: var(--space-1) var(--space-3); font-size: 0.8125rem; }
+.btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+.chip {
+  display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-3); min-block-size: 32px;
+  border-radius: 16px; border: 1px solid var(--line-strong); background: var(--panel); cursor: pointer; font-size: 0.875rem; color: var(--text); text-decoration: none;
+}
+.chip[aria-pressed="true"], .chip[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.pill { display: inline-flex; align-items: center; padding: 1px var(--space-2); border-radius: var(--radius-sm); font-size: 0.75rem; font-weight: 600; border: 1px solid currentColor; vertical-align: middle; }
+.pill-live { color: var(--ok); }
+.pill-draft { color: var(--muted); }
+
+/* Status glyphs: shape and colour, never colour alone. */
+.g {
+  display: inline-grid; place-items: center; inline-size: 1.25rem; block-size: 1.25rem; flex: none;
+  border-radius: var(--radius-sm); border: 1.5px solid; vertical-align: middle;
+}
+.g svg { inline-size: 12px; block-size: 12px; }
+.g-c { background: var(--ok); border-color: var(--ok); color: var(--panel); }
+.g-s { background: var(--stale-soft); border-color: var(--stale); color: var(--stale); }
+.g-m { background: repeating-linear-gradient(135deg, var(--miss-soft) 0 3px, var(--panel) 3px 6px); border-color: var(--miss); color: var(--miss); }
+.g-u { border-style: dashed; border-color: var(--unk); color: var(--unk); background: transparent; }
+.g-n { border-color: transparent; color: var(--muted); background: transparent; }
+.g-load { border-color: var(--line); background: var(--panel-2); }
+
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); font-size: 0.8125rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: var(--space-2); }
+
+/* Coverage matrix: the one shared component. It reads its own box. */
+.mx-host { container-type: inline-size; }
+.mx { inline-size: 100%; border-collapse: collapse; table-layout: fixed; }
+.mx col.c-row { inline-size: 12rem; }
+.mx th, .mx td { padding: var(--space-2) var(--space-1); text-align: center; border-bottom: 1px solid var(--line); }
+.mx thead th { font-size: 0.75rem; font-weight: 600; color: var(--muted); vertical-align: bottom; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx thead th label { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); cursor: pointer; }
+.mx th.rowh { text-align: start; font-weight: 600; }
+.mx tbody th.rowh { font-size: 0.9375rem; }
+.rowh-in { display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; }
+.rowh-in .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rowh-in .sub { font-size: 0.75rem; color: var(--muted); font-weight: 400; white-space: nowrap; }
+.rowh-in a { color: var(--text); text-decoration: none; border-bottom: 1px solid var(--line-strong); }
+.rowh-in a:hover { color: var(--accent); border-color: var(--accent); }
+.mx tr.bldg th.rowh { font-weight: 450; font-size: 0.8125rem; padding-inline-start: var(--space-8); color: var(--muted); }
+.mx tr.bldg td, .mx tr.bldg th { background: var(--panel-2); }
+.cell { display: inline-flex; align-items: center; gap: var(--space-2); }
+.cnt { font-size: 0.75rem; color: var(--muted); min-inline-size: 2.75rem; text-align: start; }
+.exp { inline-size: 24px; block-size: 24px; display: inline-grid; place-items: center; border: 0; background: none; cursor: pointer; color: var(--muted); padding: 0; flex: none; border-radius: var(--radius-sm); }
+.exp svg { inline-size: 14px; block-size: 14px; transition: transform .15s; }
+.exp[aria-expanded="true"] svg { transform: rotate(90deg); }
+.mx input[type=checkbox] { inline-size: 18px; block-size: 18px; accent-color: var(--accent); margin: 0; flex: none; }
+.mx.sel td.on { background: var(--accent-soft); }
+/* A cell left out of the room fades its glyph only. The count stays at full --muted, so it keeps 4.5:1. */
+.mx.sel td.off .cell .g { opacity: var(--off-opacity); }
+.rowpick { display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; cursor: pointer; }
+.mx.sel thead th.on { color: var(--accent); }
+@container (max-width: 44rem) {
+  .mx col.c-row { inline-size: 6.5rem; }
+  .cnt, .rowh-in .sub { display: none; }
+  .mx th, .mx td { padding: var(--space-2) 1px; }
+  .mx thead th { font-size: 0.625rem; }
+  .mx tr.bldg th.rowh { padding-inline-start: var(--space-1); font-size: 0.6875rem; }
+  .mx tbody th.rowh { font-size: 0.8125rem; }
+  .rowh-in { gap: 2px; }
+  .rowh-in .nm { white-space: normal; overflow: visible; line-height: 1.15; }
+  .exp { inline-size: 20px; }
+  .g { inline-size: 1.125rem; block-size: 1.125rem; }
+}
+
+/* Portfolio summary */
+.notnormal { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.notnormal li { display: flex; gap: var(--space-2); align-items: flex-start; }
+.alert { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border-radius: var(--radius); border: 1px solid var(--line-strong); background: var(--panel); }
+.alert-bad { border-color: var(--miss); border-inline-start-width: 4px; }
+.alert-warn { border-color: var(--stale); border-inline-start-width: 4px; }
+
+/* Campus drill-down */
+/* Site plan: real buttons on a drawn lot, so text stays 12 px or more at any width. */
+.plan { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "lot sub" "road road"; gap: var(--space-3); padding: var(--space-3); background: var(--plan-ground); border-radius: var(--radius); }
+.plan-lot { grid-area: lot; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--space-3); padding: var(--space-3); border: 1.5px dashed var(--line-strong); border-radius: var(--radius-sm); }
+.tile { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); min-block-size: 5.5rem; min-inline-size: 0; padding: var(--space-3); border-radius: var(--radius-sm); border: 2px solid; text-align: start; cursor: pointer; color: var(--text); background: var(--panel); }
+.tile-n { font-weight: 650; font-size: 1rem; }
+.tile-note { color: var(--muted); font-size: 0.75rem; }
+.tile-c { background: var(--ok-soft); border-color: var(--ok); }
+.tile-s { background: var(--stale-soft); border-color: var(--stale); }
+.tile-m { background: repeating-linear-gradient(135deg, var(--miss-soft) 0 6px, var(--panel) 6px 12px); border-color: var(--miss); }
+.tile-u, .tile-n0 { border-style: dashed; border-color: var(--unk); }
+.tile-build { border-style: dashed; }
+.tile[aria-pressed="true"] { outline: 3px solid var(--accent); outline-offset: 2px; }
+.tile-sub { grid-area: sub; align-self: start; inline-size: 7.5rem; }
+.tile-sub svg.bolt { inline-size: 20px; block-size: 20px; }
+.plan-road { grid-area: road; background: var(--plan-road); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-3); font-size: 0.75rem; color: var(--text); }
+@media (max-width: 30rem) {
+  .plan { grid-template-columns: minmax(0, 1fr); grid-template-areas: "lot" "sub" "road"; }
+  .tile-sub { inline-size: auto; flex-direction: row; align-items: center; flex-wrap: wrap; min-block-size: 44px; }
+}
+body.hide-plan .plan { display: none; }
+.plan-alt { display: none; }
+body.hide-plan .plan-alt { display: flex; }
+.topics { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.topics > li { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+.topics > li:last-child { border-bottom: 0; }
+.topics .docs { grid-column: 2; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-size: 0.8125rem; color: var(--muted); }
+.topics .gap { grid-column: 2; display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; font-size: 0.875rem; }
+.doc { display: inline-flex; gap: var(--space-1); align-items: center; }
+.doc svg { inline-size: 14px; block-size: 14px; color: var(--muted); }
+
+/* Build */
+.steps { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.step-h { display: flex; gap: var(--space-3); align-items: center; }
+.step-n { inline-size: 1.75rem; block-size: 1.75rem; border-radius: 50%; display: grid; place-items: center; background: var(--text); color: var(--panel); font-size: 0.8125rem; font-weight: 700; flex: none; }
+.field { display: flex; flex-direction: column; gap: var(--space-1); font-size: 0.8125rem; color: var(--muted); min-inline-size: 0; }
+.field input, .field select { padding: var(--space-2) var(--space-3); min-block-size: 40px; border-radius: var(--radius); border: 1px solid var(--line-strong); background: var(--panel); color: var(--text); font-size: 0.9375rem; min-inline-size: 0; inline-size: 100%; }
+.field input[aria-invalid="true"] { border-color: var(--miss); }
+.party { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--space-2); align-items: end; padding-block: var(--space-3); border-bottom: 1px solid var(--line); }
+@media (max-width: 30rem) { .party { grid-template-columns: minmax(0, 1fr); } }
+.checks { display: flex; flex-direction: column; gap: var(--space-2); }
+.checks label { display: flex; gap: var(--space-2); align-items: center; }
+.checks input { inline-size: 18px; block-size: 18px; accent-color: var(--accent); flex: none; }
+.summary dl { display: grid; grid-template-columns: 1fr auto; gap: var(--space-2) var(--space-4); margin: 0; }
+.summary dt { color: var(--muted); }
+.summary dd { margin: 0; font-weight: 650; text-align: end; }
+.summary dd.big { font-size: 1.375rem; }
+.side-sticky { position: sticky; top: var(--space-4); }
+.actionbar { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.answer { font-size: 0.8125rem; color: var(--ok); }
+.answer:empty { display: none; }
+.float-sum { display: none; font-size: 0.8125rem; color: var(--muted); flex: 1 1 100%; }
+@media (max-width: 63.99rem) {
+  .side-sticky { position: static; }
+  /* Phone: the main action stays in thumb reach above the tab bar. */
+  .actionbar.float {
+    position: fixed; inset-inline: var(--space-2); bottom: calc(var(--tabbar-h) + var(--space-2)); z-index: 15;
+    background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: var(--space-2) var(--space-3);
+  }
+  .float-sum { display: block; }
+  .content.has-float { padding-bottom: calc(var(--tabbar-h) + 9rem); }
+}
+
+/* Room */
+.reqs { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.reqs li { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+.reqs li:last-child { border-bottom: 0; }
+.req-q { font-weight: 550; }
+.req-a { font-size: 0.875rem; padding: var(--space-2) var(--space-3); border-inline-start: 3px solid var(--line-strong); background: var(--panel-2); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.req-a.draft { border-color: var(--accent); }
+.req-a.need { border-color: var(--miss); }
+.req-meta { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; font-size: 0.8125rem; color: var(--muted); }
+.meter { display: flex; block-size: 8px; border-radius: 4px; overflow: hidden; background: var(--panel-2); border: 1px solid var(--line); }
+.meter span { display: block; block-size: 100%; }
+.meter-legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: 0.8125rem; color: var(--muted); }
+.meter-legend i { display: inline-block; inline-size: 10px; block-size: 10px; border-radius: 2px; margin-inline-end: var(--space-1); vertical-align: -1px; }
+.ptable-host { container-type: inline-size; }
+.ptable { inline-size: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.ptable th, .ptable td { text-align: start; padding: var(--space-2) var(--space-2) var(--space-2) 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.ptable th { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+.soon { color: var(--stale); font-weight: 600; }
+@container (max-width: 20rem) { .ptable .hide-narrow { display: none; } }
+.log { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-2); font-size: 0.8125rem; }
+.log li { display: grid; grid-template-columns: 4.5rem 1fr; gap: var(--space-2); }
+.log .k { color: var(--muted); }
+body.hide-auto .opt-auto { display: none; }
+body.hide-tray .opt-tray { display: none; }
+/* Room: one list of panels. Phone reads it top to bottom, sign-off queue first; wide screens place it in two columns. */
+.room-grid { display: flex; flex-direction: column; gap: var(--space-6); }
+.r-req { order: -1; }
+@media (min-width: 64rem) {
+  .room-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, 24rem); grid-template-areas: "alert alert" "slice par" "req tray" "req log"; grid-template-rows: auto auto auto 1fr; align-items: start; }
+  .r-alert { grid-area: alert; }
+  .r-slice { grid-area: slice; } .r-req { grid-area: req; } .r-par { grid-area: par; } .r-tray { grid-area: tray; } .r-log { grid-area: log; }
+}
+.req-pick { display: flex; gap: var(--space-3); align-items: flex-start; cursor: pointer; }
+.req-pick input { inline-size: 18px; block-size: 18px; margin-top: 3px; accent-color: var(--accent); flex: none; }
+.approve-bar { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; padding: var(--space-3); border-radius: var(--radius); background: var(--panel-2); border: 1px solid var(--line); }
+.approve-bar.confirm { border-color: var(--accent); background: var(--accent-soft); }
+.doclink { display: inline-flex; align-items: center; gap: var(--space-1); padding: 2px var(--space-1); border: 0; background: none; color: var(--accent); text-decoration: underline; cursor: pointer; font-size: inherit; text-align: start; }
+.doclink svg { inline-size: 14px; block-size: 14px; flex: none; }
+.preview { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--panel); }
+.preview-page { display: flex; flex-direction: column; gap: 6px; padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel-2); }
+.preview-page i { display: block; block-size: 6px; border-radius: 3px; background: var(--line); }
+.preview-page b { font-size: 0.8125rem; }
+.gap-topic { font-size: 0.8125rem; font-weight: 650; color: var(--text); }
+
+/* Touch: every target is 44 px or more where the layout allows. Table column checkboxes are 44 px tall and as wide as their column. */
+@media (pointer: coarse) {
+  .btn, .btn-sm, .chip, .doclink, .rv-link, .rv-toggle { min-block-size: 44px; }
+  .btn-quiet { min-inline-size: 44px; justify-content: center; }
+  .rv-link, .rv-toggle { display: inline-flex; align-items: center; }
+  .reviewer summary { padding-block: var(--space-3); }
+  .exp { inline-size: 44px; block-size: 44px; margin-inline-start: calc(-1 * var(--space-3)); }
+  .rowh-in a { display: inline-flex; align-items: center; min-block-size: 44px; min-inline-size: 44px; border-bottom: 0; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+  .crumb a { display: inline-flex; align-items: center; min-block-size: 44px; }
+  .mx thead th label, .rowpick { min-block-size: 44px; }
+  .mx thead th label { justify-content: flex-end; }
+  .mx input[type=checkbox], .checks input, .req-pick input { inline-size: 22px; block-size: 22px; }
+  .checks label, .req-pick { min-block-size: 44px; }
+  .field input, .field select { min-block-size: 44px; }
+}
+
+/* Gaps */
+.gaps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.gaps > li { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+.gaps > li:last-child { border-bottom: 0; }
+.gap-body { display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; }
+.gap-t { font-weight: 550; }
+.gap-where { font-size: 0.8125rem; color: var(--muted); }
+.gap-act { grid-column: 2; display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.gap-state { font-size: 0.8125rem; color: var(--accent); }
+.waive-form { grid-column: 2; display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: end; }
+.waive-form .field { flex: 1 1 14rem; }
+.group-h { display: flex; gap: var(--space-2); align-items: baseline; padding-top: var(--space-2); }
+.reason { font-size: 0.8125rem; color: var(--muted); }
+
+.empty { padding: var(--space-8) var(--space-4); text-align: center; display: flex; flex-direction: column; gap: var(--space-3); align-items: center; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (forced-colors: active) {
+  .g, .chip, .btn, .panel { border: 1px solid CanvasText; }
+  .mx.sel td.on { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-c" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-s" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 5v3.3l2.2 1.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-m" viewBox="0 0 16 16"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-u" viewBox="0 0 16 16"><path d="M5.8 6.1a2.2 2.2 0 1 1 3 2c-.6.3-.8.6-.8 1.2v.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="12.4" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-n" viewBox="0 0 16 16"><path d="M5 8h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 16 16"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 16 16"><path d="M4 1.8h5.2L12.5 5v9.2H4z M9 1.8V5.3h3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path d="M3.5 3.5h7v7h-7zM13.5 3.5h7v7h-7zM3.5 13.5h7v7h-7zM13.5 13.5h7v7h-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-room" viewBox="0 0 24 24"><path d="M4 20V8l8-4.5L20 8v12M9 20v-6h6v6M3 20h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="i-gap" viewBox="0 0 24 24"><path d="M5 4.5h14v15H5zM9 9.5h6M9 13.5h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 20 20"><path d="M11 2L4 11h5l-1 7 7-9h-5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<header class="reviewer">
+  <div class="sample" id="sample-banner">
+    <span><strong>Sample.</strong> No campus figure, date, party, deal or document on this page is real.</span>
+    <span>Designer kind: directed. Direction: the room is the physical portfolio (campus, building, topic), not a folder tree.</span>
+  </div>
+  <details id="rv">
+    <summary>Reviewer controls (not part of the product)</summary>
+    <div class="rv-grid">
+      <div class="rv-row"><span>Screens</span><span class="cluster" id="rv-screens"></span></div>
+      <div class="rv-row"><span>States</span><span class="cluster" id="rv-states"></span></div>
+      <div class="rv-row"><span>Options</span><span class="cluster" id="rv-opts"></span></div>
+      <div class="rv-row"><span>Theme</span><span class="cluster"><button class="rv-toggle" id="theme-btn" type="button"></button></span></div>
+    </div>
+  </details>
+</header>
+
+<div class="app">
+  <nav class="sidenav" aria-label="Main" id="sidenav"></nav>
+  <main class="content"><div class="content-inner" id="main"><p>This mockup needs JavaScript to draw its screens.</p></div></main>
+</div>
+<nav class="tabbar" aria-label="Main" id="tabbar"></nav>
+
+<script>
+(function () {
+"use strict";
+
+/* ---------- Data (all sample) ---------- */
+var T = [
+  { k: "pwr", name: "Power and interconnection", short: "Power", owner: "Power and energy team", base: 4,
+    docs: ["Interconnection agreement", "Utility load letter", "One-line diagram"],
+    s: "Utility load letter is older than 12 months", m: "Service agreement amendment is not in the index" },
+  { k: "lse", name: "Leases", short: "Lease", owner: "Leasing team", base: 6,
+    docs: ["Lease (executed)", "Lease abstract", "Amendment 1"],
+    s: "Lease abstract does not reflect the latest amendment", m: "Lease amendment 2 is missing" },
+  { k: "ttl", name: "Title and permits", short: "Title", owner: "Real estate counsel (inside)", base: 5,
+    docs: ["ALTA survey", "Title commitment", "Building permit"],
+    s: "ALTA survey is older than 12 months", m: "Certificate of occupancy is missing" },
+  { k: "bld", name: "Construction", short: "Build", owner: "Construction team", base: 9,
+    docs: ["GC contract", "Construction schedule", "Change order log"],
+    s: "Construction schedule was last updated over 90 days ago", m: "Final lien waivers are missing" },
+  { k: "eqp", name: "Equipment", short: "Equip", owner: "Construction team", base: 7,
+    docs: ["Equipment list", "Generator warranties", "Commissioning report"],
+    s: "Equipment list does not match the commissioning report", m: "Generator warranty certificates are missing" },
+  { k: "fin", name: "Financials", short: "Fin", owner: "Finance team", base: 6,
+    docs: ["Financial model", "Audited statements", "Rent roll"],
+    s: "Financial model is last quarter's version", m: "Audited statements for the latest year are missing" },
+  { k: "kyc", name: "Entity and KYC", short: "KYC", owner: "Entity counsel (inside)", base: 8,
+    docs: ["Formation documents", "Ownership chart", "W-9", "Signer IDs"],
+    s: "One signer ID has expired", m: "Beneficial ownership chart is missing" }
+];
+var TK = T.map(function (t) { return t.k; });
+
+/* One status per topic, in the order of T: power, lease, title, build, equip, fin, kyc.
+   c complete, s stale, m missing, u not indexed yet, n not held at this level. */
+var CAMPUSES = [
+  { id: "dfw3", code: "DFW III", entity: "Campus entity 1", rows: [
+    ["Campus-wide", "cnsnncc"], ["Bldg 1", "cccccnn"], ["Bldg 2", "cscccnn"], ["Bldg 3", "cccmcnn"], ["Bldg 4", "cnccnnn", "Under construction"] ] },
+  { id: "ord1", code: "ORD I", entity: "Campus entity 2", rows: [
+    ["Campus-wide", "cncnnsc"], ["Bldg A", "cccccnn"], ["Bldg B", "cccccnn"], ["Bldg C", "ccmccnn"], ["Bldg D", "ccccsnn"], ["Bldg E", "cccccnn"] ] },
+  { id: "chi", code: "CHI", entity: "Campus entity 3", rows: [
+    ["Campus-wide", "sncnncm"], ["Bldg 1", "cccccnn"], ["Bldg 2", "cmcccnn"] ] },
+  { id: "yyz", code: "YYZ", entity: "Campus entity 4", rows: [
+    ["Campus-wide", "ununnuu"], ["Bldg 1", "uuuuunn"], ["Bldg 2", "uuuuunn"], ["Bldg 3", "unuuunn"] ] },
+  { id: "mxp", code: "MXP", entity: "Campus entity 5", rows: [
+    ["Campus-wide", "cnmnncs"], ["Bldg 1", "cncscnn", "Under construction"] ] }
+];
+
+var ROWS = {};
+CAMPUSES.forEach(function (c) {
+  c.rows.forEach(function (r, i) {
+    var id = c.id + ":" + i;
+    ROWS[id] = { id: id, campus: c, label: r[0], st: r[1].split(""), note: r[2] || "", wide: i === 0 };
+  });
+});
+function byId(cid) { for (var i = 0; i < CAMPUSES.length; i++) if (CAMPUSES[i].id === cid) return CAMPUSES[i]; return CAMPUSES[0]; }
+function rowIds(cid) { return byId(cid).rows.map(function (_, i) { return cid + ":" + i; }); }
+function allRowIds() { return Object.keys(ROWS); }
+function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 997; return h; }
+function counts(rid, ti) {
+  var st = ROWS[rid].st[ti];
+  if (st === "n") return null;
+  if (st === "u") return { have: null, total: null };
+  var total = T[ti].base + (hash(rid) + ti) % 3;
+  var have = st === "m" ? total - 1 - (hash(rid) % 2) : total;
+  return { have: have, total: total };
+}
+var RANK = { n: 0, c: 1, u: 2, s: 3, m: 4 };
+function worst(list) { var w = "n"; list.forEach(function (s) { if (RANK[s] > RANK[w]) w = s; }); return w; }
+/* Roll-up: the worst known state (complete, stale, missing) wins. "Not indexed yet" shows only when every
+   held cell is unindexed, and "not held" only when nothing is held. */
+function rollup(list) {
+  var known = list.filter(function (s) { return s === "c" || s === "s" || s === "m"; });
+  if (known.length) return worst(known);
+  return list.indexOf("u") >= 0 ? "u" : "n";
+}
+
+var DEALS = {
+  abs: { name: "ABS issue", state: "live", rows: rowIds("dfw3").concat(rowIds("ord1")), topics: ["pwr", "lse", "ttl", "fin", "kyc"],
+         opened: "Nov 3, 2026", closes: "Mar 31, 2027" },
+  lender: { name: "Lender pack: Bank A", state: "draft", rows: allRowIds(), topics: ["fin", "kyc"], target: "Jan 15, 2027" },
+  chi: { name: "Campus sale: CHI", state: "draft", rows: rowIds("chi"), topics: TK.slice(), target: "Feb 1, 2027" }
+};
+var TEMPLATES = {
+  abs: { label: "ABS issue", rows: function () { return rowIds("dfw3").concat(rowIds("ord1")); }, topics: ["pwr", "lse", "ttl", "fin", "kyc"], name: "ABS issue 2" },
+  lender: { label: "Lender pack", rows: allRowIds, topics: ["fin", "kyc"], name: "Lender pack: Bank B" },
+  sale: { label: "Campus sale", rows: function () { return rowIds("chi"); }, topics: TK.slice(), name: "Campus sale: CHI, second round" },
+  blank: { label: "Blank", rows: function () { return []; }, topics: [], name: "New deal room" }
+};
+
+/* ---------- State ---------- */
+var S = { s: "portfolio", t: "", st: "", c: "dfw3", b: "", deal: "",
+  expanded: {}, opts: { anno: true, plan: true, auto: true, tray: true },
+  gap: {}, req: {}, reqSel: {}, confirm: false, lastSent: 0, preview: "", waiveOpen: "", saved: false, launched: {}, build: null };
+function defaultBuild() {
+  return { template: "sale", name: TEMPLATES.sale.name, nameTouched: false, rows: TEMPLATES.sale.rows(), topics: TEMPLATES.sale.topics.slice(),
+    parties: [ { role: "Bidder", who: "Buyer A", access: "view", exp: "2027-03-01" },
+               { role: "Counsel", who: "Firm B", access: "download", exp: "2027-03-01" } ],
+    rules: { wm: true, print: true } };
+}
+function loadBuild() {
+  var b = null;
+  try { b = JSON.parse(localStorage.getItem("vdr4-build") || "null"); } catch (e) { b = null; }
+  return b && b.rows && b.topics && b.parties && b.rules ? b : defaultBuild();
+}
+function saveBuild() { try { localStorage.setItem("vdr4-build", JSON.stringify(S.build)); } catch (e) { /* storage blocked: the draft lasts this visit only */ } }
+S.build = loadBuild();
+DEALS["new"] = { name: "New deal room", state: "unsaved", target: "Not set",
+  get rows() { return S.build.rows; }, get topics() { return S.build.topics; } };
+
+function parseHash() {
+  var p = {};
+  location.hash.replace(/^#/, "").split("&").forEach(function (kv) {
+    if (!kv) return; var i = kv.indexOf("="); if (i < 0) return;
+    p[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1));
+  });
+  S.s = ["portfolio", "campus", "build", "room", "gaps"].indexOf(p.s) >= 0 ? p.s : "portfolio";
+  S.t = p.t === "dark" || p.t === "light" ? p.t : "";
+  S.st = p.state || "";
+  S.c = p.c && CAMPUSES.some(function (c) { return c.id === p.c; }) ? p.c : "dfw3";
+  S.b = p.b && ROWS[p.b] ? p.b : "";
+  S.deal = p.deal && DEALS[p.deal] ? p.deal : (S.s === "gaps" ? "lender" : "abs");
+}
+function link(over) {
+  over = over || {};
+  var p = { s: S.s };
+  if (S.s === "campus") p.c = S.c;
+  if (S.s === "room" || S.s === "gaps") p.deal = S.deal;
+  if (S.st) p.state = S.st;
+  Object.keys(over).forEach(function (k) { p[k] = over[k]; });
+  if (S.t && !("t" in over)) p.t = S.t;
+  var parts = [];
+  Object.keys(p).forEach(function (k) { if (p[k] !== "" && p[k] != null) parts.push(k + "=" + encodeURIComponent(p[k])); });
+  return "#" + parts.join("&");
+}
+
+/* ---------- Pieces ---------- */
+var LABEL = { c: "Complete", s: "Stale", m: "Missing", u: "Not indexed yet", n: "Not held at this level" };
+function glyph(st, extra) {
+  return '<span class="g g-' + st + '" role="img" aria-label="' + LABEL[st] + (extra ? ", " + extra : "") + '"><svg aria-hidden="true"><use href="#i-' + st + '"/></svg></span>';
+}
+function legend(keys) {
+  return '<div class="legend" role="group" aria-label="Key">' + (keys || ["c", "s", "m", "u", "n"]).map(function (k) {
+    return '<span><span class="g g-' + k + '" aria-hidden="true"><svg><use href="#i-' + k + '"/></svg></span>' + LABEL[k] + "</span>";
+  }).join("") + "</div>";
+}
+function cellFor(rids, ti, loading) {
+  if (loading) return '<span class="cell"><span class="g g-load" role="img" aria-label="Loading"></span><span class="cnt"></span></span>';
+  var sts = [], have = 0, total = 0;
+  rids.forEach(function (rid) {
+    sts.push(ROWS[rid].st[ti]);
+    var ct = counts(rid, ti);
+    if (ct && ct.have !== null) { have += ct.have; total += ct.total; }
+  });
+  var w = rollup(sts);
+  var txt = total && (w === "c" || w === "s" || w === "m") ? have + "/" + total : "";
+  return '<span class="cell">' + glyph(w, T[ti].name + (txt ? ", " + have + " of " + total + " documents" : "")) + '<span class="cnt">' + txt + "</span></span>";
+}
+
+/* The coverage matrix. mode: view | select | slice */
+function matrix(opt) {
+  var mode = opt.mode, topics = opt.topics || TK, rowsIn = opt.rows || null, sel = opt.sel;
+  var tIdx = topics.map(function (k) { return TK.indexOf(k); });
+  var h = '<div class="mx-host"><table class="mx' + (mode === "select" ? " sel" : "") + '"><caption class="sr">Document coverage by campus and topic</caption><colgroup><col class="c-row">' + tIdx.map(function () { return "<col>"; }).join("") + "</colgroup>";
+  h += '<thead><tr><th scope="col" class="rowh">Campus</th>';
+  tIdx.forEach(function (ti) {
+    var t = T[ti];
+    if (mode === "select") {
+      var on = sel.topics.indexOf(t.k) >= 0;
+      h += '<th scope="col" class="' + (on ? "on" : "") + '" title="' + t.name + '"><label><input type="checkbox" data-act="sel-topic" data-k="' + t.k + '"' + (on ? " checked" : "") + ' aria-label="Include ' + t.name + '"><span aria-hidden="true">' + t.short + "</span></label></th>";
+    } else {
+      h += '<th scope="col" title="' + t.name + '"><span aria-hidden="true">' + t.short + '</span><span class="sr">' + t.name + "</span></th>";
+    }
+  });
+  h += "</tr></thead>";
+  CAMPUSES.forEach(function (c) {
+    var rids = rowIds(c.id).filter(function (r) { return !rowsIn || rowsIn.indexOf(r) >= 0; });
+    if (!rids.length) return;
+    var key = mode + ":" + c.id, open = !!S.expanded[key];
+    var chk = "";
+    if (mode === "select") {
+      var n = rowIds(c.id).filter(function (r) { return sel.rows.indexOf(r) >= 0; }).length;
+      chk = '<input type="checkbox" data-act="sel-campus" data-c="' + c.id + '"' + (n === c.rows.length ? " checked" : "") + (n > 0 && n < c.rows.length ? ' data-ind="1"' : "") + ' aria-label="Include all of ' + c.code + '">';
+    }
+    var name = mode === "view" ? '<a href="' + link({ s: "campus", c: c.id, state: "" }) + '">' + c.code + "</a>" : c.code;
+    h += '<tbody><tr><th scope="row" class="rowh"><span class="rowh-in"><button type="button" class="exp" data-act="expand" data-key="' + key + '" aria-expanded="' + open + '" aria-label="Buildings of ' + c.code + '"' + (opt.failed || opt.loading ? " disabled" : "") + '><svg aria-hidden="true"><use href="#i-chev"/></svg></button>' + (chk ? '<label class="rowpick">' + chk + '<span class="nm">' + name + "</span></label>" : '<span class="nm">' + name + "</span>") + '<span class="sub">' + (c.rows.length - 1) + " bldgs</span></span></th>";
+    tIdx.forEach(function (ti) {
+      var on = mode !== "select" || (sel.topics.indexOf(T[ti].k) >= 0 && rowIds(c.id).some(function (r) { return sel.rows.indexOf(r) >= 0; }));
+      var cell = opt.failed ? '<span class="cell">' + glyph("u", "unknown, the index read failed") + '<span class="cnt"></span></span>' : cellFor(rids, ti, opt.loading);
+      h += '<td class="' + (on ? "on" : "off") + '">' + cell + "</td>";
+    });
+    h += "</tr>";
+    if (open && !opt.failed && !opt.loading) {
+      rids.forEach(function (rid) {
+        var r = ROWS[rid], rc = "";
+        if (mode === "select") rc = '<input type="checkbox" data-act="sel-row" data-r="' + rid + '"' + (sel.rows.indexOf(rid) >= 0 ? " checked" : "") + ' aria-label="Include ' + c.code + " " + r.label + '">';
+        h += '<tr class="bldg"><th scope="row" class="rowh"><span class="rowh-in">' + (rc ? '<label class="rowpick">' + rc + '<span class="nm">' + r.label + "</span></label>" : '<span class="nm">' + r.label + "</span>") + "</span></th>";
+        tIdx.forEach(function (ti) {
+          var on = mode !== "select" || (sel.topics.indexOf(T[ti].k) >= 0 && sel.rows.indexOf(rid) >= 0);
+          h += '<td class="' + (on ? "on" : "off") + '">' + cellFor([rid], ti) + "</td>";
+        });
+        h += "</tr>";
+      });
+    }
+    h += "</tbody>";
+  });
+  return h + "</table></div>";
+}
+
+function gapsFor(key) {
+  var d = DEALS[key], out = [];
+  CAMPUSES.forEach(function (c) {
+    rowIds(c.id).forEach(function (rid) {
+      if (d.rows.indexOf(rid) < 0) return;
+      var r = ROWS[rid];
+      TK.forEach(function (k, ti) {
+        var st = r.st[ti];
+        if (d.topics.indexOf(k) < 0 || (st !== "s" && st !== "m" && st !== "u")) return;
+        var t = T[ti];
+        out.push({ id: rid + ":" + k, st: st, campus: c.code, where: r.label, topic: t.name,
+          text: st === "u" ? "Files are not indexed yet, so coverage is unknown" : t[st],
+          owner: st === "u" ? "Capital Markets team" : t.owner });
+      });
+    });
+  });
+  return out;
+}
+function isWaived(g) { return S.gap[g.id] && S.gap[g.id].status === "waived"; }
+function openGaps(key) { return gapsFor(key).filter(function (g) { return !isWaived(g); }); }
+function docsIn(rows, topics) {
+  var n = 0;
+  rows.forEach(function (rid) { topics.forEach(function (k) { var ct = counts(rid, TK.indexOf(k)); if (ct && ct.have) n += ct.have; }); });
+  return n;
+}
+function countCampuses(d) { return CAMPUSES.filter(function (c) { return rowIds(c.id).some(function (r) { return d.rows.indexOf(r) >= 0; }); }).length; }
+function allOpen(mode) { return CAMPUSES.every(function (c) { return S.expanded[mode + ":" + c.id]; }); }
+
+/* ---------- Screens ---------- */
+function screenPortfolio() {
+  var failed = S.st === "failed", loading = S.st === "loading", empty = S.st === "empty";
+  var h = '<div class="stack-lg"><div class="pagehead"><div class="stack"><h1>Portfolio</h1><p class="lede">Every campus and building, and how complete its documents are for each topic.</p></div>';
+  h += '<a class="btn btn-primary" href="' + link({ s: "build", state: "" }) + '">New deal room</a></div>';
+  if (empty) {
+    return h + '<div class="panel empty"><p>No campus is in the index yet. Add a campus, and its buildings and documents fill this view.</p><button class="btn btn-primary" type="button" data-act="noop" data-msg="The add-campus form opens here.">Add a campus</button><p class="answer" aria-live="polite"></p></div></div>';
+  }
+  h += '<div class="anno" id="anno-portfolio"><span><b>Today:</b> Box folders and SharePoint links. Nothing shows what is missing.</span><span><b>New:</b> one row per campus, one column per topic.</span></div>';
+  if (failed) {
+    h += '<div class="alert alert-bad" role="alert"><div class="stack"><p><strong>The document index could not be read.</strong> Coverage is unknown until it loads.</p><details class="small"><summary>What the server said</summary><p class="muted">Index read timed out after 30 s (sample).</p></details><div><a class="btn btn-sm" href="' + link({ state: "" }) + '">Try again</a></div></div></div></div>';
+    return h;
+  } else if (loading) {
+    h += '<p class="muted" aria-live="polite">Loading coverage for 5 campuses.</p>';
+  } else {
+    var miss = [], stale = [], unk = [];
+    CAMPUSES.forEach(function (c) {
+      var all = []; rowIds(c.id).forEach(function (r) { all = all.concat(ROWS[r].st); });
+      if (all.indexOf("m") >= 0) miss.push(c.code);
+      if (all.indexOf("s") >= 0) stale.push(c.code);
+      var held = all.filter(function (x) { return x !== "n"; });
+      if (held.length && held.every(function (x) { return x === "u"; })) unk.push(c.code);
+    });
+    h += '<section class="panel stack" aria-labelledby="nn-h"><h2 id="nn-h">Needs attention</h2><ul class="notnormal">';
+    if (miss.length) h += "<li>" + glyph("m") + "<span>" + miss.length + " campuses have documents missing: " + miss.join(", ") + ".</span></li>";
+    if (stale.length) h += "<li>" + glyph("s") + "<span>" + stale.length + " campuses have documents out of date: " + stale.join(", ") + ".</span></li>";
+    if (unk.length) h += "<li>" + glyph("u") + "<span>" + unk.join(", ") + " is not in the index yet. Its files still sit in Box and SharePoint.</span></li>";
+    if (!miss.length && !stale.length && !unk.length) h += "<li>All is well.</li>";
+    h += '</ul><div><a class="btn btn-sm" href="' + link({ s: "gaps", deal: "lender" }) + '">Chase gaps</a></div></section>';
+  }
+  h += '<section class="panel stack" aria-labelledby="mx-h" id="coverage"><div class="panel-head"><h2 id="mx-h">Coverage</h2>';
+  if (!failed && !loading) h += '<button type="button" class="btn btn-quiet btn-sm" data-act="expand-all" data-mode="view">' + (allOpen("view") ? "Hide buildings" : "Show buildings") + "</button>";
+  h += "</div>" + legend() + matrix({ mode: "view", failed: failed, loading: loading }) + "</section></div>";
+  return h;
+}
+
+/* The site plan: each tile is a button that carries its state glyph, so state never rests on colour alone. */
+function planHtml(c, selRow) {
+  var bl = c.rows.slice(1), n = bl.length;
+  var cols = n <= 2 ? n : (n === 4 ? 2 : 3);
+  var wide = c.id + ":0", sub = rollup(ROWS[wide].st);
+  var h = '<div class="plan" id="plan" role="group" aria-label="Site plan of ' + c.code + '"><div class="plan-lot" style="--cols:' + cols + '">';
+  bl.forEach(function (b, i) {
+    var rid = c.id + ":" + (i + 1), r = ROWS[rid], w = rollup(r.st);
+    h += '<button type="button" class="tile tile-' + w + (r.note ? " tile-build" : "") + '" data-act="pick-row" data-r="' + rid + '" aria-pressed="' + (selRow === rid) + '">' + glyph(w) + '<span class="tile-n">' + r.label + "</span>" + (r.note ? '<span class="tile-note">' + r.note + "</span>" : "") + "</button>";
+  });
+  h += '</div><button type="button" class="tile tile-sub tile-' + sub + '" data-act="pick-row" data-r="' + wide + '" aria-pressed="' + (selRow === wide) + '">' + glyph(sub) + '<svg class="bolt" aria-hidden="true"><use href="#i-bolt"/></svg><span class="tile-n">Substation</span><span class="tile-note">Campus-wide papers</span></button>';
+  return h + '<div class="plan-road" aria-hidden="true">Access road</div></div>';
+}
+function screenCampus() {
+  var c = byId(S.c);
+  var rid = S.b && ROWS[S.b].campus === c ? S.b : c.id + ":" + (c.rows.length > 1 ? 1 : 0);
+  var r = ROWS[rid];
+  var inDeals = ["abs", "lender", "chi"].filter(function (k) { return DEALS[k].rows.indexOf(rid) >= 0; });
+  var h = '<div class="stack-lg"><div class="pagehead"><div class="stack"><p class="crumb"><a href="' + link({ s: "portfolio", c: "" }) + '">Portfolio</a></p><h1>' + c.code + '</h1><p class="lede">' + (c.rows.length - 1) + " buildings. Owned by " + c.entity + ".</p></div>";
+  h += '<button type="button" class="btn btn-primary" data-act="build-from" data-c="' + c.id + '">New deal room from ' + c.code + "</button></div>";
+  h += '<div class="anno"><span><b>New:</b> each document hangs off the building it describes. Pick a building on the plan.</span></div>';
+  h += '<div class="split"><section class="main-col stack panel" aria-labelledby="plan-h"><h2 id="plan-h">Site plan</h2>';
+  h += planHtml(c, rid);
+  h += '<div class="cluster plan-alt" role="group" aria-label="Part of the campus">' + c.rows.map(function (rw, i) {
+    var id = c.id + ":" + i; return '<button type="button" class="chip" data-act="pick-row" data-r="' + id + '" aria-pressed="' + (id === rid) + '">' + rw[0] + "</button>";
+  }).join("") + "</div>" + legend() + "</section>";
+  h += '<section class="side-col panel stack" aria-labelledby="bd-h" id="building-detail"><div class="stack"><h2 id="bd-h">' + r.label + (r.note ? ' <span class="muted small">' + r.note + "</span>" : "") + "</h2>";
+  h += '<p class="small muted">In deal rooms: ' + (inDeals.length ? inDeals.map(function (k) { return '<a href="' + link({ s: "room", deal: k, c: "" }) + '">' + DEALS[k].name + "</a>"; }).join(", ") : "none yet") + "</p></div><ul class=\"topics\">";
+  T.forEach(function (t, ti) {
+    var st = r.st[ti], ct = counts(rid, ti);
+    h += "<li>" + glyph(st) + '<div class="stack" style="gap:2px"><h3>' + t.name + "</h3>";
+    if (st === "n") {
+      var atCampus = !r.wide && (t.k === "fin" || t.k === "kyc");
+      var building = /under construction/i.test(r.note);
+      h += '<p class="small muted">' + (r.wide ? "Held per building." : atCampus ? "Held at campus level." : building ? "Not held yet: the building is under construction." : "Not held: no document of this topic belongs to this building.") + "</p></div>";
+      if (atCampus) h +='<div class="gap"><button type="button" class="btn btn-quiet btn-sm" data-act="pick-row" data-r="' + c.id + ':0">Open campus-wide</button></div>';
+      h += "</li>"; return;
+    }
+    if (st === "u") {
+      h += '<p class="small muted">Not in the index yet. The files are still in Box and SharePoint.</p></div><div class="gap"><button type="button" class="btn btn-sm" data-act="noop" data-msg="Indexing is queued for these files.">Index these files</button><span class="answer" aria-live="polite"></span></div></li>';
+      return;
+    }
+    h += '<p class="small muted">' + ct.have + " of " + ct.total + " documents</p></div>";
+    h += '<div class="docs">' + t.docs.slice(0, 3).map(function (d) { return '<span class="doc"><svg aria-hidden="true"><use href="#i-doc"/></svg>' + d + "</span>"; }).join("") + "</div>";
+    if (st === "s" || st === "m") h += '<div class="gap"><span>' + t[st] + '.</span><button type="button" class="btn btn-sm" data-act="noop" data-msg="Asked the ' + t.owner + '.">Chase</button><span class="answer" aria-live="polite"></span></div>';
+    h += "</li>";
+  });
+  return h + "</ul></section></div></div>";
+}
+
+function screenBuild() {
+  var b = S.build, gaps = gapsFor("new");
+  var nCampus = countCampuses(b), bldgs = b.rows.filter(function (r) { return !ROWS[r].wide; }).length, docs = docsIn(b.rows, b.topics);
+  var none = !b.rows.length || !b.topics.length;
+  var h = '<div class="stack-lg"><div class="pagehead"><div class="stack"><p class="crumb"><a href="' + link({ s: "room", deal: "abs" }) + '">Deals</a></p><h1>' + (b.editing ? "Edit deal room" : "New deal room") + '</h1><p class="lede">A deal room is a saved cut of the portfolio: some campuses, some topics. Outside parties see only that cut.</p></div></div>';
+  h += '<div class="anno"><span><b>Today:</b> a Box folder copied by hand for each deal.</span><span><b>New:</b> pick rows and columns; the room follows the portfolio.</span></div>';
+  h += '<div class="split"><ol class="steps main-col">';
+  h += '<li class="panel stack"><div class="step-h"><span class="step-n" aria-hidden="true">1</span><h2>Start from a deal type</h2></div><div class="cluster" role="group" aria-label="Deal type">';
+  Object.keys(TEMPLATES).forEach(function (k) { h += '<button type="button" class="chip" data-act="template" data-k="' + k + '" aria-pressed="' + (b.template === k) + '">' + TEMPLATES[k].label + "</button>"; });
+  h += '</div><label class="field">Room name<input type="text" id="deal-name" value="' + b.name.replace(/"/g, "&quot;") + '" autocomplete="off"></label></li>';
+  h += '<li class="panel stack" id="pick"><div class="step-h"><span class="step-n" aria-hidden="true">2</span><h2>Pick campuses and topics</h2></div><p class="small muted">Tick a campus, or open it to pick single buildings. Tick a topic to add it for every picked building.</p>' + legend() + matrix({ mode: "select", sel: b }) + "</li>";
+  h += '<li class="panel stack"><div class="step-h"><span class="step-n" aria-hidden="true">3</span><h2>Invite parties and set access</h2></div><div id="parties">';
+  if (!b.parties.length) h += '<p class="small muted">No party yet. Add the first one.</p>';
+  b.parties.forEach(function (p, i) {
+    h += '<div class="party"><label class="field">Party type<select data-act="party" data-i="' + i + '" data-f="role">' + ["Lender", "ABS investor", "Bidder", "Auditor", "Counsel", "Rating agency"].map(function (o) { return "<option" + (o === p.role ? " selected" : "") + ">" + o + "</option>"; }).join("") + "</select></label>";
+    h += '<label class="field">Name<input type="text" data-act="party" data-i="' + i + '" data-f="who" value="' + String(p.who).replace(/"/g, "&quot;") + '"></label>';
+    h += '<label class="field">Access<select data-act="party" data-i="' + i + '" data-f="access"><option value="view"' + (p.access === "view" ? " selected" : "") + '>View only</option><option value="download"' + (p.access === "download" ? " selected" : "") + ">View and download</option></select></label>";
+    h += '<label class="field">Access ends<input type="date" data-act="party" data-i="' + i + '" data-f="exp" value="' + p.exp + '"></label>';
+    h += '<div><button type="button" class="btn btn-quiet btn-sm" data-act="party-remove" data-i="' + i + '">Remove</button></div></div>';
+  });
+  h += '</div><div><button type="button" class="btn btn-sm" data-act="party-add">Add party</button></div>';
+  h += '<div class="checks"><label><input type="checkbox" data-act="rule" data-k="wm"' + (b.rules.wm ? " checked" : "") + "> Watermark each page with the reader's name and the date</label>";
+  h += '<label><input type="checkbox" data-act="rule" data-k="print"' + (b.rules.print ? " checked" : "") + "> Block printing</label>";
+  h += '<label title="The access log is always on."><input type="checkbox" checked disabled aria-describedby="log-why"> Log every view and download</label><span class="small muted" id="log-why">The access log is always on, so each view and download can be traced.</span></div>';
+  h += '<p class="small muted">The Capital Markets lead signs off every answer before a party sees it.</p></li></ol>';
+  h += '<aside class="side-col"><div class="panel stack summary side-sticky"><h2>This room holds</h2><dl aria-live="polite">';
+  h += "<dt>Campuses</dt><dd>" + nCampus + "</dd><dt>Buildings</dt><dd>" + bldgs + "</dd><dt>Topics</dt><dd>" + b.topics.length + '</dd><dt>Documents</dt><dd class="big">' + docs + "</dd>";
+  h += '<dt>Gaps before launch</dt><dd class="big" style="color:' + (gaps.length ? "var(--miss)" : "var(--ok)") + '">' + gaps.length + "</dd></dl>";
+  if (none) h += '<p class="small muted" id="none-why">Pick at least one campus and one topic.</p>';
+  h += '<div class="actionbar float"><p class="float-sum" aria-hidden="true">' + docs + " documents. " + gaps.length + " gaps before launch.</p>" + '<button type="button" class="btn btn-primary" data-act="save-draft"' + (none ? ' disabled aria-describedby="none-why" title="Pick at least one campus and one topic first."' : "") + ">Save as draft</button>";
+  h += '<a class="btn" href="' + link({ s: "gaps", deal: "new" }) + '">See gaps</a><p class="answer" id="save-answer" aria-live="polite">' + (S.saved ? "Saved as a draft. It shows under Deals." : "") + "</p></div></div></aside></div></div>";
+  return h;
+}
+
+var REQS = [
+  { id: "r1", q: "Provide the executed interconnection agreement for DFW III.", docs: ["Interconnection agreement (executed), DFW III"], a: "Filled from the index.", st: "draft", pages: 42 },
+  { id: "r2", q: "Confirm lease term and renewal options for each tenant at ORD I.", docs: ["Lease abstracts, ORD I Bldgs A to E"], a: "Terms match the data tape, tab 3.", st: "draft", pages: 15 },
+  { id: "r3", q: "Provide the certificate of occupancy for ORD I, Bldg C.", docs: [], a: "No draft: this document is missing from the index.", st: "need" },
+  { id: "r4", q: "Provide the W-9 for the borrower entity.", docs: ["W-9, Campus entity 1"], a: "", st: "sent", when: "Dec 10", pages: 1 },
+  { id: "r5", q: "Provide an ownership chart up to the parent.", docs: ["Ownership chart"], a: "Checked Oct 2026.", st: "draft", pages: 2 }
+];
+function reqAnswer(r) {
+  if (!r.docs.length) return r.a;
+  var open = S.preview === r.id;
+  var h = r.docs.map(function (d) {
+    return '<button type="button" class="doclink" data-act="preview" data-id="' + r.id + '" aria-expanded="' + open + '" aria-controls="pv-' + r.id + '"><svg aria-hidden="true"><use href="#i-doc"/></svg>' + d + "</button>";
+  }).join(", ") + (r.a ? " " + r.a : "");
+  return h;
+}
+function reqPreview(r) {
+  if (S.preview !== r.id || !r.docs.length) return "";
+  var h = '<div class="preview" id="pv-' + r.id + '" role="region" aria-label="Preview of ' + r.docs[0] + '"><div class="preview-page"><b>' + r.docs[0] + '</b><i style="inline-size:90%"></i><i style="inline-size:75%"></i><i style="inline-size:84%"></i><i style="inline-size:60%"></i></div>';
+  h += '<div class="cluster"><span class="small muted">Page 1 of ' + r.pages + ". Parties see it watermarked with their name and the date.</span>";
+  return h + '<button type="button" class="btn btn-sm btn-quiet" data-act="preview-close" data-id="' + r.id + '">Close preview</button></div></div>';
+}
+function gapSummary(g) {
+  var n = { s: 0, m: 0, u: 0 }; g.forEach(function (x) { n[x.st]++; });
+  var parts = [];
+  if (n.m) parts.push(n.m + " missing");
+  if (n.s) parts.push(n.s + " out of date");
+  if (n.u) parts.push(n.u + " not indexed yet");
+  return g.length + (g.length === 1 ? " gap" : " gaps") + ": " + parts.join(", ");
+}
+function screenRoom() {
+  var key = S.deal === "new" ? "abs" : S.deal, d = DEALS[key];
+  var live = d.state === "live" || !!S.launched[key];
+  var g = openGaps(key);
+  var rs = REQS.map(function (r) { return { r: r, st: S.req[r.id] || r.st }; });
+  var cnt = function (s) { return rs.filter(function (x) { return x.st === s; }).length; };
+  var nSent = 9 + cnt("sent"), nDraft = 4 + cnt("draft"), nNeed = 1 + cnt("need"), nOpen = 24 - nSent - nDraft - nNeed;
+  var sel = rs.filter(function (x) { return x.st === "draft" && S.reqSel[x.r.id]; }).length;
+  var h = '<div class="stack-lg"><div class="pagehead"><h1>Deals</h1><a class="btn btn-primary" href="' + link({ s: "build", deal: "", state: "" }) + '">New deal room</a></div>';
+  h += '<div class="cluster" role="group" aria-label="Deal room">' + ["abs", "lender", "chi"].map(function (k) {
+    return '<a class="chip" href="' + link({ s: "room", deal: k }) + '" aria-current="' + (k === key) + '">' + DEALS[k].name + "</a>";
+  }).join("") + "</div>";
+  h += '<section class="stack-lg" aria-labelledby="room-h" id="room"><div class="pagehead"><div class="stack"><h2 id="room-h" style="font-size:1.375rem">' + d.name + ' <span class="pill ' + (live ? "pill-live" : "pill-draft") + '">' + (live ? "Live" : "Draft") + "</span></h2>";
+  h += '<p class="muted small">' + (live ? "Opened " + (d.opened || "today") + ". Closes " + (d.closes || "Apr 15, 2027") + "." : "Target launch " + d.target + ".") + " " + countCampuses(d) + " campuses, " + d.topics.length + " topics, " + docsIn(d.rows, d.topics) + " documents.</p></div>";
+  h += '<div class="cluster">' + (live && nDraft ? '<button type="button" class="btn btn-primary opt-auto" data-act="jump" data-to="requests">' + nDraft + " wait for your sign-off</button>" : "");
+  h += '<button type="button" class="btn" data-act="edit-deal" data-k="' + key + '">Edit selection</button></div></div>';
+  h += '<div class="room-grid">';
+  if (g.length) {
+    h += '<div class="alert r-alert ' + (live ? "alert-warn" : "alert-bad") + '" id="room-alert"><div class="stack"><p>' + (live ? "This room has " + gapSummary(g) + ". Fix them, then publish the change." : "Launch waits for " + gapSummary(g) + ".") + '</p><div><a class="btn btn-sm" href="' + link({ s: "gaps", deal: key }) + '">See gaps</a></div></div></div>';
+  }
+  h += '<section class="panel stack opt-auto r-req" aria-labelledby="req-h" id="requests" tabindex="-1"><div class="panel-head"><h3 id="req-h">' + (live ? "Requests from Lender: Bank A" : "Requests") + '</h3><button type="button" class="btn btn-sm" data-act="noop" data-msg="Drop a request list file here to draft its answers.">Add a request list</button></div><p class="answer" aria-live="polite"></p>';
+  if (!live) {
+    h += '<p class="small muted">No requests yet. Parties send them after launch.</p>';
+  } else {
+    h += '<div class="anno"><span><b>New:</b> answers are drafted from the index. Nothing leaves until the Capital Markets lead approves it.</span></div>';
+    h += '<div class="meter" role="img" aria-label="24 requests: ' + nSent + " sent, " + nDraft + " drafted, " + nNeed + " need a document, " + nOpen + ' not started">';
+    h += '<span style="inline-size:' + (nSent / 24 * 100) + '%;background:var(--ok)"></span><span style="inline-size:' + (nDraft / 24 * 100) + '%;background:var(--accent)"></span><span style="inline-size:' + (nNeed / 24 * 100) + '%;background:var(--miss)"></span></div>';
+    h += '<div class="meter-legend" aria-hidden="true"><span><i style="background:var(--ok)"></i>' + nSent + ' sent</span><span><i style="background:var(--accent)"></i>' + nDraft + ' drafted</span><span><i style="background:var(--miss)"></i>' + nNeed + " need a document</span><span>" + nOpen + " not started</span></div>";
+    h += '<div class="approve-bar' + (S.confirm && sel ? " confirm" : "") + '" id="approve-bar">';
+    if (S.confirm && sel) {
+      h += '<p>Send ' + sel + (sel === 1 ? " answer" : " answers") + " to Lender: Bank A under your sign-off?</p>";
+      h += '<button type="button" class="btn btn-primary" data-act="approve-ok">Send ' + sel + (sel === 1 ? " answer" : " answers") + '</button><button type="button" class="btn btn-quiet" data-act="approve-cancel">Cancel</button>';
+    } else {
+      h += '<button type="button" class="btn btn-primary" data-act="approve-sel"' + (sel ? "" : ' disabled aria-describedby="sel-why" title="Tick the drafts you checked first."') + ">Approve selected" + (sel ? " (" + sel + ")" : "") + "</button>";
+      h += '<span class="small muted" id="sel-why">' + (sel ? "You confirm before anything is sent." : S.lastSent ? "" : "Tick the drafts you checked.") + "</span>";
+      h += '<p class="answer" aria-live="polite">' + (S.lastSent ? "Sent " + S.lastSent + (S.lastSent === 1 ? " answer" : " answers") + " to Lender: Bank A." : "") + "</p>";
+    }
+    h += '</div><ul class="reqs">';
+    rs.forEach(function (x) {
+      var r = x.r, st = x.st;
+      h += '<li id="req-' + r.id + '">';
+      if (st === "draft") h += '<label class="req-pick"><input type="checkbox" data-act="req-sel" data-id="' + r.id + '"' + (S.reqSel[r.id] ? " checked" : "") + '><span class="req-q">' + r.q + "</span></label>";
+      else h += '<p class="req-q">' + r.q + "</p>";
+      h += '<p class="req-a ' + (st === "draft" ? "draft" : st === "need" ? "need" : "") + '">' + reqAnswer(r) + "</p>" + reqPreview(r) + '<div class="req-meta">';
+      if (st === "draft") h += '<span>Drafted from the index.</span><button type="button" class="btn btn-sm" data-act="noop" data-msg="The draft opens for edits.">Edit draft</button><span class="answer" aria-live="polite"></span>';
+      else if (st === "need") h += '<a class="btn btn-sm" href="' + link({ s: "gaps", deal: key }) + '">Chase the document</a>';
+      else h += "<span>Sent " + (r.when || "today") + ". Approved by the Capital Markets lead.</span>";
+      h += "</div></li>";
+    });
+    h += '</ul><p class="small muted">Showing 5 of 24 requests.</p>';
+  }
+  h += "</section>";
+  h += '<section class="panel stack r-slice" aria-labelledby="cov-h" id="slice"><div class="panel-head"><h3 id="cov-h">What parties see</h3><span class="small muted">Only these rows and columns</span></div>' + legend() + matrix({ mode: "slice", rows: d.rows, topics: d.topics }) + "</section>";
+  h += '<section class="panel stack r-par" aria-labelledby="par-h" id="parties-list"><div class="panel-head"><h3 id="par-h">Parties</h3><button type="button" class="btn btn-sm" data-act="noop" data-msg="The invite form opens here.">Invite party</button></div><p class="answer" aria-live="polite"></p><div class="ptable-host"><table class="ptable"><thead><tr><th>Party</th><th>Access</th><th class="hide-narrow">Ends</th></tr></thead><tbody>';
+  var parties = live ? [["Lender: Bank A", "View and download", "Mar 31"], ["ABS investor: Fund B", "View only", "Mar 31"], ["Rating agency: Agency C", "View only", "Dec 23", true], ["Counsel: Firm D", "View and download", "Mar 31"]]
+                     : [["Lender: Bank A", "View and download", "Apr 15"], ["Counsel: Firm D", "View only", "Apr 15"]];
+  parties.forEach(function (p) { h += "<tr><td>" + p[0] + "</td><td>" + p[1] + '</td><td class="hide-narrow' + (p[3] ? " soon" : "") + '">' + p[2] + (p[3] ? ", in 9 days" : "") + "</td></tr>"; });
+  h += '</tbody></table></div><p class="small muted">Each page carries a watermark with the reader and the date.</p></section>';
+  if (live) {
+    h += '<section class="panel stack opt-tray r-tray" aria-labelledby="tray-h" id="tray"><h3 id="tray-h">Changes to publish</h3><p class="small">2 documents have a new version in the portfolio. Parties see it only after you publish.</p>';
+    h += '<ul class="log"><li><span class="k">DFW III</span><span>ALTA survey, new version Dec 12</span></li><li><span class="k">ORD I</span><span>Financial model, Q4 version</span></li></ul><div class="cluster"><button type="button" class="btn btn-sm btn-primary" data-act="noop" data-msg="Published. Each party gets one notice.">Publish 2 changes</button><span class="answer" aria-live="polite"></span></div></section>';
+  }
+  h += '<section class="panel stack r-log" aria-labelledby="log-h" id="access-log"><div class="panel-head"><h3 id="log-h">Access log</h3>' + (live ? '<button type="button" class="btn btn-quiet btn-sm" data-act="noop" data-msg="The log downloads as a spreadsheet.">Export</button>' : "") + '</div><p class="answer" aria-live="polite"></p>';
+  if (live) {
+    h += '<ul class="log"><li><span class="k">10 min ago</span><span>Lender: Bank A viewed the lease abstract, DFW III, Bldg 2</span></li>';
+    h += '<li><span class="k">1 h ago</span><span>ABS investor: Fund B viewed the financial model, ORD I</span></li>';
+    h += '<li><span class="k">3 h ago</span><span>Counsel: Firm D downloaded the title commitment, DFW III, watermarked</span></li>';
+    h += '<li><span class="k">Yesterday</span><span>Rating agency: Agency C viewed 14 documents</span></li></ul>';
+  } else {
+    h += '<p class="small muted">No visits yet. The log starts when the room launches.</p>';
+  }
+  return h + "</section></div></section></div>";
+}
+
+function screenGaps() {
+  var key = S.deal, d = DEALS[key];
+  var dname = key === "new" ? (S.build.name || "New deal room") + " (not saved)" : d.name;
+  var all = S.st === "empty" ? [] : gapsFor(key);
+  var open = all.filter(function (g) { return !isWaived(g); }), waived = all.filter(isWaived);
+  var live = d.state === "live", launched = !!S.launched[key];
+  var h = '<div class="stack-lg"><div class="pagehead"><div class="stack"><h1>Gaps</h1><p class="lede">What a deal room still needs before outside parties see it. Close each gap, or waive it with a reason.</p></div></div>';
+  h += '<div class="cluster" role="group" aria-label="Deal room">' + ["lender", "chi", "abs", "new"].map(function (k) {
+    return '<a class="chip" href="' + link({ s: "gaps", deal: k, state: "" }) + '" aria-current="' + (k === key) + '">' + DEALS[k].name + "</a>";
+  }).join("") + "</div>";
+  h += '<div class="anno"><span><b>New:</b> launch stays locked until each gap is closed or waived.</span></div>';
+  h += '<section class="panel stack" aria-labelledby="gap-h" id="gap-list"><div class="panel-head"><h2 id="gap-h">' + dname + "</h2>";
+  if (live) {
+    h += '<span class="small muted">Live room. A fix reaches parties when you publish it.</span>';
+  } else if (launched) {
+    h += '<p class="answer" id="launch-why" tabindex="-1">Launched. Each party gets an invitation now.</p>';
+  } else {
+    var block = open.length > 0;
+    h += '<div class="cluster"><span class="small muted" id="launch-why">' + (block ? "Launch waits for " + open.length + " gaps." : "Nothing blocks launch.") + "</span>";
+    h += '<button type="button" class="btn btn-primary" data-act="launch" data-k="' + key + '"' + (block ? ' disabled aria-describedby="launch-why" title="Close or waive each gap first."' : "") + ">Launch room</button></div>";
+  }
+  h += "</div>";
+  if (!all.length) {
+    h += '<div class="empty"><p>No gaps in this room. Each picked document is in the index and up to date.</p>';
+    h += live || launched ? '<a class="btn btn-primary" href="' + link({ s: "room", deal: key === "new" ? "abs" : key, state: "" }) + '">Open the room</a>' : "";
+    return h + "</div></section></div>";
+  }
+  h += legend(["s", "m", "u"].filter(function (k) { return all.some(function (g) { return g.st === k; }); }));
+  if (open.length) h += '<ul class="gaps">' + open.map(gapRow).join("") + "</ul>";
+  else h += '<p class="small muted">Each gap is closed or waived.</p>';
+  if (waived.length) h += '<div class="group-h"><h3>Waived</h3><span class="small muted">' + waived.length + '</span></div><ul class="gaps">' + waived.map(gapRow).join("") + "</ul>";
+  return h + "</section></div>";
+}
+function gapRow(g) {
+  var gs = S.gap[g.id] || {}, dom = "gap-" + g.id.replace(/:/g, "-");
+  var h = '<li id="' + dom + '">' + glyph(g.st) + '<div class="gap-body"><p class="gap-topic">' + g.topic + '</p><p class="gap-t">' + g.text + '.</p><p class="gap-where">' + g.campus + ", " + g.where + ". Ask the " + g.owner + ".</p>";
+  if (gs.status === "waived") h += '<p class="reason">Waived: ' + gs.reason.replace(/</g, "&lt;") + "</p>";
+  h += "</div>";
+  if (gs.status === "waived") {
+    h += '<div class="gap-act"><button type="button" class="btn btn-sm" data-act="restore" data-id="' + g.id + '">Restore</button></div>';
+  } else if (S.waiveOpen === g.id) {
+    h += '<div class="waive-form"><label class="field">Why parties do not need it<input type="text" id="waive-reason" placeholder="For example: not part of this deal"></label><button type="button" class="btn btn-sm btn-primary" data-act="waive-ok" data-id="' + g.id + '">Waive</button><button type="button" class="btn btn-sm btn-quiet" data-act="waive-cancel">Cancel</button></div>';
+  } else {
+    h += '<div class="gap-act">';
+    h += gs.status === "chased" ? '<span class="gap-state" tabindex="-1">Chased today. Waiting on the ' + g.owner + ".</span>" : '<button type="button" class="btn btn-sm" data-act="chase" data-id="' + g.id + '">Chase</button>';
+    h += '<button type="button" class="btn btn-sm btn-quiet" data-act="waive" data-id="' + g.id + '">Waive</button></div>';
+  }
+  return h + "</li>";
+}
+
+/* ---------- Frame ---------- */
+var NAV = [
+  { s: "portfolio", label: "Portfolio", icon: "i-grid", match: ["portfolio", "campus"] },
+  { s: "room", label: "Deals", icon: "i-room", match: ["room", "build"] },
+  { s: "gaps", label: "Gaps", icon: "i-gap", match: ["gaps"] }
+];
+function renderNav() {
+  var badge = openGaps("lender").length + openGaps("chi").length;
+  var items = NAV.map(function (n) {
+    var cur = n.match.indexOf(S.s) >= 0;
+    return '<a href="' + link({ s: n.s, deal: "", c: "", state: "" }) + '"' + (cur ? ' aria-current="page"' : "") + '><svg aria-hidden="true"><use href="#' + n.icon + '"/></svg><span>' + n.label + "</span>" + (n.s === "gaps" && badge ? '<span class="badge"><span class="sr">, open in draft rooms: </span>' + badge + "</span>" : "") + "</a>";
+  }).join("");
+  document.getElementById("tabbar").innerHTML = items;
+  document.getElementById("sidenav").innerHTML = '<div class="brand"><svg width="22" height="22" aria-hidden="true"><use href="#i-grid"/></svg>Data room</div>' + items;
+}
+function renderReviewer() {
+  var scr = [["portfolio", "Portfolio"], ["campus", "Campus drill-down"], ["build", "Build a deal room"], ["room", "Deal room (owner)"], ["gaps", "Gaps before launch"]];
+  document.getElementById("rv-screens").innerHTML = scr.map(function (x) {
+    return '<a class="rv-link" href="' + link({ s: x[0], state: "", deal: "", c: "", b: "" }) + '" aria-current="' + (S.s === x[0] && !S.st) + '">' + x[1] + "</a>";
+  }).join("");
+  var sts = [["portfolio", "loading", "Portfolio loading"], ["portfolio", "failed", "Portfolio read failed"], ["portfolio", "empty", "Portfolio empty"], ["gaps", "empty", "Gaps empty"], ["room", "", "Draft room", "lender"]];
+  document.getElementById("rv-states").innerHTML = sts.map(function (x) {
+    var cur = S.s === x[0] && S.st === x[1] && (x[1] !== "" || S.deal === x[3]);
+    return '<a class="rv-link" href="' + link({ s: x[0], state: x[1], deal: x[3] || "", c: "" }) + '" aria-current="' + cur + '">' + x[2] + "</a>";
+  }).join("");
+  var ops = [["anno", "Today and New notes"], ["plan", "site plan"], ["auto", "drafted answers"], ["tray", "changes to publish"]];
+  document.getElementById("rv-opts").innerHTML = ops.map(function (o) {
+    return '<button type="button" class="rv-toggle" data-act="opt" data-k="' + o[0] + '" aria-pressed="' + !S.opts[o[0]] + '">' + (S.opts[o[0]] ? "Hide " : "Show ") + o[1] + "</button>";
+  }).join("");
+  document.getElementById("theme-btn").textContent = effectiveTheme() === "dark" ? "Switch to light" : "Switch to dark";
+}
+function effectiveTheme() {
+  if (S.t) return S.t;
+  return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+function render() {
+  if (S.t) document.documentElement.setAttribute("data-theme", S.t); else document.documentElement.removeAttribute("data-theme");
+  var cl = document.body.classList;
+  cl.toggle("hide-anno", !S.opts.anno); cl.toggle("hide-plan", !S.opts.plan); cl.toggle("hide-auto", !S.opts.auto); cl.toggle("hide-tray", !S.opts.tray);
+  var m = document.getElementById("main");
+  m.parentNode.classList.toggle("has-float", S.s === "build");
+  m.innerHTML = { portfolio: screenPortfolio, campus: screenCampus, build: screenBuild, room: screenRoom, gaps: screenGaps }[S.s]();
+  Array.prototype.forEach.call(m.querySelectorAll("input[data-ind]"), function (el) { el.indeterminate = true; });
+  renderNav(); renderReviewer();
+}
+
+/* ---------- Events ---------- */
+function toggleIn(list, v) { var i = list.indexOf(v); if (i >= 0) list.splice(i, 1); else list.push(v); }
+function focusSel(sel) { var n = document.querySelector(sel); if (n) n.focus({ preventScroll: true }); }
+function sayAt(btn, msg) {
+  var a = btn.parentNode.querySelector(".answer");
+  if (!a) { var p = btn.closest(".panel"); a = p && p.querySelector(".answer"); }
+  if (a) a.textContent = msg;
+}
+document.addEventListener("click", function (e) {
+  var el = e.target.closest("[data-act]");
+  if (!el) return;
+  var act = el.getAttribute("data-act"), b = S.build, k;
+  switch (act) {
+    case "expand": k = el.getAttribute("data-key"); S.expanded[k] = !S.expanded[k]; render(); focusSel('[data-key="' + k + '"]'); break;
+    case "expand-all":
+      var md = el.getAttribute("data-mode"), to = !allOpen(md);
+      CAMPUSES.forEach(function (c) { S.expanded[md + ":" + c.id] = to; }); render(); focusSel('[data-act="expand-all"]'); break;
+    case "pick-row": S.b = el.getAttribute("data-r"); render(); focusSel((el.classList.contains("chip") ? ".chip" : el.classList.contains("tile") ? ".tile" : "#building-detail h2") + (el.classList.contains("chip") || el.classList.contains("tile") ? '[data-r="' + S.b + '"]' : "")); break;
+    case "sel-topic": k = el.getAttribute("data-k"); toggleIn(b.topics, k); b.topics.sort(function (x, y) { return TK.indexOf(x) - TK.indexOf(y); }); S.saved = false; saveBuild(); render(); focusSel('[data-act="sel-topic"][data-k="' + k + '"]'); break;
+    case "sel-campus":
+      k = el.getAttribute("data-c");
+      var ids = rowIds(k), allIn = ids.every(function (r) { return b.rows.indexOf(r) >= 0; });
+      ids.forEach(function (r) { var i = b.rows.indexOf(r); if (allIn && i >= 0) b.rows.splice(i, 1); if (!allIn && i < 0) b.rows.push(r); });
+      S.saved = false; saveBuild(); render(); focusSel('[data-act="sel-campus"][data-c="' + k + '"]'); break;
+    case "sel-row": k = el.getAttribute("data-r"); toggleIn(b.rows, k); S.saved = false; saveBuild(); render(); focusSel('[data-act="sel-row"][data-r="' + k + '"]'); break;
+    case "template":
+      k = el.getAttribute("data-k");
+      b.editing = ""; b.template = k; b.rows = TEMPLATES[k].rows().slice(); b.topics = TEMPLATES[k].topics.slice();
+      if (!b.nameTouched || b.name === "") b.name = TEMPLATES[k].name;
+      S.saved = false; saveBuild(); render(); focusSel('[data-act="template"][data-k="' + k + '"]'); break;
+    case "build-from":
+      k = el.getAttribute("data-c");
+      b.editing = ""; b.template = "blank"; b.rows = rowIds(k); b.topics = TK.slice();
+      if (!b.nameTouched) b.name = "Campus sale: " + byId(k).code;
+      S.saved = false; saveBuild(); location.hash = link({ s: "build", c: "", b: "" }); break;
+    case "edit-deal":
+      k = el.getAttribute("data-k");
+      b.template = "blank"; b.rows = DEALS[k].rows.slice(); b.topics = DEALS[k].topics.slice(); b.name = DEALS[k].name; b.nameTouched = true; b.editing = k;
+      S.saved = false; saveBuild(); location.hash = link({ s: "build", deal: "", state: "" }); break;
+    case "party-add": b.parties.push({ role: "Lender", who: "", access: "view", exp: "2027-03-01" }); saveBuild(); render(); focusSel('#parties .party:last-child select'); break;
+    case "party-remove": b.parties.splice(+el.getAttribute("data-i"), 1); saveBuild(); render(); focusSel('[data-act="party-add"]'); break;
+    case "rule": b.rules[el.getAttribute("data-k")] = el.checked; saveBuild(); break;
+    case "save-draft": S.saved = true; document.getElementById("save-answer").textContent = "Saved as a draft. It shows under Deals."; break;
+    case "req-sel": k = el.getAttribute("data-id"); S.reqSel[k] = el.checked; S.confirm = false; S.lastSent = 0; render(); focusSel('[data-act="req-sel"][data-id="' + k + '"]'); break;
+    case "approve-sel": S.confirm = true; render(); focusSel('[data-act="approve-ok"]'); break;
+    case "approve-cancel": S.confirm = false; render(); focusSel('[data-act="approve-sel"]'); break;
+    case "approve-ok":
+      var sent = 0;
+      Object.keys(S.reqSel).forEach(function (id) { if (S.reqSel[id] && (S.req[id] || "draft") === "draft") { S.req[id] = "sent"; sent++; } });
+      S.reqSel = {}; S.confirm = false; S.lastSent = sent; render(); focusSel("#requests"); break;
+    case "preview": k = el.getAttribute("data-id"); S.preview = S.preview === k ? "" : k; render(); focusSel('[data-act="preview"][data-id="' + k + '"]'); break;
+    case "preview-close": k = el.getAttribute("data-id"); S.preview = ""; render(); focusSel('[data-act="preview"][data-id="' + k + '"]'); break;
+    case "jump": var to = document.getElementById(el.getAttribute("data-to")); if (to) { to.scrollIntoView({ block: "start" }); to.focus({ preventScroll: true }); } break;
+    case "chase": k = el.getAttribute("data-id"); S.gap[k] = { status: "chased" }; render(); focusSel("#gap-" + k.replace(/:/g, "-") + " .gap-state"); break;
+    case "waive": S.waiveOpen = el.getAttribute("data-id"); render(); focusSel("#waive-reason"); break;
+    case "waive-cancel": k = S.waiveOpen; S.waiveOpen = ""; render(); focusSel('[data-act="waive"][data-id="' + k + '"]'); break;
+    case "waive-ok":
+      var inp = document.getElementById("waive-reason"), reason = inp ? inp.value.trim() : "";
+      if (!reason) { inp.setAttribute("aria-invalid", "true"); inp.placeholder = "Write a reason first"; inp.focus(); break; }
+      S.gap[el.getAttribute("data-id")] = { status: "waived", reason: reason }; S.waiveOpen = ""; render(); focusSel("#gap-h"); break;
+    case "restore": delete S.gap[el.getAttribute("data-id")]; render(); break;
+    case "launch": S.launched[el.getAttribute("data-k")] = true; render(); focusSel("#launch-why"); break;
+    case "opt": k = el.getAttribute("data-k"); S.opts[k] = !S.opts[k]; render(); focusSel('[data-act="opt"][data-k="' + k + '"]'); break;
+    case "noop": sayAt(el, el.getAttribute("data-msg")); break;
+  }
+});
+document.addEventListener("keydown", function (e) {
+  if (e.target.id === "waive-reason" && e.key === "Enter") { var ok = document.querySelector('[data-act="waive-ok"]'); if (ok) ok.click(); }
+});
+function partyEdit(e) {
+  var el = e.target;
+  if (el.id === "deal-name") { S.build.name = el.value; S.build.nameTouched = true; saveBuild(); }
+  if (el.getAttribute && el.getAttribute("data-act") === "party") { S.build.parties[+el.getAttribute("data-i")][el.getAttribute("data-f")] = el.value; saveBuild(); }
+}
+document.addEventListener("input", partyEdit);
+document.addEventListener("change", partyEdit);
+document.getElementById("theme-btn").addEventListener("click", function () {
+  S.t = effectiveTheme() === "dark" ? "light" : "dark";
+  history.replaceState(null, "", link({ t: S.t }));
+  render();
+});
+window.addEventListener("hashchange", function () { var prev = S.s; parseHash(); render(); if (prev !== S.s) window.scrollTo(0, 0); });
+if (window.matchMedia) { var mq = window.matchMedia("(prefers-color-scheme: dark)"); if (mq.addEventListener) mq.addEventListener("change", function () { if (!S.t) render(); }); }
+
+/* Reviewer controls start open on wide screens and closed on a phone, so the phone opens on the product. */
+if (window.matchMedia && window.matchMedia("(min-width: 64rem)").matches) document.getElementById("rv").open = true;
+parseHash();
+render();
+document.documentElement.setAttribute("data-ready", "1");
+})();
+</script>
+</body>
+</html>
