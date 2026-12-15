@@ -1,0 +1,1367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deal room portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* Tokens. House step: 4 px. Radius: 8 px. Colours named by role. */
+:root {
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px;
+  --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px;
+  --space-fluid-4-8: clamp(var(--space-4), 2vi + 8px, var(--space-8)); /* page frame only */
+  --radius: 8px;
+  --font-chrome: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-content: "Source Serif 4", Georgia, "Times New Roman", serif;
+
+  --surface: #f3f5f2;
+  --raised: #ffffff;
+  --sunken: #e8ece8;
+  --text: #16211e;
+  --muted: #55625e;
+  --line: #d3d9d4;
+  --accent: #1f5a4c;
+  --accent-ink: #ffffff;
+  --accent-soft: #dcebe5;
+  --signal: #8a5300;
+  --signal-soft: #f6e9d3;
+  --danger: #a23b2a;
+  --danger-soft: #f7e1dc;
+  --paper: #ffffff;
+  --paper-text: #1d2422;
+  --mark: rgba(31, 90, 76, 0.13);
+  --heat-0: #e3e8e4; --heat-1: #c3dbd2; --heat-2: #8cbdac; --heat-3: #4b927d; --heat-4: #1f5a4c;
+  --note: #6a4fb3;
+  --console: #16211e; --console-text: #e4ebe7;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface: #0e1412; --raised: #161f1c; --sunken: #1b2522; --text: #e4ebe7; --muted: #9aa8a2;
+    --line: #2b3733; --accent: #74c2aa; --accent-ink: #0b1a15; --accent-soft: #1d3a32;
+    --signal: #e2a957; --signal-soft: #3a2c16; --danger: #ee8a77; --danger-soft: #3d1f19;
+    --paper: #e9ece8; --paper-text: #1d2422; --mark: rgba(31, 90, 76, 0.16);
+    --heat-0: #1e2825; --heat-1: #23443a; --heat-2: #2e6b59; --heat-3: #4d9d85; --heat-4: #93d8c1;
+    --note: #b9a3f0;
+    --console: #22302b; --console-text: #e4ebe7;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --surface: #0e1412; --raised: #161f1c; --sunken: #1b2522; --text: #e4ebe7; --muted: #9aa8a2;
+  --line: #2b3733; --accent: #74c2aa; --accent-ink: #0b1a15; --accent-soft: #1d3a32;
+  --signal: #e2a957; --signal-soft: #3a2c16; --danger: #ee8a77; --danger-soft: #3d1f19;
+  --paper: #e9ece8; --paper-text: #1d2422; --mark: rgba(31, 90, 76, 0.16);
+  --heat-0: #1e2825; --heat-1: #23443a; --heat-2: #2e6b59; --heat-3: #4d9d85; --heat-4: #93d8c1;
+  --note: #b9a3f0;
+  --console: #22302b; --console-text: #e4ebe7;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--surface); color: var(--text);
+  font-family: var(--font-chrome); font-size: 1rem; line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+[hidden] { display: none !important; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Layout primitives */
+.stack { display: flex; flex-direction: column; gap: var(--space-3); }
+.stack-lg { display: flex; flex-direction: column; gap: var(--space-6); }
+.stack-sm { display: flex; flex-direction: column; gap: var(--space-1); }
+.cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.cluster.spread { justify-content: space-between; }
+.sidebar { display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-start; }
+.sidebar > .side { flex: 1 1 17rem; min-width: 0; }
+.sidebar > .main { flex: 999 1 0; min-inline-size: 58%; }
+.center { max-inline-size: 72rem; margin-inline: auto; padding-inline: var(--space-fluid-4-8); }
+.grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(26rem, 100%), 1fr)); align-items: start; }
+
+/* Controls */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: 44px; padding: var(--space-2) var(--space-4); border-radius: var(--radius);
+  border: 1px solid var(--line); background: var(--raised); cursor: pointer; text-decoration: none;
+  color: var(--text); font-weight: 500;
+}
+.btn:hover { border-color: var(--muted); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn-primary:hover { filter: brightness(1.08); border-color: var(--accent); }
+.btn-primary[aria-disabled="true"] { background: var(--sunken); border-color: var(--line); color: var(--muted); filter: none; }
+.btn-danger { color: var(--danger); border-color: var(--danger); background: transparent; }
+.btn[aria-disabled="true"] { color: var(--muted); border-style: dashed; cursor: not-allowed; }
+.btn-quiet { border-color: transparent; background: transparent; }
+.chip {
+  min-height: 44px; padding: var(--space-1) var(--space-4); border-radius: 999px;
+  border: 1px solid var(--line); background: var(--raised); cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.field { display: flex; flex-direction: column; gap: var(--space-1); }
+.field label, .field .label { font-weight: 600; font-size: 0.875rem; }
+.input, select.input, textarea.input {
+  min-height: 44px; padding: var(--space-2) var(--space-3); border-radius: var(--radius);
+  border: 1px solid var(--line); background: var(--raised); width: 100%;
+}
+textarea.input { min-height: 7rem; resize: vertical; line-height: 1.5; }
+.hint { color: var(--muted); font-size: 0.875rem; }
+.answer { font-size: 0.875rem; color: var(--accent); min-height: 1.3em; }
+.answer.warn { color: var(--signal); }
+.answer.hint { color: var(--muted); }
+.card { background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-5); min-width: 0; }
+.card h2 { font-size: 1rem; }
+.section-title { font-size: 1.0625rem; font-weight: 650; }
+
+/* Reviewer frame (outside the product) */
+.review { position: sticky; top: 0; z-index: 30; background: var(--surface); border-bottom: 1px solid var(--line); }
+.review-inner { display: flex; flex-direction: column; gap: var(--space-2); padding-block: var(--space-2); }
+.sample-badge { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: 0.875rem; color: var(--signal); font-weight: 600; }
+.sample-badge b { background: var(--signal-soft); padding: 0 var(--space-2); border-radius: 4px; }
+.kind { font-size: 0.8125rem; color: var(--muted); }
+.tabs { display: flex; gap: var(--space-1); overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
+.tabs a {
+  flex: 0 0 auto; padding: var(--space-1) var(--space-3); border-radius: var(--radius); text-decoration: none;
+  color: var(--muted); font-size: 0.875rem; border: 1px solid transparent; min-height: 36px; display: inline-flex; align-items: center;
+}
+.tabs a[aria-current="page"] { color: var(--text); border-color: var(--line); background: var(--raised); font-weight: 600; }
+.states { display: flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; font-size: 0.8125rem; color: var(--muted); }
+.states a { padding: 2px var(--space-2); border-radius: 4px; color: var(--muted); text-decoration: none; border: 1px solid var(--line); }
+.states a[aria-current="true"] { color: var(--text); background: var(--raised); border-color: var(--muted); }
+.choices { font-size: 0.8125rem; }
+.choices summary { cursor: pointer; color: var(--muted); }
+.choices ul { display: flex; flex-direction: column; gap: var(--space-1); padding-top: var(--space-2); }
+.choices label { display: flex; gap: var(--space-2); align-items: center; }
+
+/* Today / New tags */
+.tag {
+  display: inline-block; align-self: flex-start; font-size: 0.75rem; line-height: 1.3; color: var(--note); border: 1px dashed var(--note);
+  border-radius: 4px; padding: 2px var(--space-2); font-family: var(--font-chrome); font-weight: 500;
+}
+[data-notes="off"] .tag { display: none; }
+
+/* Choice hiding: data-hide on the root lists hidden choice keys. */
+[data-hide~="c1"] [data-choice="c1"], [data-hide~="c2"] [data-choice="c2"], [data-hide~="c3"] [data-choice="c3"],
+[data-hide~="c4"] [data-choice="c4"], [data-hide~="c5"] [data-choice="c5"], [data-hide~="c6"] [data-choice="c6"],
+[data-hide~="c7"] [data-choice="c7"] { display: none !important; }
+/* Shown only when choice 3 (terms on every page) is hidden, so the rights label shows once. */
+.if-no-c3 { display: none; }
+[data-hide~="c3"] .if-no-c3 { display: block; }
+
+/* Screens */
+.screen, .pane { display: none; }
+.screen.on, .pane.on { display: block; }
+html:not(.js) .screen[data-s="invite"] { display: block; }
+.st { display: none; }
+.st.on { display: block; }
+
+/* 1. Invitation */
+.invite-wrap { padding-block: var(--space-10); }
+.invite-frame {
+  max-inline-size: 46rem; margin-inline: auto; border-radius: var(--radius); padding: var(--space-3);
+  border: 1px solid var(--line); background: var(--raised); position: relative;
+}
+.guilloche { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; color: var(--accent); opacity: 0.55; }
+.invite-card {
+  position: relative; background: var(--raised); border: 1px solid var(--line); border-radius: 6px;
+  padding: var(--space-fluid-4-8); display: flex; flex-direction: column; gap: var(--space-6);
+}
+.host { display: flex; align-items: center; gap: var(--space-3); }
+.seal {
+  width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--accent); display: grid; place-items: center;
+  color: var(--accent); font-family: var(--font-content); font-weight: 600; font-size: 1.25rem; flex: 0 0 auto;
+}
+.invite-card h1 { font-family: var(--font-content); font-weight: 600; font-size: clamp(1.5rem, 1.1rem + 1.6vi, 2.125rem); line-height: 1.2; letter-spacing: -0.01em; }
+.letter { font-family: var(--font-content); font-size: 1.0625rem; line-height: 1.65; max-inline-size: 38rem; }
+.terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: var(--space-3); }
+.terms div { border-top: 2px solid var(--accent); padding-top: var(--space-2); }
+.terms dt { font-size: 0.8125rem; color: var(--muted); }
+.terms dd { font-weight: 600; }
+.steps { display: flex; flex-direction: column; gap: var(--space-4); }
+.step { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: var(--space-3); }
+.step-n {
+  width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 0.875rem;
+  border: 1.5px solid var(--line); color: var(--muted);
+}
+.step.done .step-n { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.step.now .step-n { border-color: var(--accent); color: var(--accent); }
+.nda {
+  max-height: 14rem; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-4);
+  background: var(--sunken); font-family: var(--font-content); font-size: 0.9375rem; line-height: 1.6;
+  display: flex; flex-direction: column; gap: var(--space-3); overscroll-behavior: contain;
+}
+.nda h2 { font-size: 0.9375rem; }
+.agree { display: flex; gap: var(--space-3); align-items: flex-start; }
+.agree input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--accent); flex: 0 0 auto; }
+
+/* Party shell */
+.shell { display: grid; grid-template-columns: 15rem minmax(0, 1fr); min-height: 80svh; }
+.rail { border-right: 1px solid var(--line); padding: var(--space-5) var(--space-4); display: flex; flex-direction: column; gap: var(--space-6); background: var(--raised); }
+.room { display: flex; flex-direction: column; gap: var(--space-1); }
+.room-name { font-family: var(--font-content); font-weight: 600; font-size: 1.125rem; line-height: 1.3; }
+.who { font-size: 0.875rem; color: var(--muted); }
+.nav { display: flex; flex-direction: column; gap: var(--space-1); }
+.nav a {
+  display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); min-height: 44px;
+  border-radius: var(--radius); color: var(--text); text-decoration: none;
+}
+.nav a[aria-current="page"] { background: var(--accent-soft); font-weight: 600; }
+.nav svg { width: 20px; height: 20px; flex: 0 0 auto; }
+.nav .count { margin-inline-start: auto; font-size: 0.75rem; background: var(--signal-soft); color: var(--signal); border-radius: 999px; padding: 0 var(--space-2); font-weight: 600; }
+.rail-foot { margin-top: auto; font-size: 0.8125rem; color: var(--muted); display: flex; flex-direction: column; gap: var(--space-2); }
+.body { min-width: 0; display: flex; flex-direction: column; }
+.termsbar {
+  display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); align-items: center; padding: var(--space-2) var(--space-fluid-4-8);
+  border-bottom: 1px solid var(--line); font-size: 0.8125rem; color: var(--muted); background: var(--surface);
+}
+.termsbar strong { color: var(--text); font-weight: 600; }
+.termsbar .soon { color: var(--signal); font-weight: 600; }
+.panes { padding: var(--space-6) var(--space-fluid-4-8) var(--space-12); min-width: 0; flex: 1 1 auto; }
+.page-head { display: flex; flex-direction: column; gap: var(--space-1); }
+.page-head h1 { font-size: 1.5rem; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; }
+.tabbar { display: none; }
+
+/* Status line */
+.status { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: var(--signal-soft); }
+.status.ok { background: var(--accent-soft); }
+.status.neutral { background: var(--raised); border: 1px solid var(--line); }
+.status.neutral svg { color: var(--muted); }
+.status { flex-wrap: wrap; }
+.status .grow-1 { flex: 1 1 12rem; align-self: center; }
+.status { align-items: center; }
+.status svg { width: 20px; height: 20px; flex: 0 0 auto; color: var(--signal); margin-top: 2px; }
+.status.ok svg { color: var(--accent); }
+
+/* Lists */
+.rows { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); background: var(--raised); overflow: hidden; }
+.rows > li + li { border-top: 1px solid var(--line); }
+.row {
+  display: grid; grid-template-columns: 3.25rem minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); align-items: baseline;
+  padding: var(--space-3) var(--space-4); text-decoration: none; color: var(--text); min-height: 52px;
+}
+a.row:hover { background: var(--sunken); }
+.ref { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.row .meta { color: var(--muted); font-size: 0.8125rem; text-align: end; }
+.row .sub { grid-column: 2 / -1; color: var(--muted); font-size: 0.875rem; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+.dot.new { background: var(--signal); }
+.dot.ver { background: linear-gradient(90deg, var(--signal) 50%, transparent 50%); border: 1.5px solid var(--signal); }
+.dot.seen { border: 1.5px solid var(--muted); }
+.dot.none { visibility: hidden; }
+.dot.unopened { border: 1.5px dashed var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); font-size: 0.8125rem; color: var(--muted); }
+.legend span { display: inline-flex; gap: var(--space-2); align-items: center; }
+
+/* Question track */
+.q { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); }
+.q-about { font-size: 0.8125rem; color: var(--muted); }
+.q-text { font-family: var(--font-content); font-size: 1rem; line-height: 1.55; }
+.track { display: flex; gap: var(--space-1); align-items: center; font-size: 0.75rem; color: var(--muted); flex-wrap: wrap; }
+.track i { display: inline-block; width: 1.25rem; height: 2px; background: var(--line); }
+.track span { display: inline-flex; align-items: center; gap: var(--space-1); }
+.track span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--line); }
+.track .done::before { background: var(--accent); border-color: var(--accent); }
+.track .now { color: var(--text); font-weight: 600; }
+.track .now::before { border-color: var(--signal); background: var(--signal-soft); }
+.reply { border-left: 3px solid var(--accent); padding-left: var(--space-3); font-family: var(--font-content); line-height: 1.55; }
+
+/* Index */
+.toolbar { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+.toolbar .search { flex: 1 1 16rem; }
+.idx { display: flex; flex-direction: column; gap: var(--space-3); }
+.idx details { background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.idx summary {
+  list-style: none; cursor: pointer; display: grid; grid-template-columns: calc(4.5rem - var(--space-4)) minmax(0, 1fr) auto; gap: var(--space-3) 0; align-items: baseline;
+  padding: var(--space-3) var(--space-4); min-height: 52px;
+}
+.idx summary::-webkit-details-marker { display: none; }
+.idx summary .sec-n { font-family: var(--font-content); font-size: 1.375rem; font-weight: 600; color: var(--accent); line-height: 1; }
+.idx summary .sec-t { font-weight: 650; padding-inline: var(--space-4); }
+.idx summary .meta { color: var(--muted); font-size: 0.8125rem; }
+.idx details[open] summary { border-bottom: 1px solid var(--line); }
+.idx-table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; table-layout: fixed; }
+.idx-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.idx-table td { padding: var(--space-2) var(--space-4); border-top: 1px solid var(--line); vertical-align: baseline; }
+.idx-table tbody tr:first-child td { border-top: 0; }
+.idx-table .r { text-align: end; }
+.state { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 0.8125rem; color: var(--muted); white-space: nowrap; }
+.state.s-new, .state.s-ver { color: var(--signal); font-weight: 600; }
+.idx-cols { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) 8rem 11rem 9rem; font-size: 0.8125rem; color: var(--muted); padding-inline: 1px; }
+.idx-cols span { padding-inline: var(--space-4); }
+.idx-cols .r { text-align: end; }
+.idx-table a { color: var(--text); text-decoration: none; font-weight: 500; }
+.idx-table a:hover { text-decoration: underline; }
+.gap-line { font-size: 0.875rem; color: var(--muted); padding: var(--space-2) var(--space-4); border: 1px dashed var(--line); border-radius: var(--radius); }
+
+/* Viewer */
+.crumbs { display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: 0.875rem; color: var(--muted); }
+.crumbs a { color: var(--muted); }
+.vtools { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.vtools .pager { display: inline-flex; align-items: center; gap: var(--space-1); }
+.vtools .grow { flex: 1 1 auto; }
+.why-wrap { position: relative; display: inline-flex; }
+.why {
+  position: absolute; bottom: calc(100% + 6px); right: 0; width: max-content; max-width: min(16rem, 80vw); z-index: 5;
+  background: var(--text); color: var(--surface); font-size: 0.8125rem; padding: var(--space-2) var(--space-3); border-radius: 6px;
+  opacity: 0; pointer-events: none; transition: opacity 0.12s;
+}
+.why.left { right: auto; left: 0; }
+.why-wrap:hover .why, .why-wrap:focus-within .why { opacity: 1; }
+/* The stage scrolls both ways and allows pinch zoom; the zoom buttons scale the page width (--zoom). */
+.stage {
+  background: var(--sunken); border-radius: var(--radius); padding: var(--space-fluid-4-8); display: flex;
+  overflow: auto; touch-action: pan-x pan-y pinch-zoom; overscroll-behavior-x: contain; --zoom: 1;
+}
+.stage > .sheet { margin-inline: auto; }
+.vtools .pager .btn { min-width: 44px; padding-inline: var(--space-2); }
+.zoom-level { min-width: 3.5rem; text-align: center; font-size: 0.875rem; color: var(--muted); }
+.pager select { min-height: 44px; padding: 0 var(--space-2); border-radius: 6px; border: 1px solid var(--line); background: var(--raised); }
+/* The page sizes its text from its own width (cqi), so zoom scales text and page together.
+   The text never drops below 11 px; the page grows taller instead. */
+.sheet {
+  position: relative; flex: 0 0 auto; width: calc(100% * var(--zoom)); max-width: calc(40rem * var(--zoom));
+  background: var(--paper); color: var(--paper-text); container-type: inline-size;
+  border-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 8px 24px rgba(0,0,0,.08); overflow: hidden;
+  user-select: none; -webkit-user-select: none; font-family: var(--font-content);
+}
+.sheet-in {
+  position: relative; min-height: 129cqi; padding: 7cqi 8cqi; display: flex; flex-direction: column; gap: 3cqi;
+  font-size: clamp(0.6875rem, 2.2cqi, 1.75rem); line-height: 1.5;
+}
+.sheet h2 { font-size: 1.45em; font-weight: 600; }
+.sheet .doc-meta { display: flex; justify-content: space-between; font-size: 0.85em; color: #4e5754; border-bottom: 1px solid #c9cfcc; padding-bottom: 0.6em; }
+.sheet table { width: 100%; border-collapse: collapse; }
+.sheet td { padding: 0.45em 0.5em 0.45em 0; border-bottom: 1px solid #e1e5e3; vertical-align: top; }
+.sheet td:first-child { width: 42%; color: #4e5754; }
+.sheet .bar { display: block; height: 0.62em; background: #dfe3e1; border-radius: 2px; margin-top: 0.4em; }
+.sheet .foot { margin-top: auto; display: flex; justify-content: space-between; font-size: 0.8em; color: #4e5754; }
+.watermark { position: absolute; inset: -30%; display: flex; flex-direction: column; justify-content: space-around; transform: rotate(-28deg); pointer-events: none; }
+.watermark p { white-space: nowrap; font-family: var(--font-chrome); font-weight: 600; font-size: clamp(0.6rem, 2.3cqi, 1.9rem); color: var(--mark); letter-spacing: 0.02em; }
+.sheet tr.pinned { outline: 2px solid #8a5300; outline-offset: 1px; background: rgba(226,169,87,.16); }
+[data-hide~="c4"] .sheet tr.pinned { outline: 0; background: none; }
+.pin-n {
+  display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; margin-inline: 0.2em 0.5em; border-radius: 50%;
+  background: #8a5300; color: #fff; font-family: var(--font-chrome); font-size: 0.85em; vertical-align: 0.05em;
+}
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2) var(--space-4); font-size: 0.9375rem; }
+.facts dt { color: var(--muted); }
+.versions li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: var(--space-2); font-size: 0.875rem; padding-block: var(--space-1); }
+.versions .v { font-weight: 700; color: var(--muted); }
+.versions .cur .v { color: var(--accent); }
+.thumbs-wrap { position: relative; }
+.thumbs { display: flex; gap: var(--space-2); overflow-x: auto; padding: 2px 2px var(--space-1); scrollbar-width: thin; }
+/* An edge fade shows that more pages sit off to the right (or left); JS sets the classes from the scroll position. */
+.thumbs-wrap::before, .thumbs-wrap::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2.5rem; pointer-events: none; opacity: 0; transition: opacity .15s; }
+.thumbs-wrap::before { left: 0; background: linear-gradient(to right, var(--surface), transparent); }
+.thumbs-wrap::after { right: 0; background: linear-gradient(to left, var(--surface), transparent); }
+.thumbs-wrap.more-left::before, .thumbs-wrap.more-right::after { opacity: 1; }
+.thumbs button { flex: 0 0 auto; width: 44px; height: 57px; border: 1px solid var(--line); background: var(--paper); border-radius: 2px; color: #5b6461; font-size: 0.75rem; cursor: pointer; display: grid; align-items: end; padding-bottom: 2px; }
+.thumbs button[aria-current="true"] { outline: 2px solid var(--accent); }
+
+/* Questions */
+.about-chip { display: flex; gap: var(--space-3); align-items: center; padding: var(--space-3); border: 1px solid var(--accent); border-radius: var(--radius); background: var(--accent-soft); }
+.about-chip .ref { font-size: 1.125rem; }
+.mini-sheet { width: 40px; height: 52px; background: var(--paper); border: 1px solid var(--line); border-radius: 2px; position: relative; flex: 0 0 auto; }
+.mini-sheet::after { content: ""; position: absolute; left: 4px; right: 4px; top: 22px; height: 10px; border: 1.5px solid #8a5300; border-radius: 2px; }
+.radio-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.radio-row label { display: inline-flex; align-items: center; gap: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-2) var(--space-3); min-height: 44px; cursor: pointer; background: var(--raised); }
+.radio-row input { accent-color: var(--accent); }
+fieldset.field { border: 0; padding: 0; margin: 0; min-width: 0; }
+
+/* Blocking and failed states */
+.blocker { max-inline-size: 34rem; display: flex; flex-direction: column; gap: var(--space-4); padding-block: var(--space-8); }
+.blocker.tight { padding-block: 0; }
+.blocker h2 { font-size: 1.375rem; }
+.skeleton { height: 52px; background: var(--sunken); border-radius: 6px; }
+
+/* Owner console */
+.console-top { background: var(--console); color: var(--console-text); }
+.console-top .center { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2) var(--space-4); padding-block: var(--space-3); font-size: 0.875rem; }
+.console-top .crumbs, .console-top .crumbs a { color: var(--console-text); }
+.console { padding-block: var(--space-6) var(--space-12); }
+.party-head { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); align-items: flex-end; justify-content: space-between; }
+.party-head h1 { font-size: 1.75rem; line-height: 1.2; }
+.kv { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: 0.875rem; color: var(--muted); }
+.kv strong { color: var(--text); }
+.rights { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.rights th { text-align: start; font-weight: 500; color: var(--muted); font-size: 0.8125rem; padding: var(--space-2); }
+.rights td { padding: var(--space-2); border-top: 1px solid var(--line); vertical-align: middle; }
+.rights select { min-height: 44px; padding: var(--space-1) var(--space-2); border-radius: 6px; border: 1px solid var(--line); background: var(--raised); max-width: 100%; }
+.rights tr.off .c-right { opacity: 0.45; }
+/* The hit area is 44 x 52 px; the drawn track inside it is 26 px tall. */
+.switch { position: relative; display: inline-block; width: 52px; height: 44px; flex: 0 0 auto; vertical-align: middle; }
+.switch input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+.switch span { position: absolute; left: 4px; right: 4px; top: 9px; height: 26px; border-radius: 999px; background: var(--line); border: 1px solid var(--muted); transition: background .15s; pointer-events: none; }
+.switch span::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--raised); transition: transform .15s; }
+.switch input:checked + span { background: var(--accent); border-color: var(--accent); }
+.switch input:checked + span::after { transform: translateX(18px); }
+.switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.heat { display: grid; grid-template-columns: minmax(5.5rem, 10rem) repeat(14, minmax(0, 1fr)); gap: 2px; align-items: center; font-size: 0.8125rem; }
+.heat .lab { color: var(--muted); line-height: 1.25; overflow-wrap: anywhere; padding-right: var(--space-2); }
+.heat .cell { aspect-ratio: 1; border-radius: 3px; min-height: 10px; }
+.heat .cell:hover { outline: 2px solid var(--text); outline-offset: -1px; }
+.heat .day { grid-column: span 2; color: var(--muted); font-size: 0.6875rem; text-align: start; white-space: nowrap; }
+/* Levels differ by shape as well as shade: none is a hollow box, the lightest level is hatched. */
+.h0 { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.h1 { background: repeating-linear-gradient(135deg, var(--heat-2) 0 1.5px, var(--heat-1) 1.5px 4px); }
+.h2 { background: var(--heat-2); } .h3 { background: var(--heat-3); } .h4 { background: var(--heat-4); }
+.heat-legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-size: 0.75rem; color: var(--muted); align-items: center; }
+.heat-legend span { display: inline-flex; gap: var(--space-1); align-items: center; }
+.heat-legend i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+.tip { position: fixed; z-index: 50; background: var(--text); color: var(--surface); font-size: 0.8125rem; padding: var(--space-2) var(--space-3); border-radius: 6px; pointer-events: none; display: none; max-width: 15rem; }
+.heat-table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+.heat-table th, .heat-table td { padding: var(--space-1) var(--space-2); border-top: 1px solid var(--line); text-align: start; }
+.heat-table .r { text-align: end; }
+.log li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--space-3); padding-block: var(--space-2); border-top: 1px solid var(--line); font-size: 0.875rem; }
+.log li:first-child { border-top: 0; }
+.log time { color: var(--muted); }
+.log .refused { color: var(--danger); }
+.people li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2); padding-block: var(--space-2); border-top: 1px solid var(--line); font-size: 0.9375rem; }
+.people li:first-child { border-top: 0; }
+.confirm { display: none; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius); background: var(--danger-soft); }
+.confirm.on { display: flex; }
+
+/* Frame breakpoint (--bp-narrow: 52rem): the rail becomes a top bar and a bottom tab bar. */
+@media (max-width: 52rem) {
+  .review { position: static; }
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .rail { border-right: 0; border-bottom: 1px solid var(--line); padding: var(--space-3) var(--space-4); gap: var(--space-2); }
+  .rail .nav, .rail-foot { display: none; }
+  .tabbar {
+    display: grid; grid-template-columns: repeat(3, 1fr); position: sticky; bottom: 0; z-index: 20;
+    background: var(--raised); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom);
+  }
+  .tabbar a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--space-2) 0; min-height: 56px; font-size: 0.75rem; color: var(--muted); text-decoration: none; position: relative; }
+  .tabbar a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+  .tabbar svg { width: 22px; height: 22px; }
+  .tabbar .count { position: absolute; top: 4px; left: calc(50% + 6px); font-size: 0.6875rem; background: #8a5300; color: #fff; border-radius: 999px; padding: 0 5px; }
+  /* Phone viewer: the page runs edge to edge, and the toolbar keeps zoom and Ask. */
+  .stage { margin-inline: calc(-1 * var(--space-fluid-4-8)); border-radius: 0; padding: var(--space-2); }
+  .vtools .grow { display: none; }
+  .vtools .ask-btn { flex: 1 1 100%; }
+}
+@media (max-width: 40rem) {
+  .idx-cols { display: none; }
+  .idx summary { grid-template-columns: 2.75rem minmax(0, 1fr) auto; }
+  .idx summary .sec-t { padding-inline: var(--space-2); }
+  .idx-table colgroup { display: none; }
+  .idx-table, .idx-table tbody { display: block; }
+  .idx-table tr { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) auto; gap: 0 var(--space-2); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--line); }
+  .idx-table tbody tr:first-child { border-top: 0; }
+  .idx-table td { display: block; border: 0; padding: 0; width: auto; }
+  .idx-table td.ref { grid-column: 1; grid-row: 1; }
+  .idx-table td.c-title { grid-column: 2; grid-row: 1; }
+  .idx-table td.c-state { grid-column: 2 / -1; grid-row: 4; }  .idx-table td.c-campus { grid-column: 2 / -1; grid-row: 2; color: var(--muted); font-size: 0.8125rem; }
+  .idx-table td.c-pages { grid-column: 2 / -1; grid-row: 3; color: var(--muted); font-size: 0.8125rem; text-align: start; }
+  .rights thead { display: none; }
+  .rights, .rights tbody { display: block; }
+  .rights tr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2) var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--line); align-items: center; }
+  .rights td { display: block; border: 0; padding: 0; }
+  .rights td.c-right { grid-column: 1 / -1; }
+  .log li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .row { grid-template-columns: 2.75rem minmax(0, 1fr); }
+  .row .meta { grid-column: 2; text-align: start; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (forced-colors: active) {
+  .dot.new, .dot.ver { forced-color-adjust: none; background: Highlight; border-color: Highlight; }
+  .switch span { border: 1px solid CanvasText; }
+  .heat .cell { forced-color-adjust: none; border: 1px solid CanvasText; }
+}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js');</script>
+
+<!-- Reviewer frame: not part of the product. -->
+<header class="review" aria-label="Mockup controls">
+  <div class="center review-inner">
+    <div class="cluster spread">
+      <span class="sample-badge"><b>Sample</b> No name, date or figure on this page is real.</span>
+      <div class="cluster">
+        <button class="chip" id="notesBtn" aria-pressed="true" type="button">Today / New tags</button>
+        <button class="chip" id="themeBtn" type="button">Dark theme</button>
+      </div>
+    </div>
+    <span class="kind">Designer kind: directed. Direction: a bank-grade deal room, seen by the invited party.</span>
+    <nav class="tabs" aria-label="Screens">
+      <a href="#s=invite" data-go="invite">1 Invitation and NDA</a>
+      <a href="#s=home" data-go="home">2 Party home</a>
+      <a href="#s=index" data-go="index">3 Numbered index</a>
+      <a href="#s=viewer" data-go="viewer">4 Document viewer</a>
+      <a href="#s=ask" data-go="ask">5 Ask a question</a>
+      <a href="#s=controls" data-go="controls">6 Owner controls</a>
+    </nav>
+    <div class="cluster spread">
+      <div class="states" id="states" aria-label="States of this screen"></div>
+      <details class="choices">
+        <summary>Design choices: untick one to hide it</summary>
+        <ul id="choiceList">
+          <li><label><input type="checkbox" data-c="c1" checked> 1 Security-print invitation frame</label></li>
+          <li><label><input type="checkbox" data-c="c2" checked> 2 Since-your-last-visit digest</label></li>
+          <li><label><input type="checkbox" data-c="c3" checked> 3 Access terms on every page</label></li>
+          <li><label><input type="checkbox" data-c="c4" checked> 4 Questions pinned to a page area</label></li>
+          <li><label><input type="checkbox" data-c="c5" checked> 5 Party sees the approval step</label></li>
+          <li><label><input type="checkbox" data-c="c6" checked> 6 Activity heat for the owner</label></li>
+          <li><label><input type="checkbox" data-c="c7" checked> 7 Index shows a gap for unshared sections</label></li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ============ 1. Invitation and NDA ============ -->
+<section class="screen" data-s="invite" aria-labelledby="inv-h">
+  <div class="center invite-wrap">
+    <div class="invite-frame">
+      <svg class="guilloche" data-choice="c1" id="guilloche" aria-hidden="true" preserveAspectRatio="none"></svg>
+      <div class="invite-card">
+        <div class="host">
+          <span class="seal" aria-hidden="true">C</span>
+          <div class="stack-sm">
+            <strong>Compass Capital Markets</strong>
+            <span class="hint">Invitation to a private document room</span>
+          </div>
+        </div>
+        <div class="stack">
+          <h1 id="inv-h">You are invited to the DFW III building finance room</h1>
+          <p class="letter">Compass shares the documents for this loan here, in a fixed order, so your team and ours point to the same page. Read the agreement below before the first document opens.</p>
+          <span class="tag">Today: a Box shared link opens straight to folders</span>
+        </div>
+        <dl class="terms">
+          <div><dt>Invited as</dt><dd>Lender: Bank A, credit analyst</dd></div>
+          <div><dt>Access until</dt><dd class="num">31 Dec 2026</dd></div>
+          <div><dt>How you can use it</dt><dd>Read on screen, watermarked</dd></div>
+        </dl>
+        <ol class="steps" aria-label="Steps to enter">
+          <li class="step done">
+            <span class="step-n" aria-hidden="true">1</span>
+            <div class="stack-sm"><strong>Confirm your work email</strong><span class="hint">Done with a one-time code.</span></div>
+          </li>
+          <li class="step now" aria-current="step">
+            <span class="step-n" aria-hidden="true">2</span>
+            <div class="stack">
+              <strong>Read and accept the confidentiality agreement</strong>
+              <div class="nda" tabindex="0" aria-label="Confidentiality agreement text">
+                <h2>Confidentiality agreement (sample text)</h2>
+                <p>1. The documents in this room are confidential. You use them only to assess the financing named in your invitation.</p>
+                <p>2. You do not copy, forward or photograph a document. Each page shows your name and the time you opened it.</p>
+                <p>3. Compass records which documents you open, when, and for how long. Compass Capital Markets sees this record.</p>
+                <p>4. Your access ends on the date in your invitation, or earlier if Compass ends it. When it ends, you keep no copy.</p>
+                <p>5. Questions you ask go only to Compass. Other parties in this room do not see them.</p>
+                <p>6. This agreement binds you and the firm you name below.</p>
+              </div>
+              <label class="agree"><input type="checkbox" id="agreeBox"> <span>I have read this agreement and accept it for myself and for <strong>Bank A</strong>.</span></label>
+              <span class="tag">New: agreement before the first document</span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step-n" aria-hidden="true">3</span>
+            <div class="stack-sm"><strong>Enter the room</strong><span class="hint">Your acceptance is time-stamped and kept with the room record.</span></div>
+          </li>
+        </ol>
+        <div class="stack-sm">
+          <div class="cluster">
+            <span class="why-wrap">
+              <a class="btn btn-primary" id="enterBtn" href="#s=home" aria-disabled="true" aria-describedby="enter-why">Accept and enter the room</a>
+              <span class="why left" id="enter-why" role="tooltip">Accept the agreement above first.</span>
+            </span>
+            <a class="btn btn-quiet" href="#s=invite" id="declineBtn">Decline</a>
+          </div>
+          <p class="answer hint" id="enterAns" aria-live="polite">Tick the box to continue.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Party shell: screens 2 to 5 ============ -->
+<div class="screen" data-s="home index viewer ask">
+  <div class="shell">
+    <aside class="rail">
+      <div class="room">
+        <span class="room-name">DFW III building finance</span>
+        <span class="who">Lender: Bank A, credit analyst</span>
+      </div>
+      <nav class="nav" aria-label="Room">
+        <a href="#s=home" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home<span class="count" aria-label="4 changes">4</span></a>
+        <a href="#s=index" data-nav="index viewer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5h3M4 12h3M4 19h3M10 5h10M10 12h10M10 19h10"/></svg>Index</a>
+        <a href="#s=ask" data-nav="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Questions</a>
+      </nav>
+      <div class="rail-foot">
+        <span>Compass Capital Markets replies within one business day.</span>
+        <a href="#s=ask">Send a question</a>
+      </div>
+    </aside>
+
+    <div class="body">
+      <div class="termsbar" data-choice="c3" role="note" aria-label="Your access terms">
+        <span><strong>Read on screen</strong>, each page carries your name</span>
+        <span>Access until <strong class="num">31 Dec 2026</strong> <span class="soon">(17 days)</span></span>
+        <span>Compass sees which documents you open</span>
+      </div>
+
+      <div class="panes">
+        <!-- ---------- 2. Home ---------- -->
+        <section class="pane" data-pane="home" aria-labelledby="home-h">
+          <div class="stack-lg">
+            <div class="page-head">
+              <h1 id="home-h">Home</h1>
+              <p class="hint">Your last visit: <span class="num">9 Dec 2026, 16:20 CST</span></p>
+            </div>
+
+            <div class="st" data-st="ok">
+              <div class="stack-lg">
+                <div class="stack" role="status">
+                <div class="status neutral">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
+                  <span class="grow-1">One answer is ready to read.</span>
+                  <a class="btn" href="#s=ask">Read the answer</a>
+                </div>
+                <div class="status">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
+                  <span class="grow-1">Your access ends in 17 days.</span>
+                  <a class="btn" href="#s=ask">Ask for more time</a>
+                </div>
+                </div>
+
+                <div class="sidebar">
+                  <div class="main stack-lg">
+                    <section class="stack" data-choice="c2" aria-labelledby="new-h">
+                      <div class="cluster spread">
+                        <h2 class="section-title" id="new-h">Since your last visit</h2>
+                        <span class="tag">New: changes since you last came in</span>
+                      </div>
+                      <ul class="rows">
+                        <li><a class="row" href="#s=viewer"><span class="ref">4.2</span><span>Lease abstract, Building 2</span><span class="meta num">11 Dec</span><span class="sub">Version 3. Rent schedule on page 5 corrected.</span></a></li>
+                        <li><a class="row" href="#s=viewer"><span class="ref">7.2</span><span>Quarterly financials, Q3 2026</span><span class="meta num">10 Dec</span><span class="sub">Added to Financials.</span></a></li>
+                        <li><a class="row" href="#s=viewer"><span class="ref">3.2</span><span>Interconnection study summary</span><span class="meta num">10 Dec</span><span class="sub">Added to Power and interconnection.</span></a></li>
+                        <li><a class="row" href="#s=ask"><span class="ref">1.2</span><span>Answer: who signs for the borrower</span><span class="meta num">12 Dec</span><span class="sub">Your question on the ownership chart has an answer.</span></a></li>
+                      </ul>
+                    </section>
+
+                    <section class="stack" aria-labelledby="myq-h">
+                      <h2 class="section-title" id="myq-h">Your open questions</h2>
+                      <ul class="rows">
+                        <li class="q">
+                          <span class="q-about"><span class="ref">4.2</span> Lease abstract, Building 2, page 3</span>
+                          <p class="q-text">Does the critical power figure on page 3 include the expansion phase, or only phase one?</p>
+                          <div class="track" aria-label="Progress">
+                            <span class="done">Sent</span><i></i><span class="now">Compass drafts</span><i></i>
+                            <span data-choice="c5">Lead approves</span><i data-choice="c5"></i><span>Answered</span>
+                          </div>
+                        </li>
+                        <li class="q">
+                          <span class="q-about"><span class="ref">6.2</span> Construction budget summary</span>
+                          <p class="q-text">Please confirm the contingency line covers owner-supplied equipment.</p>
+                          <div class="track" aria-label="Progress">
+                            <span class="done">Sent</span><i></i><span class="done">Compass drafts</span><i></i>
+                            <span class="now" data-choice="c5">Lead approves</span><i data-choice="c5"></i><span>Answered</span>
+                          </div>
+                        </li>
+                      </ul>
+                    </section>
+                  </div>
+
+                  <aside class="side stack">
+                    <div class="card stack">
+                      <h2>Your access</h2>
+                      <dl class="facts">
+                        <dt>Sections</dt><dd>6 of the room's 7</dd>
+                        <dt class="if-no-c3">Rights</dt><dd class="if-no-c3">Read on screen</dd>
+                        <dt>Ends</dt><dd class="num">31 Dec 2026</dd>
+                        <dt>Agreement</dt><dd class="num">Accepted 2 Dec 2026</dd>
+                      </dl>
+                    </div>
+                    <div class="card stack">
+                      <h2>Your team in this room</h2>
+                      <ul class="stack-sm hint">
+                        <li>Credit analyst (you)</li>
+                        <li>Portfolio manager</li>
+                        <li>Outside counsel</li>
+                      </ul>
+                    </div>
+                  </aside>
+                </div>
+              </div>
+            </div>
+
+            <div class="st" data-st="empty">
+              <div class="stack-lg">
+                <div class="status ok" role="status">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>
+                  <span>All is well.</span>
+                </div>
+                <div class="blocker tight">
+                  <p>Nothing has changed since 9 Dec. Every document stays where it was in the index.</p>
+                  <div><a class="btn btn-primary" href="#s=index">Open the index</a></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="st" data-st="loading" aria-busy="true">
+              <div class="stack">
+                <p class="hint">Checking what changed since your last visit.</p>
+                <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+              </div>
+            </div>
+
+            <div class="st" data-st="failed">
+              <div class="blocker" role="alert">
+                <h2>We could not check what changed</h2>
+                <p>The list of changes did not load. Your documents and access are not affected.</p>
+                <div class="cluster"><a class="btn btn-primary" href="#s=home&amp;st=loading">Try again</a><a class="btn" href="#s=index">Open the index</a></div>
+                <details class="hint"><summary>What the server said</summary><p>Request for changes timed out after 20 seconds. (sample text)</p></details>
+              </div>
+            </div>
+
+            <div class="st" data-st="expired">
+              <div class="blocker" role="alert">
+                <h2>Your access to this room ended on 1 Dec 2026</h2>
+                <p>Compass set this end date when it invited Bank A. Ask for more time, and Compass Capital Markets replies by email.</p>
+                <div class="cluster"><button class="btn btn-primary" type="button" id="moreTime">Ask for more time</button></div>
+                <p class="answer" id="moreTimeAns" aria-live="polite"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ---------- 3. Index ---------- -->
+        <section class="pane" data-pane="index" aria-labelledby="idx-h">
+          <div class="stack-lg">
+            <div class="page-head">
+              <h1 id="idx-h">Index</h1>
+              <p class="hint">Each document keeps its number for the life of the room, so "4.2" means the same page to your team and to Compass.</p>
+              <span class="tag">Today: Box folder names. New: fixed numbers</span>
+            </div>
+            <div class="toolbar">
+              <div class="search"><label class="vh" for="q">Search the index</label><input class="input" id="q" type="search" placeholder="Search titles or numbers, such as 4.2"></div>
+              <div class="cluster" role="group" aria-label="Show">
+                <button class="chip" type="button" aria-pressed="true" data-f="all">All</button>
+                <button class="chip" type="button" aria-pressed="false" data-f="new">Changed since your visit</button>
+              </div>
+            </div>
+            <div class="stack-sm">
+              <div class="idx-cols" aria-hidden="true"><span>No.</span><span>Title</span><span>Campus</span><span class="r">Pages and date</span><span>For you</span></div>
+              <div class="idx" id="idx"></div>
+            </div>
+            <div class="answer" id="idxEmpty" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <!-- ---------- 4. Viewer ---------- -->
+        <section class="pane" data-pane="viewer" aria-labelledby="doc-h">
+          <div class="stack-lg">
+            <div class="stack-sm">
+              <nav class="crumbs" aria-label="Path"><a href="#s=index">Index</a><span aria-hidden="true">/</span><span>4 Leases</span></nav>
+              <div class="page-head">
+                <h1 id="doc-h"><span class="ref">4.2</span> Lease abstract, Building 2</h1>
+                <p class="hint">DFW III. Version 3, posted 11 Dec 2026.</p>
+              </div>
+            </div>
+
+            <div class="st" data-st="ok">
+              <div class="sidebar">
+                <div class="main stack">
+                  <div class="vtools" role="toolbar" aria-label="Document">
+                    <div class="pager">
+                      <button class="btn btn-quiet" type="button" id="pgPrev" aria-label="Previous page">&lsaquo;</button>
+                      <label class="num" for="pgSel">Page</label>
+                      <select class="num" id="pgSel" aria-label="Go to page"></select>
+                      <span class="num">of 8</span>
+                      <button class="btn btn-quiet" type="button" id="pgNext" aria-label="Next page">&rsaquo;</button>
+                    </div>
+                    <div class="pager" role="group" aria-label="Zoom">
+                      <button class="btn btn-quiet" type="button" id="zOut" aria-label="Zoom out">&minus;</button>
+                      <span class="zoom-level num" id="zLevel" aria-live="polite">100%</span>
+                      <button class="btn btn-quiet" type="button" id="zIn" aria-label="Zoom in">+</button>
+                    </div>
+                    <span class="grow"></span>
+                    <span class="why-wrap">
+                      <button class="btn" type="button" aria-disabled="true" aria-describedby="dl-why" id="dlBtn">Download</button>
+                      <span class="why" id="dl-why" role="tooltip">Download is off for Leases. Ask Compass for a copy if you need one.</span>
+                    </span>
+                    <a class="btn btn-primary ask-btn" href="#s=ask">Ask about this page</a>
+                  </div>
+                  <p class="answer warn" id="dlAns" aria-live="polite"></p>
+                  <div class="stage" id="stage" tabindex="0" aria-label="Page view. Scroll, pinch or use the zoom buttons.">
+                    <figure class="sheet" aria-label="Page 3 of the lease abstract, watermarked with your name, read on screen only">
+                      <div class="sheet-in">
+                        <div class="doc-meta"><span>Lease abstract</span><span>Building 2, DFW III</span></div>
+                        <h2>3. Premises and power</h2>
+                        <table>
+                          <tr><td>Tenant</td><td>Tenant A (hyperscale)</td></tr>
+                          <tr><td>Premises</td><td>Data halls 1 to 4, Building 2</td></tr>
+                          <tr class="pinned"><td><b class="pin-n" data-choice="c4" aria-label="Your question 1">1</b>Critical power, phase one</td><td>00 MW (sample)</td></tr>
+                          <tr><td>Expansion right</td><td>Halls 5 and 6, on notice<span class="bar" style="width:70%"></span></td></tr>
+                          <tr><td>Service level</td><td>See schedule C<span class="bar" style="width:55%"></span></td></tr>
+                          <tr><td>Term</td><td>00 years from commencement (sample)</td></tr>
+                          <tr><td>Renewal</td><td>Two options<span class="bar" style="width:62%"></span></td></tr>
+                        </table>
+                        <p>Notes<span class="bar" style="width:96%"></span><span class="bar" style="width:88%"></span><span class="bar" style="width:74%"></span></p>
+                        <div class="foot"><span>Confidential</span><span class="num">3 / 8</span></div>
+                      </div>
+                      <div class="watermark" aria-hidden="true" id="wm"></div>
+                    </figure>
+                  </div>
+                  <div class="thumbs-wrap" id="thumbsWrap">
+                    <div class="thumbs" id="thumbs" aria-label="Pages"></div>
+                  </div>
+                  <span class="tag">Today: Box preview with a download button. New: your name on each page</span>
+                </div>
+                <aside class="side stack">
+                  <div class="card stack">
+                    <h2>About this document</h2>
+                    <dl class="facts">
+                      <dt>Section</dt><dd>4 Leases</dd>
+                      <dt>Campus</dt><dd>DFW III, Building 2</dd>
+                      <dt class="if-no-c3">Your rights</dt><dd class="if-no-c3">Read on screen</dd>
+                      <dt>Pages</dt><dd class="num">8</dd>
+                    </dl>
+                  </div>
+                  <div class="card stack">
+                    <h2>Versions</h2>
+                    <ol class="versions">
+                      <li class="cur"><span class="v">v3</span><span>11 Dec. Rent schedule on page 5 corrected.</span></li>
+                      <li><span class="v">v2</span><span>20 Nov. Expansion right added.</span></li>
+                      <li><span class="v">v1</span><span>2 Oct. First posted.</span></li>
+                    </ol>
+                  </div>
+                  <div class="card stack" data-choice="c4">
+                    <h2>Your questions on this page</h2>
+                    <p class="hint"><strong style="color:var(--signal)">1</strong> Critical power and the expansion phase. Compass is drafting an answer.</p>
+                  </div>
+                </aside>
+              </div>
+            </div>
+
+            <div class="st" data-st="failed">
+              <div class="blocker" role="alert">
+                <h2>This document did not open</h2>
+                <p>Your access to it is fine. The page images did not load in time.</p>
+                <div class="cluster"><a class="btn btn-primary" href="#s=viewer">Try again</a><a class="btn" href="#s=index">Back to the index</a></div>
+                <details class="hint"><summary>What the server said</summary><p>Page render timed out. (sample text)</p></details>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ---------- 5. Questions ---------- -->
+        <section class="pane" data-pane="ask" aria-labelledby="ask-h">
+          <div class="stack-lg">
+            <div class="page-head">
+              <h1 id="ask-h">Questions</h1>
+              <p class="hint">Each question points to a document, so the answer comes back to the same page.</p>
+            </div>
+            <div class="sidebar">
+              <form class="main card stack-lg" id="askForm" aria-labelledby="new-q-h">
+                <div class="cluster spread">
+                  <h2 class="section-title" id="new-q-h">New question</h2>
+                  <span class="tag">New: a question tied to a page</span>
+                </div>
+                <div class="field">
+                  <span class="label">About</span>
+                  <div class="about-chip">
+                    <span class="mini-sheet" aria-hidden="true" data-choice="c4"></span>
+                    <div class="stack-sm" style="flex:1; min-width:0">
+                      <span><span class="ref">4.2</span> Lease abstract, Building 2</span>
+                      <span class="hint">Page 3<span data-choice="c4">, marked area 1</span>. Version 3.</span>
+                    </div>
+                    <a href="#s=viewer">Change</a>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="qtext">Your question</label>
+                  <textarea class="input" id="qtext">Does the critical power figure on page 3 include the expansion phase, or only phase one?</textarea>
+                  <span class="hint">We keep your draft if you leave this page.</span>
+                </div>
+                <fieldset class="field">
+                  <legend class="label">When you need it</legend>
+                  <div class="radio-row">
+                    <label><input type="radio" name="due" checked> No date</label>
+                    <label><input type="radio" name="due"> Before credit committee</label>
+                  </div>
+                </fieldset>
+                <p class="hint">Only Bank A and Compass Capital Markets see this question and its answer.</p>
+                <div class="stack-sm">
+                  <div class="cluster"><button class="btn btn-primary" type="submit" id="sendQ">Send question</button></div>
+                  <p class="answer" id="sendAns" aria-live="polite"></p>
+                </div>
+              </form>
+
+              <section class="side stack" aria-labelledby="hist-h">
+                <h2 class="section-title" id="hist-h">Your questions</h2>
+                <div class="cluster" role="group" aria-label="Show">
+                  <button class="chip" type="button" aria-pressed="true" data-qf="open">Open (2)</button>
+                  <button class="chip" type="button" aria-pressed="false" data-qf="done">Answered (1)</button>
+                </div>
+                <ul class="rows" id="qOpen">
+                  <li class="q">
+                    <span class="q-about"><span class="ref">6.2</span> Construction budget summary</span>
+                    <p class="q-text">Please confirm the contingency line covers owner-supplied equipment.</p>
+                    <div class="track" aria-label="Progress"><span class="done">Sent</span><i></i><span class="done">Compass drafts</span><i data-choice="c5"></i><span class="now" data-choice="c5">Lead approves</span><i></i><span>Answered</span></div>
+                  </li>
+                  <li class="q">
+                    <span class="q-about"><span class="ref">4.2</span> Lease abstract, page 3</span>
+                    <p class="q-text">Does the critical power figure on page 3 include the expansion phase?</p>
+                    <div class="track" aria-label="Progress"><span class="done">Sent</span><i></i><span class="now">Compass drafts</span><i data-choice="c5"></i><span data-choice="c5">Lead approves</span><i></i><span>Answered</span></div>
+                  </li>
+                </ul>
+                <ul class="rows" id="qDone" hidden>
+                  <li class="q">
+                    <span class="q-about"><span class="ref">1.2</span> Ownership chart</span>
+                    <p class="q-text">Who signs loan documents for the borrower entity?</p>
+                    <p class="reply">Two officers of the managing member sign together. Their incumbency certificate is <a href="#s=viewer">1.4 Signer identification</a>.</p>
+                    <span class="hint num">12 Dec 2026</span>
+                  </li>
+                </ul>
+              </section>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <nav class="tabbar" aria-label="Room">
+        <a href="#s=home" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home<span class="count" aria-label="4 changes">4</span></a>
+        <a href="#s=index" data-nav="index viewer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5h3M4 12h3M4 19h3M10 5h10M10 12h10M10 19h10"/></svg>Index</a>
+        <a href="#s=ask" data-nav="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Questions</a>
+      </nav>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 6. Owner controls ============ -->
+<section class="screen" data-s="controls" aria-labelledby="own-h">
+  <div class="console-top">
+    <div class="center">
+      <nav class="crumbs" aria-label="Path"><a href="#s=controls">DFW III building finance</a><span aria-hidden="true">/</span><span>Parties</span></nav>
+      <span>Compass inside view: Capital Markets</span>
+    </div>
+  </div>
+  <div class="center console stack-lg">
+    <div class="party-head">
+      <div class="stack-sm">
+        <h1 id="own-h">Lender: Bank A</h1>
+        <div class="kv"><span>Agreement <strong class="num">accepted 2 Dec 2026</strong></span><span>Last seen <strong class="num">today, 14:31</strong></span></div>
+      </div>
+      <a class="btn" href="#s=home">See the room as Bank A</a>
+    </div>
+    <div class="status" role="status">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
+      <span>Bank A tried to download twice this week and was refused. Access ends in 17 days.</span>
+    </div>
+    <span class="tag">Today: Box folder sharing, one link per folder. New: one control panel per party</span>
+
+    <div class="grid">
+      <section class="card stack" aria-labelledby="sec-h">
+        <h2 id="sec-h">Sections shared</h2>
+        <table class="rights">
+          <thead><tr><th>Shared</th><th>Section</th><th class="c-right">Rights</th></tr></thead>
+          <tbody id="rightsBody"></tbody>
+        </table>
+        <div class="cluster"><button class="btn btn-primary" type="button" id="saveRights">Save changes</button></div>
+        <p class="answer" id="rightsAns" aria-live="polite"></p>
+      </section>
+
+      <div class="stack">
+        <section class="card stack" aria-labelledby="exp-h">
+          <h2 id="exp-h">Access period</h2>
+          <div class="field">
+            <label for="endDate">Access ends</label>
+            <input class="input num" type="date" id="endDate" value="2026-12-31">
+          </div>
+          <div class="cluster">
+            <button class="btn" type="button" id="plus14">Add 14 days</button>
+            <button class="btn btn-danger" type="button" id="endNow">End access now</button>
+          </div>
+          <p class="answer" id="expAns" aria-live="polite"></p>
+          <div class="confirm" id="endConfirm" role="alertdialog" aria-labelledby="endc-h">
+            <strong id="endc-h">End access for the whole Bank A team?</strong>
+            <span class="hint">They lose the room at once. You can invite them again later.</span>
+            <div class="cluster"><button class="btn btn-danger" type="button" id="endYes">End access</button><button class="btn" type="button" id="endNo">Keep access</button></div>
+          </div>
+        </section>
+        <section class="card stack" aria-labelledby="ppl-h">
+          <h2 id="ppl-h">Team at Bank A (3)</h2>
+          <ul class="people">
+            <li><span>Credit analyst</span><span class="hint num">today, 14:31</span></li>
+            <li><span>Portfolio manager</span><span class="hint num">11 Dec</span></li>
+            <li><span>Outside counsel</span><span class="hint">invited, not yet in</span></li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="card stack" data-choice="c6" aria-labelledby="heat-h">
+        <div class="cluster spread">
+          <h2 id="heat-h">Activity, last 14 days</h2>
+          <button class="chip" type="button" id="heatTableBtn" aria-pressed="false">Show as table</button>
+        </div>
+        <p class="hint" id="heatSum"></p>
+        <div class="heat" id="heat" role="img" aria-labelledby="heatSum"></div>
+        <div class="heat-legend" aria-hidden="true">
+          <span>Time reading:</span>
+          <span><i class="h0"></i>none</span><span><i class="h1"></i>under 15 min</span><span><i class="h2"></i>15 to 60 min</span><span><i class="h3"></i>1 to 3 h</span><span><i class="h4"></i>over 3 h</span>
+        </div>
+        <table class="heat-table" id="heatTable" hidden><thead><tr><th>Section</th><th class="r">Minutes, 14 days</th><th class="r">Days opened</th></tr></thead><tbody></tbody></table>
+      </section>
+
+      <section class="card stack" aria-labelledby="log-h">
+        <h2 id="log-h">Access log</h2>
+        <ol class="log">
+          <li><time class="num">today 14:31</time><span>Credit analyst opened 4.2 Lease abstract, pages 1 to 5</span></li>
+          <li><time class="num">today 14:12</time><span class="refused">Credit analyst tried to download 7.1 and was refused</span></li>
+          <li><time class="num">13 Dec 10:05</time><span>Credit analyst asked a question on 4.2, page 3</span></li>
+          <li><time class="num">12 Dec 17:40</time><span>Answer on 1.2 released after lead approval</span></li>
+          <li><time class="num">11 Dec 09:22</time><span class="refused">Portfolio manager tried to download 7.2 and was refused</span></li>
+          <li><time class="num">11 Dec 09:10</time><span>Portfolio manager opened 7.2 Quarterly financials</span></li>
+        </ol>
+        <a href="#s=controls">Export the full log</a>
+      </section>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* ---------- Sample data ---------- */
+  var SECTIONS = [
+    { n: '1', t: 'Entity and KYC', docs: [
+      ['1.1', 'Borrower entity, certificate of formation', 'All campuses', 6, '2 Oct', 'seen'],
+      ['1.2', 'Ownership chart', 'All campuses', 2, '2 Oct', 'seen'],
+      ['1.3', 'W-9, borrower entity', 'All campuses', 1, '2 Oct', 'seen'],
+      ['1.4', 'Signer identification (redacted)', 'All campuses', 4, '12 Dec', 'new'],
+      ['1.5', 'Good standing certificates', 'All campuses', 3, '2 Oct', '']]},
+    { n: '2', t: 'Campus, title and permits', docs: [
+      ['2.1', 'Title commitment', 'DFW III', 41, '9 Oct', 'seen'],
+      ['2.2', 'ALTA survey', 'DFW III', 3, '9 Oct', ''],
+      ['2.3', 'Building permit, Building 2', 'DFW III', 2, '14 Oct', '']]},
+    { n: '3', t: 'Power and interconnection', docs: [
+      ['3.1', 'Electric service agreement', 'DFW III', 58, '16 Oct', ''],
+      ['3.2', 'Interconnection study summary', 'DFW III', 12, '10 Dec', 'new']]},
+    { n: '4', t: 'Leases', docs: [
+      ['4.1', 'Lease, Building 2 (redacted)', 'DFW III', 112, '20 Nov', 'seen'],
+      ['4.2', 'Lease abstract, Building 2', 'DFW III', 8, '11 Dec', 'ver'],
+      ['4.3', 'Lease abstract, Building 3', 'DFW III', 7, '20 Nov', '']]},
+    { gap: '5' },
+    { n: '6', t: 'Construction', docs: [
+      ['6.1', 'General contractor agreement, Building 2', 'DFW III', 96, '23 Oct', ''],
+      ['6.2', 'Construction budget summary', 'DFW III', 4, '23 Oct', 'seen'],
+      ['6.3', 'Schedule, Building 2', 'DFW III', 9, '23 Oct', '']]},
+    { n: '7', t: 'Financials', docs: [
+      ['7.1', 'Audited financial statements, FY2025', 'All campuses', 38, '6 Nov', 'seen'],
+      ['7.2', 'Quarterly financials, Q3 2026', 'All campuses', 21, '10 Dec', 'new']]}
+  ];
+  var DOT = { 'new': 'New', ver: 'New version', seen: 'Opened', '': 'Not opened' };
+
+  /* ---------- Index ---------- */
+  var idxEl = document.getElementById('idx'), qEl = document.getElementById('q');
+  var filter = 'all';
+  function syncChips() { document.querySelectorAll('[data-f]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.f === filter)); }); }
+  function renderIndex() {
+    var q = (qEl.value || '').trim().toLowerCase();
+    var html = '', shown = 0;
+    SECTIONS.forEach(function (s) {
+      if (s.gap) {
+        if (!q && filter === 'all') html += '<p class="gap-line" data-choice="c7">Section ' + s.gap + ' is not shared with you.</p>';
+        return;
+      }
+      var rows = s.docs.filter(function (d) {
+        var hit = !q || (d[0] + ' ' + d[1]).toLowerCase().indexOf(q) >= 0;
+        return hit && (filter === 'all' || d[5] === 'new' || d[5] === 'ver');
+      });
+      if (!rows.length) return;
+      shown += rows.length;
+      html += '<details open><summary><span class="sec-n">' + s.n + '</span><span class="sec-t">' + s.t + '</span><span class="meta num">' + s.docs.length + ' documents</span></summary>' +
+        '<table class="idx-table"><colgroup><col style="width:4.5rem"><col><col style="width:8rem"><col style="width:11rem"><col style="width:9rem"></colgroup><thead><tr><th>No.</th><th>Title</th><th>Campus</th><th class="r">Pages and date</th><th>For you</th></tr></thead><tbody>' +
+        rows.map(function (d) {
+          return '<tr><td class="ref">' + d[0] + '</td><td class="c-title"><a href="#s=viewer">' + d[1] + '</a></td>' +
+            '<td class="c-campus">' + d[2] + '</td><td class="c-pages r num">' + d[3] + ' pp, posted ' + d[4] + '</td>' +
+            '<td class="c-state">' + (d[5] ? '<span class="state s-' + d[5] + '"><i class="dot ' + d[5] + '" aria-hidden="true"></i>' + DOT[d[5]] + '</span>' : '<span class="state s-unopened"><i class="dot unopened" aria-hidden="true"></i>' + DOT[''] + '</span>') + '</td></tr>';
+        }).join('') + '</tbody></table></details>';
+    });
+    idxEl.innerHTML = html;
+    var empty = document.getElementById('idxEmpty');
+    if (!shown) {
+      empty.innerHTML = '<div class="cluster"><span>No document matches "' + esc(q) + '".</span><button class="btn" type="button" id="clearQ">Clear the search</button></div>';
+      document.getElementById('clearQ').onclick = function () { qEl.value = ''; filter = 'all'; syncChips(); renderIndex(); qEl.focus(); };
+    } else empty.textContent = '';
+    relink();
+  }
+  document.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { filter = b.dataset.f; syncChips(); renderIndex(); }; });
+  qEl.addEventListener('input', renderIndex);
+
+  /* ---------- Watermark ---------- */
+  var line = 'Bank A / credit analyst / 14 Dec 2026 14:56 CST / read on screen only';
+  var wmHtml = '';
+  for (var i = 0; i < 14; i++) wmHtml += '<p>' + line + '&emsp;&emsp;' + line + '</p>';
+  document.getElementById('wm').innerHTML = wmHtml;
+
+  /* ---------- Guilloche: a security-print border, drawn once ---------- */
+  var g = document.getElementById('guilloche');
+  var W = 800, H = 1000; g.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  var paths = '';
+  function wave(len, fn) { var d = ''; for (var t = 0; t <= len; t += 8) d += (t ? 'L' : 'M') + fn(t); return '<path d="' + d + '"/>'; }
+  for (var k = 0; k < 16; k++) {
+    var ph = k * Math.PI / 8;
+    paths += wave(W, function (x) { return x + ' ' + (22 + 9 * Math.sin(x / 38 + ph) + 5 * Math.sin(x / 13 - ph * 2)).toFixed(1); });
+    paths += wave(W, function (x) { return x + ' ' + (H - 22 + 9 * Math.sin(x / 38 - ph) + 5 * Math.sin(x / 13 + ph * 2)).toFixed(1); });
+    paths += wave(H, function (y) { return (16 + 7 * Math.sin(y / 30 + ph) + 3 * Math.sin(y / 11 - ph)).toFixed(1) + ' ' + y; });
+    paths += wave(H, function (y) { return (W - 16 + 7 * Math.sin(y / 30 - ph) + 3 * Math.sin(y / 11 + ph)).toFixed(1) + ' ' + y; });
+  }
+  g.innerHTML = '<g fill="none" stroke="currentColor" stroke-width="0.7" vector-effect="non-scaling-stroke">' + paths + '</g>';
+
+  /* ---------- Invitation acceptance ---------- */
+  var agree = document.getElementById('agreeBox'), enter = document.getElementById('enterBtn'), enterAns = document.getElementById('enterAns');
+  agree.addEventListener('change', function () {
+    enter.setAttribute('aria-disabled', agree.checked ? 'false' : 'true');
+    document.getElementById('enter-why').textContent = agree.checked ? 'Opens your home page in the room.' : 'Accept the agreement above first.';
+    enterAns.className = 'answer hint';
+    enterAns.textContent = agree.checked ? '' : 'Tick the box to continue.';
+  });
+  enter.addEventListener('click', function (e) {
+    if (enter.getAttribute('aria-disabled') === 'true') { e.preventDefault(); enterAns.className = 'answer warn'; enterAns.textContent = 'Tick the box to accept the agreement first.'; }
+  });
+  document.getElementById('declineBtn').addEventListener('click', function (e) {
+    e.preventDefault(); enterAns.className = 'answer'; enterAns.textContent = 'Declined. Compass is told, and no document opens.';
+  });
+
+  /* ---------- Viewer: a refused download answers at the button ---------- */
+  document.getElementById('dlBtn').addEventListener('click', function () {
+    document.getElementById('dlAns').textContent = 'Download is off for Leases. Compass sees the attempt in the room log.';
+  });
+
+  /* ---------- Viewer: page jump, thumbnails with edge fade, zoom ---------- */
+  var PAGES = 8, page = 3;
+  var pgSel = document.getElementById('pgSel'), thumbs = document.getElementById('thumbs'), tw = document.getElementById('thumbsWrap');
+  var sheet = document.querySelector('.sheet'), foot = sheet.querySelector('.foot .num');
+  for (var pi = 1; pi <= PAGES; pi++) {
+    pgSel.insertAdjacentHTML('beforeend', '<option value="' + pi + '">' + pi + '</option>');
+    thumbs.insertAdjacentHTML('beforeend', '<button type="button" data-p="' + pi + '" aria-label="Page ' + pi + '">' + pi + '</button>');
+  }
+  function fade() {
+    tw.classList.toggle('more-left', thumbs.scrollLeft > 2);
+    tw.classList.toggle('more-right', thumbs.scrollLeft + thumbs.clientWidth < thumbs.scrollWidth - 2);
+  }
+  function goPage(p) {
+    page = Math.max(1, Math.min(PAGES, p));
+    pgSel.value = String(page);
+    thumbs.querySelectorAll('button').forEach(function (b) { if (+b.dataset.p === page) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    foot.textContent = page + ' / ' + PAGES;
+    sheet.setAttribute('aria-label', 'Page ' + page + ' of the lease abstract, watermarked with your name, read on screen only');
+    document.getElementById('pgPrev').setAttribute('aria-disabled', String(page === 1));
+    document.getElementById('pgNext').setAttribute('aria-disabled', String(page === PAGES));
+  }
+  pgSel.addEventListener('change', function () { goPage(+pgSel.value); });
+  document.getElementById('pgPrev').addEventListener('click', function () { goPage(page - 1); });
+  document.getElementById('pgNext').addEventListener('click', function () { goPage(page + 1); });
+  thumbs.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) goPage(+b.dataset.p); });
+  thumbs.addEventListener('scroll', fade, { passive: true });
+  window.addEventListener('resize', fade);
+  goPage(3);
+  var ZOOMS = [1, 1.25, 1.5, 2], zi = 0, stage = document.getElementById('stage');
+  function setZoom(i) {
+    zi = Math.max(0, Math.min(ZOOMS.length - 1, i));
+    stage.style.setProperty('--zoom', ZOOMS[zi]);
+    document.getElementById('zLevel').textContent = Math.round(ZOOMS[zi] * 100) + '%';
+    document.getElementById('zOut').setAttribute('aria-disabled', String(zi === 0));
+    document.getElementById('zIn').setAttribute('aria-disabled', String(zi === ZOOMS.length - 1));
+  }
+  document.getElementById('zOut').addEventListener('click', function () { setZoom(zi - 1); });
+  document.getElementById('zIn').addEventListener('click', function () { setZoom(zi + 1); });
+  setZoom(0);
+
+  /* ---------- Question tracks: only the current step shows its word; the others are dots with a name. ---------- */
+  document.querySelectorAll('.track > span').forEach(function (s) {
+    if (s.classList.contains('now')) return;
+    var w = s.textContent.trim(); s.textContent = '';
+    s.setAttribute('role', 'img'); s.setAttribute('aria-label', w); s.title = w;
+  });
+
+  /* ---------- Questions ---------- */
+  var qtext = document.getElementById('qtext');
+  var draft = store('vdr3-draft'); if (draft) qtext.value = draft;
+  qtext.addEventListener('input', function () { store('vdr3-draft', qtext.value); });
+  document.getElementById('askForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var a = document.getElementById('sendAns');
+    if (!qtext.value.trim()) { a.className = 'answer warn'; a.textContent = 'Write your question first.'; qtext.focus(); return; }
+    a.className = 'answer';
+    a.textContent = (root.dataset.hide || '').indexOf('c5') >= 0
+      ? 'Sent. Compass answers here and emails you when it does.'
+      : 'Sent. Compass drafts the answer, its lead approves it, and it comes back here.';
+  });
+  document.querySelectorAll('[data-qf]').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('[data-qf]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      document.getElementById('qOpen').hidden = b.dataset.qf !== 'open';
+      document.getElementById('qDone').hidden = b.dataset.qf !== 'done';
+    };
+  });
+  document.getElementById('moreTime').addEventListener('click', function () {
+    document.getElementById('moreTimeAns').textContent = 'Request sent to Compass Capital Markets.';
+  });
+
+  /* ---------- Owner: rights per section ---------- */
+  var RIGHTS = [
+    ['1', 'Entity and KYC', true, 'view'], ['2', 'Campus, title and permits', true, 'view'], ['3', 'Power and interconnection', true, 'view'],
+    ['4', 'Leases', true, 'view'], ['5', 'Financial model', false, 'view'], ['6', 'Construction', true, 'print'], ['7', 'Financials', true, 'view']
+  ];
+  var rb = document.getElementById('rightsBody');
+  rb.innerHTML = RIGHTS.map(function (r) {
+    return '<tr class="' + (r[2] ? '' : 'off') + '"><td><label class="switch"><input type="checkbox"' + (r[2] ? ' checked' : '') + ' aria-label="Share section ' + r[0] + ', ' + r[1] + '"><span></span></label></td>' +
+      '<td><span class="ref">' + r[0] + '</span> ' + r[1] + '</td>' +
+      '<td class="c-right"><select aria-label="Rights for section ' + r[0] + '"><option value="view"' + (r[3] === 'view' ? ' selected' : '') + '>Read on screen</option><option value="print"' + (r[3] === 'print' ? ' selected' : '') + '>Read and print</option><option value="dl">Download, watermarked</option></select></td></tr>';
+  }).join('');
+  rb.addEventListener('change', function (e) {
+    if (e.target.type === 'checkbox') e.target.closest('tr').classList.toggle('off', !e.target.checked);
+    document.getElementById('rightsAns').textContent = '';
+  });
+  document.getElementById('saveRights').addEventListener('click', function () {
+    var n = rb.querySelectorAll('input:checked').length;
+    document.getElementById('rightsAns').textContent = 'Saved. Bank A sees ' + n + ' of 7 sections from its next page load.';
+  });
+
+  /* ---------- Owner: access period ---------- */
+  var endDate = document.getElementById('endDate'), expAns = document.getElementById('expAns');
+  document.getElementById('plus14').addEventListener('click', function () {
+    var d = new Date(endDate.value + 'T12:00:00'); d.setDate(d.getDate() + 14);
+    endDate.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    expAns.textContent = 'Access now ends ' + d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + '. Bank A gets an email.';
+  });
+  endDate.addEventListener('change', function () {
+    var d = new Date(endDate.value + 'T12:00:00');
+    expAns.textContent = isNaN(d) ? 'Pick an end date.' : 'Access now ends ' + d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + '. Bank A gets an email.';
+  });
+  var conf = document.getElementById('endConfirm');
+  document.getElementById('endNow').addEventListener('click', function () { conf.classList.add('on'); document.getElementById('endNo').focus(); });
+  document.getElementById('endNo').addEventListener('click', function () { conf.classList.remove('on'); expAns.textContent = 'Access kept.'; });
+  document.getElementById('endYes').addEventListener('click', function () { conf.classList.remove('on'); expAns.textContent = 'Access ended for Bank A. Invite them again to restore it.'; });
+
+  /* ---------- Owner: activity heat (sample minutes) ---------- */
+  var seed = 7; function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+  var BASE = { '1': 20, '2': 15, '3': 0, '4': 45, '5': 0, '6': 15, '7': 95 };
+  var HEAT = RIGHTS.map(function (r) {
+    var mins = [];
+    for (var d = 0; d < 14; d++) {
+      var base = r[2] ? BASE[r[0]] : 0;
+      if (r[0] === '1') base = d < 4 ? 50 : 4;
+      var m = base ? Math.max(0, Math.round(base * (rnd() * 1.8 - 0.3))) : 0;
+      if (r[0] === '4' && d > 10) m += 70;
+      mins.push(m);
+    }
+    return { n: r[0], t: r[1], shared: r[2], mins: mins };
+  });
+  function bucket(m) { return m === 0 ? 0 : m < 15 ? 1 : m < 60 ? 2 : m < 180 ? 3 : 4; }
+  var days = []; for (var dd = 13; dd >= 0; dd--) days.push(new Date(2026, 11, 14 - dd));
+  var hEl = document.getElementById('heat');
+  // One day label per two columns: each label spans two cells, so labels cannot collide.
+  var hh = '<span></span>' + days.filter(function (d, i) { return i % 2 === 0; }).map(function (d) { return '<span class="day num">' + d.getDate() + '</span>'; }).join('');
+  HEAT.forEach(function (r) {
+    hh += '<span class="lab" title="' + r.n + ' ' + r.t + '">' + r.n + ' ' + r.t + (r.shared ? '' : ' (not shared)') + '</span>';
+    r.mins.forEach(function (m, i) {
+      var label = r.n + ' ' + r.t + ', ' + days[i].toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ': ' + (r.shared ? (m ? m + ' min' : 'not opened') : 'not shared');
+      hh += '<span class="cell h' + bucket(m) + '" data-tip="' + label + '"></span>';
+    });
+  });
+  hEl.innerHTML = hh;
+  var tot = HEAT.map(function (r) { return { r: r, s: r.mins.reduce(function (a, b) { return a + b; }, 0) }; });
+  var top = tot.slice().sort(function (a, b) { return b.s - a.s; })[0];
+  document.getElementById('heatSum').textContent = 'Most time: ' + top.r.n + ' ' + top.r.t + ', about ' + Math.round(top.s / 60) + ' h. Nothing opened in 3 Power and interconnection.';
+  document.querySelector('#heatTable tbody').innerHTML = tot.map(function (x) {
+    return '<tr><td>' + x.r.n + ' ' + x.r.t + '</td><td class="r num">' + (x.r.shared ? x.s : 'not shared') + '</td><td class="r num">' + x.r.mins.filter(Boolean).length + '</td></tr>';
+  }).join('');
+  var tip = document.getElementById('tip');
+  hEl.addEventListener('mousemove', function (e) {
+    var c = e.target.closest('.cell'); if (!c) { tip.style.display = 'none'; return; }
+    tip.textContent = c.dataset.tip; tip.style.display = 'block';
+    tip.style.left = Math.max(8, Math.min(e.clientX + 12, window.innerWidth - tip.offsetWidth - 8)) + 'px';
+    tip.style.top = (e.clientY + 14) + 'px';
+  });
+  hEl.addEventListener('mouseleave', function () { tip.style.display = 'none'; });
+  document.getElementById('heatTableBtn').addEventListener('click', function () {
+    var t = document.getElementById('heatTable'), show = t.hidden;
+    t.hidden = !show; this.setAttribute('aria-pressed', String(show));
+  });
+
+  /* ---------- Reviewer frame: hash routing, theme, tags, choices ---------- */
+  var STATES = {
+    invite: [], home: [['ok', 'Changes'], ['empty', 'Nothing new'], ['loading', 'Checking'], ['failed', 'Failed read'], ['expired', 'Access ended']],
+    index: [], viewer: [['ok', 'Open'], ['failed', 'Did not open']], ask: [], controls: []
+  };
+  function params() { return new URLSearchParams(location.hash.slice(1)); }
+  function hashOf(p) { return '#' + p.toString().replace(/%2C/g, ','); }
+  function setHash(p) { history.replaceState(null, '', hashOf(p)); apply(); }
+  function relink() {
+    var p = params();
+    document.querySelectorAll('a[href^="#s="]').forEach(function (a) {
+      var base = a.getAttribute('data-base') || a.getAttribute('href'); a.setAttribute('data-base', base);
+      var pp = new URLSearchParams(base.slice(1));
+      ['t', 'hide', 'notes'].forEach(function (k) { if (p.get(k)) pp.set(k, p.get(k)); });
+      a.setAttribute('href', hashOf(pp));
+    });
+  }
+  function isDark() { return root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
+  function apply() {
+    var p = params();
+    var s = p.get('s') || 'invite'; if (!STATES[s]) s = 'invite';
+    var st = p.get('st') || 'ok';
+    if (!STATES[s].some(function (q) { return q[0] === st; })) st = 'ok';
+    var t = p.get('t');
+    if (t === 'dark' || t === 'light') root.dataset.theme = t; else delete root.dataset.theme;
+    var hide = (p.get('hide') || '').split(',').filter(Boolean);
+    root.dataset.hide = hide.join(' ');
+    document.querySelectorAll('#choiceList input').forEach(function (cb) { cb.checked = hide.indexOf(cb.dataset.c) < 0; });
+    root.dataset.notes = p.get('notes') === 'off' ? 'off' : 'on';
+    document.getElementById('notesBtn').setAttribute('aria-pressed', String(root.dataset.notes === 'on'));
+
+    document.querySelectorAll('.screen').forEach(function (el) { el.classList.toggle('on', el.dataset.s.split(' ').indexOf(s) >= 0); });
+    document.querySelectorAll('.pane').forEach(function (el) {
+      var on = el.dataset.pane === s; el.classList.toggle('on', on);
+      el.querySelectorAll('.st').forEach(function (x) { x.classList.toggle('on', on && x.dataset.st === st); });
+    });
+    document.querySelectorAll('.tabs a').forEach(function (a) { if (a.dataset.go === s) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.querySelectorAll('[data-nav]').forEach(function (a) { if (a.dataset.nav.split(' ').indexOf(s) >= 0) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+
+    var sEl = document.getElementById('states');
+    sEl.innerHTML = STATES[s].length ? '<span>State:</span>' + STATES[s].map(function (q) {
+      var pp = new URLSearchParams(p.toString()); pp.set('s', s); if (q[0] === 'ok') pp.delete('st'); else pp.set('st', q[0]);
+      return '<a href="' + hashOf(pp) + '" aria-current="' + (st === q[0]) + '">' + q[1] + '</a>';
+    }).join('') : '<span>This screen has one state.</span>';
+
+    if (s === 'viewer') fade();
+    document.getElementById('themeBtn').textContent = isDark() ? 'Light theme' : 'Dark theme';
+    relink();
+  }
+  document.getElementById('themeBtn').addEventListener('click', function () { var p = params(); p.set('t', isDark() ? 'light' : 'dark'); setHash(p); });
+  document.getElementById('notesBtn').addEventListener('click', function () { var p = params(); if (p.get('notes') === 'off') p.delete('notes'); else p.set('notes', 'off'); setHash(p); });
+  document.getElementById('choiceList').addEventListener('change', function () {
+    var p = params(), hide = [];
+    document.querySelectorAll('#choiceList input').forEach(function (cb) { if (!cb.checked) hide.push(cb.dataset.c); });
+    if (hide.length) p.set('hide', hide.join(',')); else p.delete('hide');
+    setHash(p);
+  });
+  window.addEventListener('hashchange', function () { apply(); window.scrollTo(0, 0); });
+  renderIndex();
+  apply();
+})();
+</script>
+</body>
+</html>
