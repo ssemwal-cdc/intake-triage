@@ -349,6 +349,7 @@ details.server pre { margin: var(--space-2) 0 0; font-size: 0.75rem; white-space
 .meter { display: grid; grid-template-columns: 9rem 1fr 4.5rem; gap: var(--space-3); align-items: center; font-size: 0.875rem; }
 .meter .track { position: relative; block-size: 10px; background: var(--sunk); border-radius: 5px; }
 .meter .track span { position: absolute; inset-block: 0; inset-inline-start: 0; background: var(--carry); border-radius: 5px; }
+.meter.few .track span { opacity: 0.4; }
 .meter .track i { position: absolute; inset-block: -4px; inline-size: 2px; background: var(--text); }
 @media (max-width: 40rem) { .meter { grid-template-columns: 1fr 4.5rem; } .meter .track { grid-column: 1 / -1; grid-row: 2; } }
 .phase { display: grid; grid-template-columns: 2rem 1fr; gap: var(--space-3); }
@@ -371,16 +372,19 @@ details.server pre { margin: var(--space-2) 0 0; font-size: 0.75rem; white-space
   .rowbtn, details.src summary, details.server summary { min-height: var(--tap); display: flex; align-items: center; }
   .top-in { gap: var(--space-2); padding-inline: var(--space-3); }
   .brand { font-size: 0.9375rem; }
-  .top-tools .btn { padding: 0 var(--space-3); }
+  .top-tools .btn { padding: 0 var(--space-3); min-inline-size: var(--tap); justify-content: center; }
   h1 { font-size: 1.5rem; }
   .panel { padding: var(--space-4); }
   .arrival { padding: var(--space-4); }
 }
 @media (max-width: 63.99rem) { .send-order > .side-rail { order: -1; } }
-.filters { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr)); align-items: end; }
+.filters { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr)); align-items: end; }
 .filters select { inline-size: 100%; }
 .filters .wide { grid-column: 1 / -1; }
 @media (min-width: 64rem) { .filters .wide { grid-column: span 2; } }
+.ws { display: flex; flex-direction: column; gap: 2px; padding-top: var(--space-3); border-top: 1px solid var(--line); }
+.ws-list > .ws:first-child { border-top: 0; padding-top: 0; }
+tr.bench td { background: var(--surface-2); }
 .layer-group { position: relative; display: flex; flex-direction: column; gap: 6px; padding: var(--space-2); border: 2px solid var(--accent); border-radius: calc(var(--radius) + 4px); }
 .layer-group > .tag { align-self: flex-start; font-size: 0.75rem; font-weight: 650; color: var(--accent); padding: 0 var(--space-1); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -403,7 +407,7 @@ details.server pre { margin: var(--space-2) 0 0; font-size: 0.75rem; white-space
 </header>
 <div class="frame">
   <nav class="side" id="side" aria-label="Screens" hidden=""><button class="nav" data-act="go" data-arg="desk" hidden=""><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden=""><path d="M4 4h16v12H4z" hidden=""></path><path d="M4 12h5l1 2h4l1-2h5" hidden=""></path></svg><span hidden="">Request desk</span></button><p class="group" hidden="">Open request: Citizens</p><button class="nav sub" data-act="go" data-arg="describe" hidden=""><span hidden="">Describe</span></button><button class="nav sub" data-act="go" data-arg="drafts" hidden=""><span hidden="">Drafts</span></button><button class="nav sub" data-act="go" data-arg="experts" hidden=""><span hidden="">Experts</span></button><button class="nav sub" data-act="go" data-arg="approve" hidden=""><span hidden="">Approve</span><span class="badge hot" hidden="">10</span></button><button class="nav sub" data-act="go" data-arg="send" hidden=""><span hidden="">Send</span></button><button class="nav sub" data-act="go" data-arg="record" hidden=""><span hidden="">Record</span></button><p class="group" hidden="">Look up</p><button class="nav" data-act="go" data-arg="history" hidden=""><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden=""><path d="M3 12a9 9 0 103-6.7L3 8" hidden=""></path><path d="M3 3v5h5M12 7v5l3 2" hidden=""></path></svg><span hidden="">History</span></button><button class="nav" data-act="go" data-arg="answer-key" aria-current="page" hidden=""><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden=""><circle cx="8" cy="15" r="4" hidden=""></circle><path d="M11 12l9-9M16 7l3 3" hidden=""></path></svg><span hidden="">Answer key</span></button><p class="group" hidden="">Read across deals</p><button class="nav" data-act="go" data-arg="leadership" hidden=""><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden=""><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" hidden=""></path></svg><span hidden="">Leadership</span></button><p class="foot" hidden="">Files stay in SharePoint. The bank's data room stays the bank's. This desk holds the questions, the answers and who checked them.</p></nav>
-  <main id="main" tabindex="-1"><div class="page stack-l"><header class="stack-s"><p class="small muted">Deal Family A. From 1.0 (MUFG, March 2025) to 2.0 (Citizens, now)</p><h1>Answer key</h1><p class="lead">What changed since the last deal in this family. Every 2.0 draft checks this sheet before it reuses a 1.0 answer. It replaces the notes that lived in people's heads.</p></header>
+  <main id="main" tabindex="-1" data-screen="answer-key"><div class="page stack-l"><header class="stack-s"><p class="small muted">Deal Family A. From 1.0 (MUFG, March 2025) to 2.0 (Citizens, now)</p><h1>Answer key</h1><p class="lead">What changed since the last deal in this family. Every 2.0 draft checks this sheet before it reuses a 1.0 answer. It replaces the notes that lived in people's heads.</p></header>
   <div class="cluster"><button class="btn" data-act="keyUpload"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"></path></svg>Upload the structure sheet</button><button class="btn" data-act="keyAddOpen">Add a change</button><span class="visually-hidden" role="status"></span></div>
   
   <div class="legend" aria-label="Key"><span class="kind k-carry">Carries from 1.0</span><span class="kind k-changed">Changed since 1.0</span><span class="kind k-held">Held back</span></div>
@@ -465,13 +469,13 @@ const QS = [
     draft: "Contracted capacity by building is set out in Exhibit 4.",
     reply: "Contracted capacity for each building at both campuses is set out in Exhibit 4, from the utility agreements in force today.",
     prior: A1("MUFG", "Mar 2025", "Power SME", "Contracted capacity is set out in Exhibit 4."), key: "k3",
-    now: "Campus River has no 1.0 answer, so the Power SME checks the figures.",
-    why: "Campus River is new to this answer.", whyAfter: "Written by the Power SME from the 2026 utility agreements.", src: "Power summary 2026.pdf", path: "Finance external / Bank deals / Deal Family A 2.0 / Power / Power summary 2026.pdf" },
+    now: "Campus River has no 1.0 answer, so {who} checks the figures.",
+    why: "Campus River is new to this answer.", whyAfter: "Written by {who} from the 2026 utility agreements.", src: "Power summary 2026.pdf", path: "Finance external / Bank deals / Deal Family A 2.0 / Power / Power summary 2026.pdf" },
   { n: 9, topic: "Power", ask: "Describe the status of the interconnection agreement for each campus.", kind: "new", conf: "low", group: "power",
     draft: "", reply: "Both campuses have executed interconnection agreements. Copies are in Exhibit 4.",
     prior: null, other: P("Deal Family B 1.0", "JPMorgan", "Sep 2025", "Power SME", "Executed agreement in place."),
     now: "Deal Family A 1.0 was not asked this. Deal Family B answered it for Campus River. It is shown to the expert, not used, because it is another family.",
-    why: "No earlier answer in this family.", whyAfter: "Written by the Power SME.", src: "Interconnection agreements.pdf", path: "Finance external / Bank deals / Deal Family A 2.0 / Power / Interconnection agreements.pdf" },
+    why: "No earlier answer in this family.", whyAfter: "Written by {who}.", src: "Interconnection agreements.pdf", path: "Finance external / Bank deals / Deal Family A 2.0 / Power / Interconnection agreements.pdf" },
   { n: 10, topic: "Leases", ask: "Provide the tenant and lease expiry date for each building.", kind: "carry", conf: "high", tenant: true,
     draft: "Building 1 is leased to Tenant One until 2034. Building 2 is leased to Tenant Two until 2036.",
     clean: "Building 1 is leased to <mark>an investment-grade tenant</mark> until 2034. Building 2 is leased to <mark>an investment-grade tenant</mark> until 2036.",
@@ -486,21 +490,21 @@ const QS = [
     prior: A1("MUFG", "Mar 2025", "Analyst", "Lease abstracts for Tenant One and Tenant Two are attached as Exhibit 6."), key: "k6",
     now: "Same leases as 1.0, so the answer carries.", cleanNow: "Re-cleaned by your rule. Tenant names were taken out.",
     why: "Same file and same answer as 1.0.", src: "Lease abstracts 2026.xlsx", path: "Finance external / Bank deals / Deal Family A 2.0 / Leases / Lease abstracts 2026.xlsx" },
-  { n: 12, topic: "Construction", ask: "Provide copies of all construction contracts and change orders.", kind: "held", conf: "high",
+  { n: 12, topic: "Construction", ask: "Provide copies of all construction contracts and change orders.", kind: "held", conf: "high", stance: true,
     draft: "Construction contracts are outside the scope of this diligence, as in the prior financing for this portfolio.",
     prior: A1("MUFG", "Mar 2025", "Capital Markets lead", "Construction contracts are outside the scope of this diligence. MUFG accepted this."), key: "k5",
-    now: "Your rule holds back construction contracts. The draft keeps the 1.0 stance.",
+    now: "Your rule holds back construction contracts. The draft keeps the 1.0 stance.", nowOff: "No rule holds this back now. The draft still gives the 1.0 stance. Keep it, or share the contracts.",
     why: "Same stance as 1.0. No file is sent.", src: "", path: "" },
   { n: 13, topic: "Tax", ask: "State the US federal tax classification of each borrower entity.", kind: "new", conf: "low", group: "tax",
     draft: "", reply: "Each borrower entity, including Holding Entity B, is a disregarded entity for US federal tax purposes.",
     prior: null, other: P("Deal Family B 1.0", "JPMorgan", "Sep 2025", "Tax lead", "The borrower is a disregarded entity for US federal tax purposes."),
     now: "Holding Entity B is new, so no earlier answer covers it. Deal Family B's answer is shown to the expert, not used.",
-    why: "No earlier answer for the new entity.", whyAfter: "Written by the tax expert.", src: "Entity tax memo 2026.pdf", path: "Finance external / Tax / Entity tax memo 2026.pdf" },
+    why: "No earlier answer for the new entity.", whyAfter: "Written by {who}.", src: "Entity tax memo 2026.pdf", path: "Finance external / Tax / Entity tax memo 2026.pdf" },
   { n: 14, topic: "Business decision", ask: "Describe the intended use of proceeds.", kind: "new", conf: "low", group: "decision",
     draft: "", reply: "Repayment of the existing facility and general corporate purposes.",
     prior: null, other: P("Deal Family C 1.0", "Investor A", "Feb 2026", "Capital Markets lead", "General corporate purposes and repayment of the existing facility."),
     now: "No file holds this. It is a business call, so a person writes it. Deal Family C's answer is shown, not used.",
-    why: "A business decision, not a document.", whyAfter: "Written by a person, not drafted.", src: "", path: "" },
+    why: "A business decision, not a document.", whyAfter: "Written by {who}, not drafted.", src: "", path: "" },
 ];
 const GROUPS = {
   power: { name: "Power and utility", lines: [8, 9], suggest: "Power SME", why: "Answered every power question in Deal Family A 1.0." },
@@ -520,18 +524,18 @@ const PROPOSED = [
   { id: "k9", fact: "Fiscal year end", was: "31 December", is: "Same", effect: "carry", note: "No question on this request touches it." },
 ];
 const HIST = [
-  { q: "Legal name of the borrower", a: "Borrower Entity A LLC.", fam: "Deal Family A 1.0", when: "Mar 2025", party: "MUFG", pt: "bank", campus: "Campus North", tx: "Corporate revolver", by: "Analyst", src: "Certificate of formation.pdf" },
-  { q: "Construction contracts and change orders", a: "Outside the scope of this diligence.", fam: "Deal Family A 1.0", when: "Mar 2025", party: "MUFG", pt: "bank", campus: "Campus North", tx: "Corporate revolver", by: "Capital Markets lead", src: "No file: a stance" },
-  { q: "Contracted power capacity by building", a: "Set out in Exhibit 4.", fam: "Deal Family A 1.0", when: "Mar 2025", party: "MUFG", pt: "bank", campus: "Campus North", tx: "Corporate revolver", by: "Power SME", src: "Power summary 2025.pdf" },
-  { q: "Tenant and lease expiry by building", a: "Tenant names shared under the NDA, with expiry by building.", fam: "Deal Family A 1.0", when: "Mar 2025", party: "MUFG", pt: "bank", campus: "Campus North", tx: "Corporate revolver", by: "Analyst", src: "Lease abstracts 2025.xlsx" },
-  { q: "Interconnection agreement status", a: "Executed agreement in place.", fam: "Deal Family B 1.0", when: "Sep 2025", party: "JPMorgan", pt: "bank", campus: "Campus River", tx: "Construction loan", by: "Power SME", src: "Interconnection agreements.pdf" },
-  { q: "Identification for each signer", a: "Provided through the bank's own KYC upload.", fam: "Deal Family B 1.0", when: "Sep 2025", party: "Société Générale", pt: "bank", campus: "Campus River", tx: "Construction loan", by: "Analyst", src: "Signatory list Jan 2025.pdf" },
-  { q: "Tax classification of the borrower", a: "A disregarded entity for US federal tax purposes.", fam: "Deal Family B 1.0", when: "Sep 2025", party: "JPMorgan", pt: "bank", campus: "Campus River", tx: "Construction loan", by: "Tax lead", src: "Entity tax memo 2025.pdf" },
-  { q: "Site plans and permits", a: "Shared by a view-only folder link.", fam: "Deal Family C 1.0", when: "Nov 2025", party: "Appraiser A", pt: "other", campus: "Campus Lake", tx: "Appraisal", by: "Analyst", src: "Site plans.pdf" },
-  { q: "Construction contract values", a: "Contract summary with values shared.", fam: "Deal Family C 1.0", when: "Nov 2025", party: "Appraiser A", pt: "other", campus: "Campus Lake", tx: "Appraisal", by: "Capital Markets lead", src: "Contract summary.xlsx" },
-  { q: "Lease expiry schedule", a: "Remaining term by building is in Exhibit 6.", fam: "Deal Family C 1.0", when: "Feb 2026", party: "Investor A", pt: "investor", campus: "Campus Lake", tx: "ABS issue", by: "Analyst", src: "Lease abstracts 2026.xlsx" },
-  { q: "Use of proceeds", a: "General corporate purposes and repayment of the existing facility.", fam: "Deal Family C 1.0", when: "Feb 2026", party: "Investor A", pt: "investor", campus: "Campus Lake", tx: "ABS issue", by: "Capital Markets lead", src: "No file: a business decision" },
-  { q: "Beneficial owners over 25%", a: "No person owns 25% or more, directly or indirectly.", fam: "Deal Family B 1.0", when: "Sep 2025", party: "JPMorgan", pt: "bank", campus: "Campus River", tx: "Construction loan", by: "Analyst", src: "Ownership chart v6.pdf" },
+  { q: "Legal name of the borrower", type: "Entity and KYC", asIs: true, a: "Borrower Entity A LLC.", fam: "Deal Family A 1.0", when: "Mar 2025", party: "MUFG", pt: "bank", campus: "Campus North", tx: "Corporate revolver", by: "Analyst", src: "Certificate of formation.pdf" },
+  { q: "Construction contracts and change orders", type: "Construction", asIs: true, a: "Outside the scope of this diligence.", fam: "Deal Family A 1.0", when: "Mar 2025", party: "MUFG", pt: "bank", campus: "Campus North", tx: "Corporate revolver", by: "Capital Markets lead", src: "No file: a stance" },
+  { q: "Contracted power capacity by building", type: "Power", asIs: false, a: "Set out in Exhibit 4.", fam: "Deal Family A 1.0", when: "Mar 2025", party: "MUFG", pt: "bank", campus: "Campus North", tx: "Corporate revolver", by: "Power SME", src: "Power summary 2025.pdf" },
+  { q: "Tenant and lease expiry by building", type: "Leases", asIs: true, a: "Tenant names shared under the NDA, with expiry by building.", fam: "Deal Family A 1.0", when: "Mar 2025", party: "MUFG", pt: "bank", campus: "Campus North", tx: "Corporate revolver", by: "Analyst", src: "Lease abstracts 2025.xlsx" },
+  { q: "Interconnection agreement status", type: "Power", asIs: true, a: "Executed agreement in place.", fam: "Deal Family B 1.0", when: "Sep 2025", party: "JPMorgan", pt: "bank", campus: "Campus River", tx: "Construction loan", by: "Power SME", src: "Interconnection agreements.pdf" },
+  { q: "Identification for each signer", type: "Entity and KYC", asIs: true, a: "Provided through the bank's own KYC upload.", fam: "Deal Family B 1.0", when: "Sep 2025", party: "Société Générale", pt: "bank", campus: "Campus River", tx: "Construction loan", by: "Analyst", src: "Signatory list Jan 2025.pdf" },
+  { q: "Tax classification of the borrower", type: "Tax", asIs: false, a: "A disregarded entity for US federal tax purposes.", fam: "Deal Family B 1.0", when: "Sep 2025", party: "JPMorgan", pt: "bank", campus: "Campus River", tx: "Construction loan", by: "Tax lead", src: "Entity tax memo 2025.pdf" },
+  { q: "Site plans and permits", type: "Collateral", asIs: true, a: "Shared by a view-only folder link.", fam: "Deal Family C 1.0", when: "Nov 2025", party: "Appraiser A", pt: "other", campus: "Campus Lake", tx: "Appraisal", by: "Analyst", src: "Site plans.pdf" },
+  { q: "Construction contract values", type: "Construction", asIs: false, a: "Contract summary with values shared.", fam: "Deal Family C 1.0", when: "Nov 2025", party: "Appraiser A", pt: "other", campus: "Campus Lake", tx: "Appraisal", by: "Capital Markets lead", src: "Contract summary.xlsx" },
+  { q: "Lease expiry schedule", type: "Leases", asIs: true, a: "Remaining term by building is in Exhibit 6.", fam: "Deal Family C 1.0", when: "Feb 2026", party: "Investor A", pt: "investor", campus: "Campus Lake", tx: "ABS issue", by: "Analyst", src: "Lease abstracts 2026.xlsx" },
+  { q: "Use of proceeds", type: "Business decision", asIs: false, a: "General corporate purposes and repayment of the existing facility.", fam: "Deal Family C 1.0", when: "Feb 2026", party: "Investor A", pt: "investor", campus: "Campus Lake", tx: "ABS issue", by: "Capital Markets lead", src: "No file: a business decision" },
+  { q: "Beneficial owners over 25%", type: "Entity and KYC", asIs: true, a: "No person owns 25% or more, directly or indirectly.", fam: "Deal Family B 1.0", when: "Sep 2025", party: "JPMorgan", pt: "bank", campus: "Campus River", tx: "Construction loan", by: "Analyst", src: "Ownership chart v6.pdf" },
 ];
 const HREQ = [
   { party: "Société Générale", pt: "bank", what: "Diligence list", fam: "Deal Family B 1.0", campus: "Campus River", tx: "Construction loan", when: "9 Dec 2026", n: 22, by: "Analyst" },
@@ -563,24 +567,24 @@ function seed() {
     opened: false, described: false, descText: "Refinancing of Deal Family A, with Citizens as lead bank. Adds Campus River to the pool. Same sponsor; a new holding entity sits above the borrower. Construction documents stay out of scope, as in 1.0.",
     understood: null,
     drafting: { state: "none", done: 0 },
-    lines: QS.map((q) => ({ n: q.n, ready: false, status: "none", text: "", conf: q.conf, edited: false, cleaned: false, pinned: false, firstBy: "", checkedBy: "", checkedAt: "", approvedAt: "", assigned: "", assignedAt: "", sentBack: "", editing: false, editText: "", replying: false, replyText: "", backing: false, backText: "" })),
-    rules: [{ id: "r1", text: "Construction contracts stay out on any Deal Family A deal.", from: "Carried from 1.0. Set by the Capital Markets lead.", tenant: false }],
+    lines: QS.map((q) => ({ n: q.n, flag: "", ready: false, status: "none", text: "", conf: q.conf, edited: false, cleaned: false, pinned: false, firstBy: "", checkedBy: "", checkedAt: "", approvedAt: "", assigned: "", assignedAt: "", sentBack: "", editing: false, editText: "", replying: false, replyText: "", backing: false, backText: "" })),
+    rules: [{ id: "r1", text: "Construction contracts stay out on any Deal Family A deal.", from: "Carried from 1.0. Set by the Capital Markets lead.", tenant: false, cons: true }], ruleSeq: 1,
     ruleDraft: TENANT_RULE,
     groups: { power: { pick: "Power SME", sent: "" }, tax: { pick: "Tax lead", sent: "" }, decision: { pick: "Capital Markets lead", sent: "" } },
     filter: "all",
     keyConfirmed: false, keyProposed: false, keyAccepted: [], keyAdded: [], keyAdding: false, keyNew: { fact: "", was: "", is: "" },
     queue: [
-      { id: "jpm", party: "JPMorgan", what: "KYC refresh", fam: "Deal Family B 1.0", n: 9, arrived: "14 Dec", due: "18 Dec", stage: "With experts", st: "expert", who: "Power SME" },
-      { id: "apr", party: "Appraiser A", what: "Appraisal data request", fam: "Deal Family C 1.0", n: 7, arrived: "11 Dec", due: "17 Dec", stage: "Approved, ready to send", st: "ready", who: "Analyst" },
-      { id: "sg", party: "Société Générale", what: "Diligence list", fam: "Deal Family B 1.0", n: 22, arrived: "2 Dec", due: "10 Dec", stage: "Sent 9 Dec, record saved", st: "sent", who: "Analyst" },
+      { id: "jpm", party: "JPMorgan", what: "KYC refresh", fam: "Deal Family B 1.0", n: 9, arrived: "14 Dec", due: "18 Dec", stage: "With experts", st: "expert", who: "Power SME", done: 4, check: 3, approve: 0, expert: 2 },
+      { id: "apr", party: "Appraiser A", what: "Appraisal update", fam: "Deal Family C 1.0", n: 5, arrived: "11 Dec", due: "17 Dec", stage: "Approved, ready to share", st: "ready", who: "Analyst", done: 5, check: 0, approve: 0, expert: 0, files: 4 },
+      { id: "sg", party: "Société Générale", what: "Diligence list", fam: "Deal Family B 1.0", n: 22, arrived: "2 Dec", due: "10 Dec", stage: "Sent 9 Dec, record saved", st: "sent", who: "Analyst", done: 22, check: 0, approve: 0, expert: 0 },
     ],
     uploaded: false, forwarded: false,
-    pdfSaved: false, outlook: false, sent: false, sentAt: "", recordSaved: false,
+    pdfSaved: false, outlook: false, sent: false, sentAt: "", recordSaved: false, relocked: false, versions: [],
     link: { party: "Appraiser A", days: "30", made: false, ended: false, madeAt: "" },
     hist: { state: "loaded", tab: "answers", f: { investor: "", bank: "", campus: "", tx: "", fam: "", text: "" }, open: -1 },
     log: [{ t: "09:12", who: "Desk", text: "Read the Citizens diligence list from the team's request mailbox. 14 questions found." }],
-    bulkOn: true,
-    ui: { screen: "desk", flash: null, notes: false, theme: "light", drafts: "", focus: 0 },
+    bulkOn: false,
+    ui: { screen: "desk", flash: null, notes: false, theme: "light", drafts: "", focus: 0, row: "", keep: [] },
   };
 }
 const L = (n) => S.lines[n - 1];
@@ -592,8 +596,10 @@ const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": 
 const flash = (at, text, warn) => { S.ui.flash = { at, text, warn: !!warn }; };
 const ready = () => S.lines.filter((l) => l.ready);
 const hasDraft = (l) => ["draft", "checked", "approved"].includes(l.status);
+/* A line with draft text counts as drafted, also while it waits for an expert (question 8). */
+const drafted = (l) => hasDraft(l) || !!l.text;
 const count = {
-  drafted: () => S.lines.filter(hasDraft).length,
+  drafted: () => S.lines.filter(drafted).length,
   checked: () => S.lines.filter((l) => l.status === "checked" || l.status === "approved").length,
   approved: () => S.lines.filter((l) => l.status === "approved").length,
   toCheck: () => S.lines.filter((l) => l.status === "draft").length,
@@ -602,10 +608,24 @@ const count = {
   needExpert: () => S.lines.filter((l) => l.status === "expert").length,
 };
 const tenantRuleOn = () => S.rules.some((r) => r.tenant);
-function lineKind(l) { const q = Q(l.n); return q.tenant && l.cleaned ? "held" : q.kind; }
-function lineWhy(l) { const q = Q(l.n); if (q.tenant && l.cleaned) return q.cleanWhy; if (q.recency && l.pinned) return "An older file is pinned. Citizens asked for a current ID."; if (q.group && l.firstBy && l.firstBy !== "Tool") return q.whyAfter; return q.why; }
+const consRuleOn = () => S.rules.some((r) => r.cons);
+/* Text that names an expert is built from the person assigned, never from the suggestion. */
+function fillWho(t, l) { const who = l.assigned || (l.firstBy && l.firstBy !== "Tool" ? l.firstBy : ""); return String(t).replace("{who}", who ? "the " + who : "an expert"); }
+function lineKind(l) { const q = Q(l.n); if (q.tenant && l.cleaned) return "held"; if (q.stance && !consRuleOn()) return "carry"; return q.kind; }
+function lineWhy(l) { const q = Q(l.n); if (l.flag) return "A rule covers this line, and the desk could not rewrite it. Edit the wording."; if (q.tenant && l.cleaned) return q.cleanWhy; if (q.stance && !consRuleOn()) return "No rule holds this back now. Decide whether the 1.0 stance still holds."; if (q.recency && l.pinned) return "An older file is pinned. Citizens asked for a current ID."; if (q.group && l.firstBy && l.firstBy !== "Tool") return fillWho(q.whyAfter, l); return q.why; }
+/* Rules. The desk runs two kinds itself (tenant names, construction). Any other rule is matched against every question and flags the lines it covers. */
+const STOP = new Set("we are not sharing share shared this that these those deal deals name names stay stays about with from them they their family every figures details information data does will should only also any".split(" "));
+function ruleHits(r) { if (r.tenant) return QS.filter((q) => q.tenant).map((q) => q.n); if (r.cons) return [12]; const ws = (r.text.toLowerCase().match(/[a-z]{4,}/g) || []).filter((w) => !STOP.has(w)); return ws.length ? QS.filter((q) => ws.some((w) => q.ask.toLowerCase().includes(w))).map((q) => q.n) : []; }
+const qList = (ns) => (ns.length === 1 ? "question " : "questions ") + (ns.length > 1 ? ns.slice(0, -1).join(", ") + " and " + ns[ns.length - 1] : ns[0]);
+function ruleNote(r) { const h = ruleHits(r); if (r.tenant || r.cons) return "Applies to " + qList(h) + "."; return h.length ? `Covers ${qList(h)}. The desk cannot rewrite for this rule, so ${h.length === 1 ? "that line is" : "those lines are"} flagged for the Analyst to edit.` : "No question on this request mentions it."; }
+function reopen(l) { if (l.status === "checked" || l.status === "approved") { l.status = "draft"; l.checkedBy = ""; l.approvedAt = ""; } }
+/* Versions. "I sent it" freezes a copy. A later change starts the next version; the sent one never changes. */
+const lastSent = () => S.versions[S.versions.length - 1];
+function changedSince() { const v = lastSent(); if (!v) return []; return S.lines.filter((l, i) => l.status !== "approved" || l.text !== v.lines[i].text).map((l) => l.n); }
+const citedFiles = (lines) => [...new Set(lines.map((l) => (Q(l.n).src ? (l.pinned ? Q(l.n).olderSrc : Q(l.n).src) : "")).filter(Boolean))];
+const QCAMPUS = { 10: "Campus North", 11: "Campus North" };
 function stageOf() {
-  if (S.sent) return "record"; if (count.approved() === 14) return "send";
+  if (S.sent && !changedSince().length) return "record"; if (count.approved() === 14) return "send";
   if (S.drafting.state === "done") { if (count.toCheck() || S.lines.some((l) => l.status === "nosrc")) return "drafts"; if (count.needExpert()) return "experts"; if (count.toApprove()) return "approve"; if (count.withExpert()) return "experts"; return "approve"; }
   if (S.described || S.drafting.state !== "none") return "drafts"; if (S.opened) return "describe"; return "desk";
 }
@@ -614,34 +634,43 @@ function stageOf() {
 const A = {
   go(s) { setScreen(s); },
   openRequest() { if (!S.opened) { S.opened = true; log("Analyst", "Opened the Citizens diligence list.", 2); } setScreen("describe"); },
-  upload() { if (S.uploaded) return; S.uploaded = true; S.queue.unshift({ id: "up", party: "MUFG", what: "KYC refresh", fam: "Deal Family A 2.0", n: 9, arrived: "Today " + tick(1), due: "8 Jan", stage: "New, not described", st: "new", who: "Analyst" }); log("Analyst", "Uploaded MUFG KYC refresh.xlsx. 9 questions found."); flash("intake", "MUFG KYC refresh.xlsx read: 9 questions found. It is now in the queue."); },
-  forward() { if (S.forwarded) return; S.forwarded = true; S.queue.unshift({ id: "fw", party: "Appraiser B", what: "Valuation data request", fam: "Deal Family C 1.0", n: 6, arrived: "Today " + tick(1), due: "6 Jan", stage: "New, not described", st: "new", who: "Analyst" }); log("Desk", "Read a forwarded email from Appraiser B. 6 questions found."); flash("intake", "1 forwarded email read from the mailbox: Appraiser B, 6 questions. It is now in the queue."); },
-  readAgain() { S.understood = understand(S.descText); flash("understood", "Read again. The summary below now matches your words."); },
-  confirmDescribe() { if (S.drafting.state !== "none") { setScreen("drafts"); return; } if (!S.understood) S.understood = understand(S.descText); S.described = true; log("Analyst", "Described the transaction: " + S.understood.fam + ", " + S.understood.tx.toLowerCase() + ".", 4); A.startDraft(); setScreen("drafts"); },
+  upload() { if (S.uploaded) return; S.uploaded = true; S.queue.unshift({ id: "up", party: "MUFG", what: "KYC refresh", fam: "Deal Family A 2.0", n: 9, arrived: "Today " + tick(1), due: "8 Jan", stage: "New, not described", st: "new", who: "Analyst", done: 0, check: 0, approve: 0, expert: 0 }); log("Analyst", "Uploaded MUFG KYC refresh.xlsx. 9 questions found."); flash("intake", "MUFG KYC refresh.xlsx read: 9 questions found. It is now in the queue."); },
+  forward() { if (S.forwarded) return; S.forwarded = true; S.queue.unshift({ id: "fw", party: "Appraiser B", what: "Valuation data request", fam: "Deal Family C 1.0", n: 6, arrived: "Today " + tick(1), due: "6 Jan", stage: "New, not described", st: "new", who: "Analyst", done: 0, check: 0, approve: 0, expert: 0 }); log("Desk", "Read a forwarded email from Appraiser B. 6 questions found."); flash("intake", "1 forwarded email read from the mailbox: Appraiser B, 6 questions. It is now in the queue."); },
+  readAgain() { S.understood = understand(S.descText); flash("understood", S.understood.clash.length ? "Read again. Your words do not match the request. See below." : "Read again. The summary below now matches your words.", !!S.understood.clash.length); },
+  confirmDescribe() { if (S.drafting.state !== "none") { setScreen("drafts"); return; } S.understood = understand(S.descText); if (S.understood.clash.length) { flash("draftgo", "Not drafted. " + S.understood.clash.join(" ") + " Change your words and read them again.", true); return; } S.described = true; log("Analyst", "Described the transaction: " + S.understood.fam + ", " + S.understood.tx.toLowerCase() + ".", 4); A.startDraft(); setScreen("drafts"); },
   startDraft() { S.drafting = { state: "running", done: S.drafting.done || 0 }; runTimer(320); },
   stopDraft() { clearInterval(timer); timer = null; S.drafting.state = "stopped"; log("Analyst", `Stopped drafting after ${S.drafting.done} of 14.`); flash("drafting", `Drafting stopped. ${S.drafting.done} drafts are kept.`, true); },
   resumeDraft() { A.startDraft(); flash("drafting", "Drafting the rest."); },
   retryAll() { S.drafting = { state: "running", done: 0 }; runTimer(320); },
-  check(n) { const l = L(n); if (l.status !== "draft") return; l.status = "checked"; l.checkedBy = "Analyst"; l.checkedAt = tick(2); l.sentBack = ""; S.log.push({ t: l.checkedAt, who: "Analyst", text: `Checked question ${n}.` }); flash("q" + n, `Checked at ${l.checkedAt}. It now waits for the Capital Markets lead.`); },
-  uncheck(n) { const l = L(n); if (l.status !== "checked") return; l.status = "draft"; l.checkedBy = ""; log("Analyst", `Reopened question ${n}.`); flash("q" + n, "Reopened. It is back on your list to check.", true); },
-  checkAll() { const ids = S.lines.filter((l) => l.status === "draft" && l.conf === "high").map((l) => l.n); ids.forEach((n) => { const l = L(n); l.status = "checked"; l.checkedBy = "Analyst"; l.checkedAt = fmt(S.clock + 1); }); if (ids.length) log("Analyst", `Checked the High lines: ${ids.join(", ")}.`, 2); flash("filters", ids.length ? `${ids.length} High lines checked: ${ids.join(", ")}.` : "No High line is left to check.", !ids.length); },
+  check(n) { const l = L(n); if (l.status !== "draft") return; S.ui.keep.push(+n); if (l.flag) { flash("q" + n, "A rule covers this line. Edit the wording first.", true); return; } l.status = "checked"; l.checkedBy = "Analyst"; l.checkedAt = tick(2); l.sentBack = ""; S.log.push({ t: l.checkedAt, who: "Analyst", text: `Checked question ${n}.` }); flash("q" + n, `Checked at ${l.checkedAt}. It now waits for the Capital Markets lead.`); },
+  uncheck(n) { const l = L(n); if (l.status !== "checked") return; S.ui.keep.push(+n); l.status = "draft"; l.checkedBy = ""; log("Analyst", `Reopened question ${n}.`); flash("q" + n, "Reopened. It is back on your list to check.", true); },
+  checkAll() { const ids = S.lines.filter((l) => l.status === "draft" && l.conf === "high" && !l.flag).map((l) => l.n); S.ui.keep.push(...ids); ids.forEach((n) => { const l = L(n); l.status = "checked"; l.checkedBy = "Analyst"; l.checkedAt = fmt(S.clock + 1); }); if (ids.length) log("Analyst", `Checked the High lines: ${ids.join(", ")}.`, 2); flash("filters", ids.length ? `${ids.length} High lines checked: ${ids.join(", ")}.` : "No High line is left to check.", !ids.length); },
   edit(n) { const l = L(n); l.editing = !l.editing; l.editText = stripMarks(l.text); },
-  editSave(n) { const l = L(n); const t = (l.editText || "").trim(); if (!t) return; l.text = esc(t); l.edited = true; l.editing = false; if (l.status === "checked") l.status = "draft"; log("Analyst", `Edited question ${n}.`, 2); flash("q" + n, "Your wording is saved. Check it when it reads right."); },
+  editSave(n) { const l = L(n); const t = (l.editText || "").trim(); if (!t) return; l.text = esc(t); l.edited = true; l.editing = false; l.flag = ""; reopen(l); S.ui.keep.push(+n); log("Analyst", `Edited question ${n}.`, 2); flash("q" + n, "Your wording is saved. Check it when it reads right."); },
   retrySrc(n) { const l = L(n); l.status = "draft"; l.text = Q(n).draft; l.firstBy = "Tool"; log("Desk", `Read the Campus River title folder on the second try. Drafted question ${n}.`, 1); flash("q" + n, "The folder opened. The draft is below."); },
-  pin(n) { const l = L(n); l.pinned = !l.pinned; l.text = l.pinned ? Q(n).older : Q(n).draft; l.conf = l.pinned ? "med" : "high"; if (l.status === "checked" || l.status === "approved") l.status = "draft"; log("Analyst", l.pinned ? `Pinned the older file on question ${n}: ${Q(n).olderSrc}.` : `Unpinned question ${n}. The newest file wins again.`); flash("q" + n, l.pinned ? "Older file pinned. The pin shows on the answer key." : "Unpinned. The newest file wins again.", l.pinned); },
+  pin(n) { const l = L(n); l.pinned = !l.pinned; l.text = l.pinned ? Q(n).older : Q(n).draft; l.conf = l.pinned ? "med" : "high"; reopen(l); log("Analyst", l.pinned ? `Pinned the older file on question ${n}: ${Q(n).olderSrc}.` : `Unpinned question ${n}. The newest file wins again.`); flash("q" + n, l.pinned ? "Older file pinned. The pin shows on the answer key." : "Unpinned. The newest file wins again.", l.pinned); },
   copyPath(n) { flash("src" + n, "Path copied."); },
   filter(f) { S.filter = f; },
   addRule() {
     const t = (S.ruleDraft || "").trim(); if (!t) { flash("rules", "Write the rule first, in your own words.", true); return; }
     const tenant = /tenant/i.test(t) && !tenantRuleOn();
-    S.rules.push({ id: "r" + (S.rules.length + 1), text: t, from: "Added today by the Analyst.", tenant });
-    S.ruleDraft = "";
+    const cons = !tenant && /construction/i.test(t) && !consRuleOn();
+    const r = { id: "r" + ++S.ruleSeq, text: t, from: "Added today by the Analyst.", tenant, cons };
+    S.rules.push(r); S.ruleDraft = "";
     if (tenant && !S.lines.some((l) => l.ready && Q(l.n).tenant)) { reclean(true); log("Analyst", "Added a rule: no tenant names. Drafts still to come follow it.", 2); flash("rules", "Rule added. The drafts still to come follow it."); return; }
-    if (tenant) { const changed = reclean(true); const low = changed.filter((n) => L(n).conf === "low"); log("Analyst", `Added a rule: no tenant names. Re-cleaned questions ${changed.join(" and ")}.`, 2);
-      flash("rules", `${changed.length} drafts rewritten: questions ${changed.join(" and ")}.` + (low.length ? ` Question ${low.join(", ")} is now Low. Check that it still answers the question.` : ""));
-    } else { log("Analyst", "Added a rule. No draft mentions it."); flash("rules", "Rule added. No draft mentions it, so no draft changed."); }
+    if (tenant) { const changed = reclean(true); const low = changed.filter((n) => L(n).conf === "low"); log("Analyst", `Added a rule: no tenant names. Re-cleaned ${qList(changed)}.`, 2);
+      flash("rules", `${changed.length} drafts rewritten: ${qList(changed)}.` + (low.length ? ` Question ${low.join(", ")} is now Low. Check that it still answers the question.` : "")); return; }
+    if (cons) { const l = L(12); if (l.ready) { l.conf = "high"; reopen(l); } log("Analyst", "Added a rule: construction contracts stay out."); flash("rules", l.ready ? "Rule added. Question 12 keeps the 1.0 stance and goes back to the Analyst to check." : "Rule added. Question 12 will keep the 1.0 stance."); return; }
+    const hits = ruleHits(r);
+    if (!hits.length) { log("Analyst", "Added a rule. No question on this request mentions it."); flash("rules", "Rule added. No question on this request mentions it, so no draft changed."); return; }
+    hits.forEach((n) => { const l = L(n); l.flag = r.id; reopen(l); });
+    log("Analyst", `Added a rule. It covers ${qList(hits)}, flagged for the Analyst to edit.`);
+    flash("rules", `Rule added. It covers ${qList(hits)}. The desk cannot rewrite for this rule, so ${hits.length === 1 ? "that line is" : "those lines are"} flagged for you to edit.`, true);
   },
-  removeRule(id) { const r = S.rules.find((x) => x.id === id); if (!r) return; S.rules = S.rules.filter((x) => x.id !== id); if (r.tenant) { const ch = reclean(false); log("Analyst", "Removed the tenant-name rule. Questions " + ch.join(" and ") + " carry the 1.0 wording again."); flash("rules", `Rule removed. Questions ${ch.join(" and ")} are back to the 1.0 wording.`, true); } else { log("Analyst", "Removed a rule."); flash("rules", "Rule removed.", true); } },
+  removeRule(id) { const r = S.rules.find((x) => x.id === id); if (!r) return; S.rules = S.rules.filter((x) => x.id !== id);
+    if (r.tenant) { const ch = reclean(false); log("Analyst", "Removed the tenant-name rule." + (ch.length ? ` ${qList(ch)} carry the 1.0 wording again.` : "")); flash("rules", ch.length ? `Rule removed. ${qList(ch).replace(/^q/, "Q")} are back to the 1.0 wording.` : "Rule removed.", true); }
+    else if (r.cons) { const l = L(12); if (l.ready) { l.conf = "low"; reopen(l); } log("Analyst", "Removed the construction rule."); flash("rules", l.ready ? "Rule removed. Question 12 is back on your list: decide whether the 1.0 stance still holds." : "Rule removed.", true); }
+    else { const ns = S.lines.filter((l) => l.flag === id).map((l) => l.n); ns.forEach((n) => { L(n).flag = ""; }); log("Analyst", "Removed a rule."); flash("rules", ns.length ? `Rule removed. ${qList(ns).replace(/^q/, "Q")} ${ns.length === 1 ? "is" : "are"} no longer flagged.` : "Rule removed.", true); } },
   assign(g) { const G = S.groups[g]; const who = G.pick; G.sent = tick(3); GROUPS[g].lines.forEach((n) => { const l = L(n); l.status = "assigned"; l.assigned = who; l.assignedAt = G.sent; }); log("Capital Markets lead", `Assigned ${GROUPS[g].lines.length === 1 ? "question " + GROUPS[g].lines[0] : "questions " + GROUPS[g].lines.join(" and ")} to the ${who}.`, 0); flash("g-" + g, `Assigned to the ${who} at ${G.sent}. Due 18 Dec.`); },
   unassign(g) { GROUPS[g].lines.forEach((n) => { const l = L(n); if (l.status === "assigned") { l.status = "expert"; l.assigned = ""; } }); S.groups[g].sent = ""; log("Capital Markets lead", `Took back the ${GROUPS[g].name.toLowerCase()} questions.`); flash("g-" + g, "Taken back. Pick who answers.", true); },
   reply(n) { const l = L(n); l.replying = !l.replying; if (l.replying && !l.replyText) l.replyText = Q(n).reply; },
@@ -652,14 +681,21 @@ const A = {
   back(n) { const l = L(n); l.backing = !l.backing; if (l.backing && !l.backText) l.backText = "Say which exhibit holds each campus."; },
   backSave(n) { const l = L(n); const t = (l.backText || "").trim(); if (!t) return; l.status = "draft"; l.sentBack = t; l.backing = false; l.checkedBy = ""; log("Capital Markets lead", `Returned question ${n} to the Analyst.`); flash("a" + n, "Returned. It is on the Analyst's list with your note."); },
   pdf() { S.pdfSaved = true; log("Analyst", "Saved Citizens diligence list, completed.pdf."); flash("send", "Saved: Citizens diligence list, completed.pdf"); },
-  outlook() { if (count.approved() < 14) return; S.outlook = true; S.pdfSaved = true; log("Analyst", "Opened the email draft in Outlook, with the filled PDF attached.", 3); flash("send", "The draft is open in Outlook. Nothing has gone to Citizens. Send it from there, then come back and mark it sent."); },
-  markSent() { if (!S.outlook || S.sent) return; S.sent = true; S.sentAt = tick(4); S.recordSaved = true; S.log.push({ t: S.sentAt, who: "Analyst", text: "Sent the response to Citizens from Outlook." }); S.log.push({ t: S.sentAt, who: "Desk", text: "Saved the record to the Deal Family A 2.0 folder in SharePoint." }); flash("send", `Marked sent at ${S.sentAt}. The record is saved.`); },
-  makeLink() { S.link.made = true; S.link.ended = false; S.link.madeAt = tick(2); log("Analyst", `Made a view-only folder link for ${S.link.party}. It ends in ${S.link.days} days.`, 0); flash("link", `Link made for ${S.link.party}. View only. It ends in ${S.link.days} days.`); },
-  endLink() { S.link.ended = true; log("Analyst", `Ended ${S.link.party}'s folder link.`); flash("link", "Access ended. The link no longer opens.", true); },
+  outlook() { if (count.approved() < 14 || S.outlook || (S.sent && !changedSince().length)) return; S.outlook = true; S.relocked = false; S.pdfSaved = true; log("Analyst", `Opened the email draft for version ${S.versions.length + 1} in Outlook, with the filled PDF attached.`, 3); flash("send", "The draft is open in Outlook. Nothing has gone to Citizens. Send it from there, then come back and mark it sent. A change to any line now closes this draft."); },
+  markSent() { if (!S.outlook) return; if (count.approved() < 14) { S.outlook = false; S.relocked = true; flash("send", "Not marked sent: a line is no longer approved.", true); return; }
+    const v = S.versions.length + 1; S.sentAt = tick(4); S.versions.push({ v, at: S.sentAt, lines: JSON.parse(JSON.stringify(S.lines)) }); S.sent = true; S.outlook = false; S.recordSaved = true;
+    S.log.push({ t: S.sentAt, who: "Analyst", text: `Sent version ${v} to Citizens from Outlook.` }); S.log.push({ t: S.sentAt, who: "Desk", text: `Saved record version ${v} to the Deal Family A 2.0 folder in SharePoint.` }); flash("send", `Marked sent at ${S.sentAt}. Record version ${v} is saved.`); },
+  toDrafts(n) { S.ui.focus = +n; S.filter = "all"; setScreen("drafts", true); },
+  openRow(id) { S.ui.row = S.ui.row === id ? "" : id; },
+  takeRow(id) { const r = S.queue.find((x) => x.id === id); if (!r) return; r.who = "Analyst (you)"; r.stage = "Taken, Describe is next"; const t = tick(1); log("Analyst", `Took the ${r.party} request.`, 0); flash("row", `Taken at ${t}. It is on your list. Describe is the next step.`); },
+  remind(id) { const r = S.queue.find((x) => x.id === id); const t = tick(1); log("Analyst", `Reminded the ${r.who} about ${r.party}'s ${r.expert} questions.`, 0); flash("row", `Reminder sent to the ${r.who} at ${t}.`); },
+  histFor(party) { S.hist.f = { investor: "", bank: party, campus: "", tx: "", fam: "", text: "" }; S.hist.tab = "requests"; S.hist.state = "loaded"; setScreen("history"); },
+  makeLink() { S.link.made = true; S.link.ended = false; S.link.madeAt = tick(2); const r = S.queue.find((x) => x.id === "apr"); r.stage = "Shared by folder link today"; r.st = "sent"; log("Analyst", `Made a view-only folder link for ${S.link.party}. It ends in ${S.link.days} days.`, 0); flash("link", `Link made for ${S.link.party}. View only. It ends in ${S.link.days} days.`); },
+  endLink() { S.link.ended = true; S.queue.find((x) => x.id === "apr").stage = "Folder link ended today"; log("Analyst", `Ended ${S.link.party}'s folder link.`); flash("link", "Access ended. The link no longer opens.", true); },
   exportRecord() { flash("record", "Saved: Citizens response record.pdf. It stays inside Compass."); },
   htab(t) { S.hist.tab = t; },
   hclear() { S.hist.f = { investor: "", bank: "", campus: "", tx: "", fam: "", text: "" }; flash("hist", "Filters cleared."); },
-  hload() { S.hist.state = "loading"; setTimeout(() => { S.hist.state = "loaded"; flash("hist", "Loaded 5 past requests and 12 answers from last year's transactions and the Q&A tracker."); render(); }, 1400); },
+  hload() { S.hist.state = "loading"; setTimeout(() => { S.hist.state = "loaded"; flash("hist", `Loaded ${HREQ.length} past requests and ${HIST.length} answers from last year's transactions and the Q&A tracker.`); render(); }, 1400); },
   hretry() { A.hload(); },
   hopen(i) { S.hist.open = S.hist.open === +i ? -1 : +i; },
   keyConfirm() { S.keyConfirmed = true; log("Capital Markets lead", "Confirmed the answer key: interest rate hedge required in 2.0."); flash("key", "Confirmed. The hedge row now carries your name."); },
@@ -678,7 +714,7 @@ function stripMarks(t) { return String(t).replace(/<\/?mark>/g, "").replace(/&am
 function reclean(on) {
   const ch = [];
   S.lines.forEach((l) => { const q = Q(l.n); if (!q.tenant) return; l.cleaned = on; if (!l.ready) return; ch.push(l.n);
-    if (!l.edited) l.text = on ? q.clean : q.draft; l.conf = on ? q.cleanConf : q.conf; if (l.status === "checked" || l.status === "approved") { l.status = "draft"; l.checkedBy = ""; } });
+    if (!l.edited) l.text = on ? q.clean : q.draft; l.conf = on ? q.cleanConf : q.conf; reopen(l); });
   return ch;
 }
 function runTimer(ms) {
@@ -695,6 +731,8 @@ function readyLine(n) {
   if (q.fails) { l.status = "nosrc"; return; }
   if (q.group) { l.status = "expert"; l.text = q.draft; l.firstBy = q.draft ? "Tool" : ""; return; }
   l.status = "draft"; l.firstBy = "Tool"; l.text = q.tenant && tenantRuleOn() ? q.clean : q.draft; if (q.tenant && tenantRuleOn()) { l.cleaned = true; l.conf = q.cleanConf; }
+  if (q.stance && !consRuleOn()) l.conf = "low";
+  const fr = S.rules.find((r) => !r.tenant && !r.cons && ruleHits(r).includes(n)); if (fr) l.flag = fr.id;
 }
 function finishDraft() {
   clearInterval(timer); timer = null; for (let n = 1; n <= 14; n++) readyLine(n);
@@ -708,7 +746,8 @@ function understand(t) {
   if (has(/Deal Family A/) && !campuses.includes("Campus North")) campuses.unshift("Campus North");
   const fam = has(/Deal Family B/) ? "Deal Family B" : has(/Deal Family C/) ? "Deal Family C" : "Deal Family A";
   const tx = has(/apprais/i) ? "Appraisal" : has(/ABS|bond/i) ? "ABS issue" : has(/construction loan/i) ? "Construction loan" : has(/KYC/i) ? "KYC refresh" : has(/refinanc/i) ? "Refinancing of the corporate revolver" : "Not clear. Say the type of deal.";
-  return { fam: fam + (fam === "Deal Family A" ? ", version 2.0" : ", version 1.0"), prior: fam === "Deal Family A" ? "Deal Family A 1.0, answered for MUFG in March 2025. Its 31 answers are the starting point." : "None. This family has no earlier version.", bank: banks.join(" and ") || "Not named. Say who asked.", tx, campuses: campuses.join(" and ") || "Not named.", scope: has(/construction/i) && has(/out of scope/i) ? "Construction documents stay out, as in 1.0." : "No scope limit stated." };
+  return { fam: fam + (fam === "Deal Family A" ? ", version 2.0" : ", version 1.0"), prior: fam === "Deal Family A" ? "Deal Family A 1.0, answered for MUFG in March 2025. Its 31 answers are the starting point." : "None. This family has no earlier version.", bank: banks.join(" and ") || "Not named. Say who asked.", tx, campuses: campuses.join(" and ") || "Not named.", scope: has(/construction/i) && has(/out of scope/i) ? "Construction documents stay out, as in 1.0." : "No scope limit stated.",
+    clash: [fam !== "Deal Family A" ? `The request is for Deal Family A, not ${fam}.` : "", banks.length && !banks.includes("Citizens") ? `The sheet came from Citizens, not ${banks.join(" and ")}.` : ""].filter(Boolean) };
 }
 
 /* ============ Presets: each deep link opens on the state its screen needs ============ */
@@ -726,7 +765,7 @@ function preset(s, st) {
   if (s === "drafts" && st === "failed") { S = seed(); S.opened = S.described = true; S.understood = understand(S.descText); S.drafting = { state: "failed", done: 0 }; }
   if (s === "drafts" && st === "empty") { S = seed(); S.opened = true; }
   if (s === "history" && st) { if (st === "filtered") { S.hist.f.bank = "Citizens"; S.hist.f.campus = "Campus Lake"; } else S.hist.state = st; }
-  S.ui = { screen: s, flash: null, notes: false, theme: th, focus: 0 };
+  S.ui = { screen: s, flash: null, notes: false, theme: th, focus: 0, row: "", keep: [] };
 }
 
 /* ============ Rendering ============ */
@@ -771,7 +810,7 @@ function renderNav() {
   document.getElementById("tabs").innerHTML = tabsTop.map((id) => `<button data-act="go" data-arg="${id}" ${cur === id || (id === "desk" && inReq) ? 'aria-current="page"' : ""}>${NAVICON[id]}<span>${scr(id).name}</span></button>`).join("");
 }
 function tally() {
-  const cells = S.lines.map((l) => { const st = l.status === "approved" ? "s-approved" : l.status === "checked" ? "s-checked" : hasDraft(l) ? "s-draft" : ""; return `<button class="cell ${st}" data-act="jump" data-arg="${l.n}" aria-label="Question ${l.n}">${l.n}</button>`; }).join("");
+  const cells = S.lines.map((l) => { const st = l.status === "approved" ? "s-approved" : l.status === "checked" ? "s-checked" : drafted(l) ? "s-draft" : ""; return `<button class="cell ${st}" data-act="jump" data-arg="${l.n}" aria-label="Question ${l.n}">${l.n}</button>`; }).join("");
   return `<div class="tally"><div class="cells" role="group" aria-label="The 14 questions, one box each">${cells}</div>
   <p class="tally-key"><span><i class="k-sw n"></i>No draft <b>${14 - count.drafted()}</b></span><span><i class="k-sw d"></i>Drafted <b>${count.drafted()}</b></span><span><i class="k-sw c"></i>Checked <b>${count.checked()}</b></span><span><i class="k-sw a"></i>Approved <b>${count.approved()}</b> of 14</span></p></div>`;
 }
@@ -788,14 +827,33 @@ function vDesk() {
   const order = ["desk", "describe", "drafts", "experts", "approve", "send", "record"];
   const ix = order.indexOf(st);
   const steps = [["describe", "Describe", "Analyst says what the deal is"], ["drafts", "Drafts", "Desk drafts, Analyst checks"], ["experts", "Experts", "Lead picks who answers"], ["approve", "Approve", "Lead approves each line"], ["send", "Send", "Analyst emails the PDF"], ["record", "Record", "Who checked what, kept"]];
-  const route = steps.map(([id, nm, d], i) => `<li class="${S.sent || i + 1 < ix ? "done" : i + 1 === ix ? "cur" : ""}"><b>${nm}</b>${d}</li>`).join("");
-  const cta = !S.opened ? `<button class="btn primary" data-act="openRequest">Start: describe the transaction${ICON.chev}</button>` : S.sent ? `<button class="btn" data-act="go" data-arg="record">Open the record${ICON.chev}</button>` : nextBtn(st === "desk" ? "describe" : st, "Carry on: " + scr(st === "desk" ? "describe" : st).name);
+  const done = st === "record";
+  const route = steps.map(([id, nm, d], i) => `<li class="${done || i + 1 < ix ? "done" : i + 1 === ix ? "cur" : ""}"><b>${nm}</b>${d}</li>`).join("");
+  const cta = !S.opened ? `<button class="btn primary" data-act="openRequest">Start: describe the transaction${ICON.chev}</button>` : done ? `<button class="btn" data-act="go" data-arg="record">Open the record${ICON.chev}</button>` : nextBtn(st === "desk" ? "describe" : st, "Carry on: " + scr(st === "desk" ? "describe" : st).name);
   const myCheck = count.toCheck() + (S.drafting.state === "done" ? S.lines.filter((l) => l.status === "nosrc").length : 0);
-  const rows = S.queue.map((r) => `<tr><td data-l="From"><b>${esc(r.party)}</b><br><span class="small muted">${esc(r.what)}</span></td><td data-l="Deal">${esc(r.fam)}</td><td data-l="Questions" class="num">${r.n}</td><td data-l="Arrived">${esc(r.arrived)}</td><td data-l="Due">${esc(r.due)}</td><td data-l="Where it is"><span class="stagepill st-${r.st}">${esc(r.stage)}</span><br><span class="small muted">${esc(r.who)}</span></td></tr>`).join("");
+  const rows = S.queue.map((r) => `<tr><td data-l="From"><b>${esc(r.party)}</b><br><span class="small muted">${esc(r.what)}</span></td><td data-l="Deal">${esc(r.fam)}</td><td data-l="Questions" class="num">${r.n}</td><td data-l="Arrived">${esc(r.arrived)}</td><td data-l="Due">${esc(r.due)}</td><td data-l="Where it is"><span class="stagepill st-${r.st}">${esc(r.stage)}</span><br><span class="small muted">${esc(r.who)}</span></td><td data-l=""><button class="btn quiet" data-act="openRow" data-arg="${r.id}" aria-expanded="${S.ui.row === r.id}">${S.ui.row === r.id ? "Close" : "Open"}</button></td></tr>`).join("");
+  const R = S.queue.find((x) => x.id === S.ui.row);
+  let detail = "";
+  if (R) {
+    let body;
+    if (R.st === "new") body = `<p class="small">${R.n} questions read from the sheet. Nobody has described the deal yet, so nothing is drafted.</p>${R.who === "Analyst (you)" ? `<p class="status-line ok">${ICON.check}Yours. Describe is the next step.</p>` : `<div class="cluster"><button class="btn primary" data-act="takeRow" data-arg="${R.id}">Take this request</button></div>`}`;
+    else if (R.id === "jpm") body = `<p class="small">${R.done} of ${R.n} approved. ${R.check} wait for the Analyst's check. ${R.expert} are with the ${esc(R.who)}, due ${R.due}.</p><div class="cluster"><button class="btn" data-act="remind" data-arg="${R.id}">Remind the ${esc(R.who)}</button></div>`;
+    else if (R.id === "apr") body = `<p class="small">All ${R.n} answers are approved by the Capital Markets lead. Appraiser A has no data room, so the ${R.files} files these answers cite go by one view-only folder link, with an end date.</p>${linkBox(R)}`;
+    else body = `<p class="small">Sent ${esc(R.stage.replace(/^Sent /, "").replace(/, record saved$/, ""))}. ${R.n} answers. The record is saved in SharePoint.</p><div class="cluster"><button class="btn" data-act="histFor" data-arg="${esc(R.party)}">Open in History</button></div>`;
+    detail = `<section class="panel stack" aria-labelledby="row-h"><h3 id="row-h">${esc(R.party)}: ${esc(R.what)}</h3>${body}${F("row")}${F("link")}</section>`;
+  }
+  const others = (k) => S.queue.filter((r) => r[k]).map((r) => `${r[k]} on ${r.party}'s list`);
+  const parts = (cit, k) => [cit ? `${cit} on Citizens` : "", ...others(k)].filter(Boolean).join(", ");
+  const tot = (k) => S.queue.reduce((a, r) => a + (r[k] || 0), 0);
+  const nCheck = myCheck + tot("check"), nApp = count.toApprove() + tot("approve"), nExp = count.withExpert() + count.needExpert() + tot("expert");
+  const readyRows = S.queue.filter((r) => r.st === "ready");
+  const day = [[nCheck, "lines for the Analyst to check", parts(myCheck, "check")], [nApp, "lines for the Capital Markets lead to approve", parts(count.toApprove(), "approve")], [nExp, "questions with or waiting for an expert", parts(count.withExpert() + count.needExpert(), "expert")]]
+    .map(([n, what, p]) => `<div class="daycount"><b>${n}</b><span>${what}${p ? ": " + esc(p) : ""}</span></div>`).join("")
+    + (readyRows.length ? `<div class="daycount"><b>${readyRows.length}</b><span>${readyRows.length === 1 ? "request" : "requests"} approved and ready to share: ${esc(readyRows.map((r) => r.party).join(", "))}</span></div>` : "");
   return `<div class="page stack-l">
   <header class="stack-s"><p class="small muted">Wednesday 16 December</p><h1>Request desk</h1><p class="lead">Every lender, investor and appraiser request lands here. Each one runs the same six steps, from the words that describe the deal to the record of who checked each answer.</p></header>
   <section class="arrival" aria-labelledby="arr-h">
-    <div class="stack"><p class="when">${S.sent ? "Sent at " + S.sentAt : S.opened ? "In progress" : "New at 09:12"}</p><h2 id="arr-h" style="font-size:1.375rem">Citizens diligence list</h2>
+    <div class="stack"><p class="when">${S.sent ? (done ? "Sent at " + S.sentAt : "Changed after the send") : S.opened ? "In progress" : "New at 09:12"}</p><h2 id="arr-h" style="font-size:1.375rem">Citizens diligence list</h2>
     <p class="lead">14 questions for the refinancing of Deal Family A. Citizens leads. Due 23 Dec. It came in by email to the team's request mailbox, as a blank sheet.</p></div>
     <ol class="route" aria-label="Steps of this request">${route}</ol>
     ${S.drafting.state === "done" ? tally() : ""}
@@ -805,32 +863,37 @@ function vDesk() {
     <div class="side-main stack-l">
       <section class="panel stack" aria-labelledby="in-h"><h2 id="in-h">Bring in a request</h2>
         <div class="drop"><p>Drop the request sheet here. Excel, Word or PDF. A blank sheet is fine.</p>
-          <div class="cluster"><button class="btn" data-act="upload" ${S.uploaded ? "disabled title=\"Already read\"" : ""}>${ICON.up}Upload a request file</button><button class="btn" data-act="forward" ${S.forwarded ? "disabled title=\"Already read\"" : ""}>${ICON.mail}Check the request mailbox</button></div>
-          ${S.uploaded ? `<span class="filechip">${ICON.file}MUFG KYC refresh.xlsx, 9 questions</span>` : ""}
+          <div class="cluster"><button class="btn" data-act="upload" ${S.uploaded ? 'disabled aria-describedby="up-why"' : ""}>${ICON.up}Upload a request file</button><button class="btn" data-act="forward" ${S.forwarded ? 'disabled aria-describedby="fw-why"' : ""}>${ICON.mail}Check the request mailbox</button></div>
+          ${S.uploaded ? `<p class="small" id="up-why">${ICON.file} MUFG KYC refresh.xlsx is read: 9 questions, now in the list below. This sample takes one file.</p>` : ""}
+          ${S.forwarded ? `<p class="small" id="fw-why">The mailbox is checked. No new request since Appraiser B's email.</p>` : ""}
           ${F("intake")}
           <p class="small muted">Or forward the email to the team's request mailbox. The desk keeps the sheet as it came and reads the questions out of it.</p></div>
       </section>
-      <section class="stack" aria-labelledby="q-h"><h2 id="q-h">Also open</h2>
-        <div class="table-wrap"><table class="stackable"><thead><tr><th>From</th><th>Deal</th><th>Questions</th><th>Arrived</th><th>Due</th><th>Where it is</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <section class="stack" aria-labelledby="q-h"><h2 id="q-h">Open and recent</h2>
+        <div class="table-wrap"><table class="stackable"><thead><tr><th>From</th><th>Deal</th><th>Questions</th><th>Arrived</th><th>Due</th><th>Where it is</th><th><span class="visually-hidden">Open</span></th></tr></thead><tbody>${rows}</tbody></table></div>
+        ${detail}
       </section>
     </div>
     <aside class="side-rail stack" aria-labelledby="day-h">
-      <section class="panel stack"><h2 id="day-h">Your day</h2>
-        <div class="daycount"><b>${myCheck + 3}</b><span>lines for the Analyst to check, 3 of them on JPMorgan's list</span></div>
-        <div class="daycount"><b>${count.toApprove() + 7}</b><span>lines for the Capital Markets lead to approve, 7 on Appraiser A's request</span></div>
-        <div class="daycount"><b>${count.withExpert() + 2}</b><span>questions with an expert</span></div>
-        <p class="small muted">Sample counts for the other requests.</p>
+      <section class="panel stack"><h2 id="day-h">Your day</h2>${day}
+        <p class="small muted">Counts come from the requests on this page.</p>
       </section>
       <section class="panel stack"><h2>New to diligence?</h2><p class="small">Start in History. It holds every past question, the answer we gave and who checked it.</p><button class="btn" data-act="go" data-arg="history">Open History</button></section>
     </aside>
   </div></div>`;
 }
+function linkBox(R) {
+  return S.link.made && !S.link.ended
+    ? `<p class="status-line ok">${ICON.check}Link made for ${esc(S.link.party)} at ${S.link.madeAt}. View only. Ends in ${S.link.days} days.</p><div class="table-wrap"><table class="stackable"><thead><tr><th>When</th><th>Who</th><th>What</th></tr></thead><tbody><tr><td data-l="When">${S.link.madeAt}</td><td data-l="Who">Analyst</td><td data-l="What">Made the link. ${R.files} files, the ones these answers cite.</td></tr><tr><td data-l="When">Not yet</td><td data-l="Who">${esc(S.link.party)}</td><td data-l="What">Not opened yet. Each open and download lands here.</td></tr></tbody></table></div><div class="cluster"><button class="btn" data-act="endLink">End access now</button></div>`
+    : `${S.link.ended ? `<p class="status-line">Access ended for ${esc(S.link.party)}.</p>` : ""}<div class="cluster" style="align-items:flex-end"><label class="field">Access ends after<select data-bind="link.days">${["7", "14", "30"].map((d) => `<option value="${d}" ${S.link.days === d ? "selected" : ""}>${d} days</option>`).join("")}</select></label><button class="btn primary" data-act="makeLink">Make a view-only folder link</button></div>`;
+}
 
 /* ---- Describe ---- */
 function vDescribe() {
   const u = S.understood || understand(S.descText);
-  const rules = S.rules.map((r) => `<li class="rule"><p>${esc(r.text)}<span class="small">${esc(r.from)}</span></p><button class="btn quiet" data-act="removeRule" data-arg="${r.id}">Remove</button></li>`).join("");
-  const nChanged = keyRows().filter((r) => r.effect !== "carry").length;
+  const rules = S.rules.map((r) => `<li class="rule"><p>${esc(r.text)}<span class="small">${esc(r.from)} ${esc(ruleNote(r))}</span></p><button class="btn quiet" data-act="removeRule" data-arg="${r.id}">Remove</button></li>`).join("");
+  const nChanged = keyRows().filter((r) => r.effect !== "carry" && r.was !== r.is).length;
+  const clash = S.drafting.state === "none" && u.clash.length;
   return `<div class="page">${reqHead("describe", "Say what this deal is before anything is drafted. The desk uses your words to pick which past answers count, and which do not.")}
   <div class="sidebar"><div class="side-main stack-l">
     <section class="panel stack"><label class="field" for="desc"><span style="font-size:0.9375rem;color:var(--text);font-weight:650">The transaction, in your own words</span></label>
@@ -838,7 +901,7 @@ function vDescribe() {
       <div class="cluster"><button class="btn" data-act="readAgain">Read it again</button>${F("understood")}</div>
       <h3>What the desk understood</h3>
       <dl class="understood"><dt>Deal family</dt><dd>${esc(u.fam)}</dd><dt>Earlier version</dt><dd>${esc(u.prior)}</dd><dt>Asked by</dt><dd>${esc(u.bank)}</dd><dt>Transaction</dt><dd>${esc(u.tx)}</dd><dt>Campuses</dt><dd>${esc(u.campuses)}</dd><dt>Scope</dt><dd>${esc(u.scope)}</dd></dl>
-      <p class="small muted">Wrong? Change your words and read them again.</p>
+      ${clash ? `<div class="note" role="alert"><b>This does not match the request.</b> ${esc(u.clash.join(" "))} Drafting waits until it does.</div>` : `<p class="small muted">Wrong? Change your words and read them again.</p>`}
     </section>
     <section class="panel stack"><h2>The request</h2><span class="filechip">${ICON.file}Citizens diligence list.xlsx, from email at 09:12, 14 questions</span><p class="small muted">The sheet is kept as it came. The filled PDF follows its order.</p></section>
   </div>
@@ -848,9 +911,9 @@ function vDescribe() {
       <label class="field" for="rd">Add a rule<textarea id="rd" rows="2" data-bind="ruleDraft" placeholder="We are not sharing ... on this deal.">${esc(S.ruleDraft)}</textarea></label>
       <div class="cluster"><button class="btn" data-act="addRule">Add the rule</button></div>${F("rules")}
     </section>
-    <section class="panel stack"><h2>What this changes</h2><p class="small">Drafts start from the 31 answers of Deal Family A 1.0. The answer key lists ${nChanged} facts that changed since then. Answers that touch them are redrafted, not reused.</p><button class="btn quiet" data-act="go" data-arg="answer-key">Open the answer key${ICON.chev}</button></section>
-    <button class="btn primary" data-act="confirmDescribe">Draft the answers${ICON.chev}</button>
-    <p class="small muted">Drafting reads SharePoint. Nothing leaves Compass.</p>
+    <section class="panel stack"><h2>What this changes</h2><p class="small">Drafts start from the 31 answers of Deal Family A 1.0. The answer key lists ${nChanged} ${nChanged === 1 ? "fact" : "facts"} that changed since then. Answers that touch them are redrafted, not reused.</p><button class="btn quiet" data-act="go" data-arg="answer-key">Open the answer key${ICON.chev}</button></section>
+    <button class="btn primary" data-act="confirmDescribe" ${clash ? 'disabled aria-describedby="clash-why"' : ""}>Draft the answers${ICON.chev}</button>${F("draftgo")}
+    <p class="small muted" id="clash-why">${clash ? "Off until your words match the request: Citizens, Deal Family A." : "Drafting reads SharePoint. Nothing leaves Compass."}</p>
   </aside></div></div>`;
 }
 
@@ -862,7 +925,7 @@ function threadHtml(l) {
   else if (q.other) h += `<li class="other"><b>${q.other.deal}</b>, to ${q.other.to}, ${q.other.when}. Answered by the ${q.other.by}. Another family: shown, not used.<q>${esc(q.other.text)}</q></li>`;
   const kr = q.key && keyRows().find((r) => r.id === q.key);
   if (kr && (kr.effect === "changed" || k === "held")) h += `<li class="key">Answer key: ${esc(kr.fact.toLowerCase())} was ${esc(kr.was)}, now ${esc(kr.is)}.</li>`;
-  const now = q.tenant && l.cleaned ? q.cleanNow : q.recency && l.pinned ? "You pinned the older file. The newest file no longer wins here." : q.now;
+  const now = q.tenant && l.cleaned ? q.cleanNow : q.recency && l.pinned ? "You pinned the older file. The newest file no longer wins here." : q.stance && !consRuleOn() ? q.nowOff : fillWho(q.now, l);
   h += `<li class="now k-${k}"><b>This request.</b> ${esc(now)}</li>`;
   return `<ol class="thread" aria-label="Answer thread">${h}</ol>`;
 }
@@ -874,7 +937,7 @@ function srcHtml(l) {
 }
 function draftCard(l) {
   const q = Q(l.n), k = lineKind(l);
-  const attn = l.status === "nosrc" || (hasDraft(l) && l.conf === "low" && l.status === "draft") || l.sentBack;
+  const attn = l.status === "nosrc" || (hasDraft(l) && l.conf === "low" && l.status === "draft") || l.sentBack || l.flag;
   const cls = l.status === "approved" ? "is-approved" : l.status === "checked" ? "is-checked" : attn ? "is-attn" : "";
   let body, side;
   if (l.status === "nosrc") {
@@ -883,9 +946,10 @@ function draftCard(l) {
   } else {
     const text = l.editing ? `<label class="field">Your wording<textarea rows="3" data-bind="lines.${l.n - 1}.editText">${esc(l.editText)}</textarea></label><div class="cluster"><button class="btn primary" data-act="editSave" data-arg="${l.n}">Save the wording</button><button class="btn quiet" data-act="edit" data-arg="${l.n}">Cancel</button></div>`
       : l.text ? `<div class="q-draft answer">${l.text}</div>` : `<div class="q-draft none">No draft. ${l.status === "assigned" ? "The " + esc(l.assigned) + " writes it." : "An expert or a person writes it."}</div>`;
-    body = text + (l.sentBack ? `<p class="note">Returned by the Capital Markets lead: ${esc(l.sentBack)}</p>` : "") + (l.edited && !l.editing ? `<p class="small muted">Edited by the Analyst.</p>` : "");
+    const fr = l.flag && S.rules.find((r) => r.id === l.flag);
+    body = text + (fr ? `<p class="note">A rule covers this line: "${esc(fr.text)}" The desk could not rewrite it. Edit the wording, then check it.</p>` : "") + (l.sentBack ? `<p class="note">Returned by the Capital Markets lead: ${esc(l.sentBack)}</p>` : "") + (l.edited && !l.editing ? `<p class="small muted">Edited by the Analyst.</p>` : "");
     let act = "";
-    if (l.status === "draft") act = `<div class="q-act"><button class="btn primary" data-act="check" data-arg="${l.n}">${ICON.check}Mark checked</button><button class="btn" data-act="edit" data-arg="${l.n}">${ICON.edit}Edit</button></div>`;
+    if (l.status === "draft") act = l.flag ? `<div class="q-act"><button class="btn primary" data-act="edit" data-arg="${l.n}">${ICON.edit}Edit the wording</button></div>` : `<div class="q-act"><button class="btn primary" data-act="check" data-arg="${l.n}">${ICON.check}Mark checked</button><button class="btn" data-act="edit" data-arg="${l.n}">${ICON.edit}Edit</button></div>`;
     else if (l.status === "checked") act = `<p class="status-line ok">${ICON.check}Checked by the Analyst, ${l.checkedAt}</p><div class="q-act"><button class="btn quiet" data-act="uncheck" data-arg="${l.n}">Undo</button></div>`;
     else if (l.status === "approved") act = `<p class="status-line ok">${ICON.check}Approved by the Capital Markets lead, ${l.approvedAt}</p>`;
     else if (l.status === "expert") act = `<p class="status-line">${ICON.person}Goes to an expert. The Capital Markets lead picks who.</p><div class="q-act"><button class="btn" data-act="go" data-arg="experts">Open Experts</button></div>`;
@@ -903,11 +967,11 @@ function vDrafts() {
   if (!S.described && d.state === "none") return `<div class="page">${head}<div class="state"><h2>No drafts yet</h2><p>Drafts start once the transaction is described.</p><button class="btn primary" data-act="go" data-arg="describe">Describe the transaction</button></div></div>`;
   if (d.state === "failed") return `<div class="page">${head}<div class="state failed" role="alert"><h2>Drafting could not reach SharePoint</h2><p>No draft was written and nothing is lost. Your description and rules are kept.</p><button class="btn primary" data-act="retryAll">Try again</button><details class="server"><summary>What the server said</summary><pre>Sample: the SharePoint read timed out after 30 seconds.</pre></details></div></div>`;
   const shown = ready();
-  const prog = d.state === "running" || d.state === "stopped" ? `<div class="panel stack" aria-live="polite">${d.state === "running" ? `<p><b>Drafting ${d.done} of 14.</b> Reading ${d.done < 7 ? "the entity files" : d.done < 10 ? "the power files" : "the lease files"} for question ${Math.min(14, d.done + 1)}.</p><div class="progress"><span style="inline-size:${(d.done / 14) * 100}%"></span></div><p class="small muted">You can check the drafts that are done while the rest are written.</p><div class="cluster"><button class="btn" data-act="stopDraft">Stop drafting</button></div>` : `<p><b>Drafting stopped.</b> ${d.done} drafts are kept. ${14 - d.done} questions have no draft yet.</p><div class="cluster"><button class="btn primary" data-act="resumeDraft">Draft the other ${14 - d.done}</button></div>`}${F("drafting")}</div>` : "";
-  const list = shown.filter((l) => filt(l, S.filter));
+  const prog = d.state === "running" || d.state === "stopped" ? `<div class="panel stack" aria-live="polite">${d.state === "running" ? `<p><b>Drafting ${d.done} of 14.</b> ${((nq) => Q(nq).src ? `Reading the ${esc(Q(nq).topic.toLowerCase())} files for question ${nq}.` : `Question ${nq} has no file to read. It keeps a stance or goes to a person.`)(Math.min(14, d.done + 1))}</p><div class="progress"><span style="inline-size:${(d.done / 14) * 100}%"></span></div><p class="small muted">You can check the drafts that are done while the rest are written.</p><div class="cluster"><button class="btn" data-act="stopDraft">Stop drafting</button></div>` : `<p><b>Drafting stopped.</b> ${d.done} drafts are kept. ${14 - d.done} questions have no draft yet.</p><div class="cluster"><button class="btn primary" data-act="resumeDraft">Draft the other ${14 - d.done}</button></div>`}${F("drafting")}</div>` : "";
+  const list = shown.filter((l) => filt(l, S.filter) || S.ui.keep.includes(l.n));
   const chips = FILTERS.map(([f, nm]) => { const c = shown.filter((l) => filt(l, f)).length; return `<button class="chip-btn" data-act="filter" data-arg="${f}" aria-pressed="${S.filter === f}">${nm} <span class="badge">${c}</span></button>`; }).join("");
-  const highLeft = S.lines.filter((l) => l.status === "draft" && l.conf === "high").length;
-  const rules = S.rules.map((r) => `<li class="rule"><p>${esc(r.text)}<span class="small">${esc(r.from)} ${r.tenant ? "Applied to questions 10 and 11." : /construction/i.test(r.text) ? "Applied to question 12." : "No draft mentions it."}</span></p><button class="btn quiet" data-act="removeRule" data-arg="${r.id}">Remove</button></li>`).join("");
+  const highLeft = S.lines.filter((l) => l.status === "draft" && l.conf === "high" && !l.flag).length;
+  const rules = S.rules.map((r) => `<li class="rule"><p>${esc(r.text)}<span class="small">${esc(r.from)} ${esc(ruleNote(r))}</span></p><button class="btn quiet" data-act="removeRule" data-arg="${r.id}">Remove</button></li>`).join("");
   const toApprove = count.toApprove();
   return `<div class="page">${head}
   <div class="sidebar"><div class="side-main stack list-host">
@@ -950,7 +1014,7 @@ function vExperts() {
   const bars = PEOPLE.map((p) => { const base = BASE_LOAD[p], plus = ld[p] - base; return `<li><span>${p}</span><span class="bar" aria-hidden="true"><span style="inline-size:${(ld[p] / (max + 2)) * 100}%;display:flex"><span style="flex:${base}"></span><span class="plus" style="flex:${plus}"></span></span></span><b class="num">${ld[p]}</b></li>`; }).join("");
   return `<div class="page">${head}<div class="sidebar"><div class="side-main stack-l">${cards}</div>
   <aside class="side-rail stack-l"><section class="panel stack" aria-labelledby="w-h"><h2 id="w-h">Open work per person</h2><p class="small">Across every open request, so one person is not buried. The darker part is this request.</p><ul class="who-bars">${bars}</ul><p class="small muted">Sample counts for the other requests.</p></section>
-  <section class="panel stack"><h2>Next</h2><p class="small">${count.needExpert() ? `${count.needExpert()} ${count.needExpert() === 1 ? "question waits" : "questions wait"} for you to assign. ` : ""}${count.withExpert()} ${count.withExpert() === 1 ? "is" : "are"} with an expert. Answers come back to the Analyst to check.</p><div class="cluster">${nextBtn("drafts", "Back to Drafts")}</div></section></aside></div></div>`;
+  <section class="panel stack"><h2>Next</h2><p class="small">${count.needExpert() ? `${count.needExpert()} ${count.needExpert() === 1 ? "question waits" : "questions wait"} for you to assign. ` : ""}${count.withExpert() ? `${count.withExpert()} ${count.withExpert() === 1 ? "is" : "are"} with an expert.` : "None is with an expert yet."} Answers come back to the Analyst to check.</p><div class="cluster">${nextBtn("drafts", "Back to Drafts")}</div></section></aside></div></div>`;
 }
 
 /* ---- Approve ---- */
@@ -963,11 +1027,11 @@ function vApprove() {
     if (l.status === "checked") act = l.backing ? `<label class="field">What to fix<textarea rows="2" data-bind="lines.${l.n - 1}.backText">${esc(l.backText)}</textarea></label><div class="cluster"><button class="btn" data-act="backSave" data-arg="${l.n}">Return with this note</button><button class="btn quiet" data-act="back" data-arg="${l.n}">Cancel</button></div>`
       : `<div class="q-act"><button class="btn ok" data-act="approve" data-arg="${l.n}">${ICON.check}Approve</button><button class="btn" data-act="back" data-arg="${l.n}">${ICON.back}Return to the Analyst</button></div>`;
     else if (l.status === "approved") act = `<p class="status-line ok">${ICON.check}Approved, ${l.approvedAt}</p>${S.outlook ? "" : `<div class="q-act"><button class="btn quiet" data-act="unapprove" data-arg="${l.n}">Undo</button></div>`}`;
-    else if (l.status === "draft") act = `<p class="status-line">Waiting for the Analyst's check.</p><div class="q-act"><button class="btn quiet" data-act="jump" data-arg="${l.n}">Open in Drafts</button></div>`;
+    else if (l.status === "draft") act = `<p class="status-line">Waiting for the Analyst's check.</p><div class="q-act"><button class="btn quiet" data-act="toDrafts" data-arg="${l.n}">Open in Drafts</button></div>`;
     else if (l.status === "assigned") act = `<p class="status-line">${ICON.person}With the ${esc(l.assigned)}.</p>`;
     else if (l.status === "expert") act = `<p class="status-line">${ICON.person}Goes to an expert first.</p><div class="q-act"><button class="btn quiet" data-act="go" data-arg="experts">Open Experts</button></div>`;
     else act = `<p class="status-line">No draft yet.</p><div class="q-act"><button class="btn quiet" data-act="go" data-arg="${l.status === "expert" ? "experts" : "drafts"}">Open ${l.status === "expert" ? "Experts" : "Drafts"}</button></div>`;
-    const who = l.firstBy ? (l.firstBy === "Tool" ? (k === "carry" ? "Drafted from 1.0" : l.cleaned ? "Drafted, then re-cleaned" : "Drafted from SharePoint") : "Written by the " + l.firstBy) : "";
+    const who = l.firstBy ? (l.firstBy === "Tool" ? (q.stance ? "Stance carried from 1.0" : k === "carry" ? "Drafted from 1.0" : l.cleaned ? "Drafted, then re-cleaned" : "Drafted from SharePoint") : "Written by the " + l.firstBy) : "";
     return `<article class="q ${l.status === "approved" ? "is-approved" : l.status === "checked" ? "is-checked" : ""}${S.ui.focus === l.n ? " is-flash" : ""}" id="q${l.n}"><div class="q-head"><span class="qn">${l.n}</span><div class="stack-s"><p class="q-ask">${esc(q.ask)}</p><p class="q-topic">${q.topic}${who ? ". " + who : ""}${l.checkedBy && l.status !== "draft" ? ". Checked by the " + l.checkedBy : ""}.</p></div><span class="q-meta">${kindHtml(k)}</span></div>
       <div class="q-body">${l.text ? `<div class="q-draft answer">${l.text}</div>` : ""}${threadHtml(l)}</div><div class="q-side">${l.text ? `<div class="stack-s">${confHtml(l.conf)}<p class="why">${esc(lineWhy(l))}</p></div>` : ""}${act}${F("a" + l.n)}</div></article>`;
   }).join("");
@@ -985,52 +1049,63 @@ function vSend() {
   const all = count.approved() === 14;
   const head = reqHead("send", "You send it, from your own mailbox. The desk fills the PDF in the bank's order and writes a draft email. Nothing goes to Citizens until you press Send in Outlook.");
   const missing = S.lines.filter((l) => l.status !== "approved").map((l) => l.n);
+  const changed = changedSince(), v = lastSent(), nextV = S.versions.length + 1;
+  const upToDate = S.sent && !changed.length;
   const pdfRows = S.lines.map((l) => `<li class="${l.status === "approved" ? "" : "wait"}"><span>${l.n}</span><div class="stack-s"><span class="qq">${esc(Q(l.n).ask)}</span><span>${l.status === "approved" ? stripMarks(l.text) : "Waiting for approval."}</span></div></li>`).join("");
-  const lock = !all ? `<div class="lockbox" role="note"><p class="status-line">${ICON.lock}<b>Send opens when every line is approved.</b></p><p class="small">${missing.length} not approved yet: question${missing.length > 1 ? "s" : ""} ${missing.join(", ")}.</p><div class="cluster">${nextBtn("approve", "Go to Approve")}</div></div>` : "";
-  const sentBox = S.sent ? `<div class="panel stack" style="border-inline-start:4px solid var(--ok)"><p class="status-line ok">${ICON.check}Sent at ${S.sentAt} from your mailbox. The record is saved.</p><div class="cluster">${nextBtn("record", "Open the record")}</div></div>` : "";
-  const outlookBtn = `<button class="btn primary" data-act="outlook" ${all && !S.outlook ? "" : `disabled title="${all ? "Already open in Outlook" : "Send opens when every line is approved"}"`}>${ICON.mail}Open the draft in Outlook</button>`;
-  const sentBtn = S.outlook && !S.sent ? `<button class="btn ok" data-act="markSent">${ICON.check}I sent it from Outlook</button>` : "";
-  const linkBox = S.link.made && !S.link.ended
-    ? `<p class="status-line ok">${ICON.check}Link made for ${esc(S.link.party)} at ${S.link.madeAt}. View only. Ends in ${S.link.days} days.</p><div class="table-wrap"><table class="stackable"><thead><tr><th>When</th><th>Who</th><th>What</th></tr></thead><tbody><tr><td data-l="When">${S.link.madeAt}</td><td data-l="Who">Analyst</td><td data-l="What">Made the link. 9 files, the ones these answers cite.</td></tr><tr><td data-l="When">Not yet</td><td data-l="Who">${esc(S.link.party)}</td><td data-l="What">Not opened yet. Each open and download lands here.</td></tr></tbody></table></div><div class="cluster"><button class="btn" data-act="endLink">End access now</button></div>`
-    : `${S.link.ended ? `<p class="status-line">Access ended for ${esc(S.link.party)}.</p>` : ""}<div class="cluster" style="align-items:flex-end"><label class="field">For<select data-bind="link.party"><option ${S.link.party === "Appraiser A" ? "selected" : ""}>Appraiser A</option><option ${S.link.party === "Appraiser B" ? "selected" : ""}>Appraiser B</option></select></label><label class="field">Access ends after<select data-bind="link.days">${["7", "14", "30"].map((d) => `<option value="${d}" ${S.link.days === d ? "selected" : ""}>${d} days</option>`).join("")}</select></label><button class="btn" data-act="makeLink">Make a view-only folder link</button></div>`;
+  const relock = S.relocked ? `<p class="small"><b>A line changed after the Outlook draft opened.</b> That draft is out of date: delete it in Outlook.</p>` : "";
+  const lock = !all ? `<div class="lockbox" role="note"><p class="status-line">${ICON.lock}<b>Send opens when every line is approved.</b></p>${relock}<p class="small">${missing.length} not approved yet: ${qList(missing)}.</p><div class="cluster">${nextBtn("approve", "Go to Approve")}</div></div>` : "";
+  const sentBox = S.sent ? (upToDate
+    ? `<div class="panel stack" style="border-inline-start:4px solid var(--ok)"><p class="status-line ok">${ICON.check}Version ${v.v} sent at ${v.at} from your mailbox. The record is saved.</p><div class="cluster">${nextBtn("record", "Open the record")}</div></div>`
+    : `<div class="panel stack" style="border-inline-start:4px solid var(--held)"><p class="status-line"><b>Version ${v.v} went to Citizens at ${v.at} and stays as sent.</b></p><p class="small">Since then ${qList(changed)} changed. That starts version ${nextV}: approve every line again, then send it.</p></div>`) : "";
+  const offWhy = !all ? "Send opens when every line is approved" : S.outlook ? "Already open in Outlook" : upToDate ? "Sent. Nothing changed since" : "";
+  const outlookBtn = `<button class="btn primary" data-act="outlook" ${offWhy ? `disabled title="${offWhy}"` : ""}>${ICON.mail}${S.sent && !upToDate ? `Open version ${nextV} in Outlook` : "Open the draft in Outlook"}</button>`;
+  const sentBtn = S.outlook ? `<button class="btn ok" data-act="markSent">${ICON.check}I sent it from Outlook</button>` : "";
+  const files = citedFiles(S.lines);
   return `<div class="page">${head}${sentBox}
   <div class="sidebar send-order"><div class="side-main stack">
     <h2>The filled PDF</h2>
-    <div class="pdf" aria-label="Preview of the filled PDF"><div class="stack-s"><h3>Diligence request list: response</h3><p class="meta">Deal Family A 2.0. Response to Citizens from Compass Datacenters. 23 Dec 2026.</p></div><ol>${pdfRows}</ol></div>
+    <div class="pdf" aria-label="Preview of the filled PDF"><div class="stack-s"><h3>Diligence request list: response</h3><p class="meta">Deal Family A 2.0. Response to Citizens from Compass Datacenters. ${upToDate ? "Sent" : "Dated"} 16 Dec 2026${nextV > 1 && !upToDate ? `, version ${nextV}` : ""}.</p></div><ol>${pdfRows}</ol></div>
   </div>
   <aside class="side-rail stack-l">
     ${lock}
     <section class="stack" aria-labelledby="em-h"><h2 id="em-h">The email</h2>
-      <div class="mail"><div class="row"><span>From</span><span>You (Analyst)</span></div><div class="row"><span>To</span><span>Citizens, KYC analyst</span></div><div class="row"><span>Subject</span><span>Deal Family A 2.0: responses to your diligence list</span></div>
+      <div class="mail"><div class="row"><span>From</span><span>You (Analyst)</span></div><div class="row"><span>To</span><span>Citizens, KYC analyst</span></div><div class="row"><span>Subject</span><span>Deal Family A 2.0: responses to your diligence list${nextV > 1 && !upToDate ? ", updated" : ""}</span></div>
       <div class="body"><p>Please find our responses to your diligence list attached.</p><p>Let me know if anything needs more detail.</p><span class="filechip">${ICON.file}Citizens diligence list, completed.pdf</span></div></div>
       <div class="cluster">${outlookBtn}${sentBtn}<button class="btn" data-act="pdf" ${all ? "" : 'disabled title="Send opens when every line is approved"'}>Download the PDF</button></div>${F("send")}
-      ${!all ? `<p class="small muted">Off until every line is approved.</p>` : ""}
+      ${offWhy && !S.outlook ? `<p class="small muted">${offWhy}.</p>` : ""}
     </section>
-    <section class="panel stack" aria-labelledby="sf-h"><h2 id="sf-h">No data room on the other side?</h2><p class="small">Small firms, such as an appraiser, often have none. Share one SharePoint folder that holds only the files these answers cite, for one party, with an end date.</p>${linkBox}${F("link")}</section>
+    <section class="panel stack" aria-labelledby="sf-h"><h2 id="sf-h">Files these answers cite</h2><p class="small">Citizens runs its own data room. Upload these ${files.length} files there, after the email goes. ${((ns) => ns.length ? qList(ns).replace(/^q/, "Q") + (ns.length === 1 ? " cites" : " cite") + " no file." : "")(S.lines.filter((l) => !Q(l.n).src).map((l) => l.n))}</p>
+      <details class="src" id="cited"><summary>${ICON.chev}${ICON.file}The ${files.length} files</summary><ul class="stack-s" style="padding:var(--space-2) 0 0 var(--space-5)">${files.map((f) => `<li class="small">${esc(f)}</li>`).join("")}</ul></details>
+      <p class="small muted">A firm with no data room, such as an appraiser, gets one view-only folder link instead. See Appraiser A on the request desk.</p></section>
   </aside></div></div>`;
 }
 
 /* ---- Record ---- */
 function vRecord() {
   const head = reqHead("record", "Who drafted, checked and approved each line, and from which file. This record stays inside Compass. Nothing on the PDF or the email says how a line was drafted.");
-  const firstBy = (l) => !l.firstBy ? "Not drafted" : l.firstBy === "Tool" ? (lineKind(l) === "carry" ? "Desk, from 1.0" : l.cleaned ? "Desk, re-cleaned" : "Desk, rewritten") + (l.edited ? "; edited by the Analyst" : "") : l.firstBy;
-  const rows = S.lines.map((l) => `<tr><td data-l="Question"><b>${l.n}.</b> ${esc(Q(l.n).ask)}</td><td data-l="First draft">${esc(firstBy(l))}</td><td data-l="Checked by">${l.checkedBy && l.status !== "draft" ? esc(l.checkedBy) + ", " + l.checkedAt : "Not yet"}</td><td data-l="Approved">${l.status === "approved" ? "Capital Markets lead, " + l.approvedAt : "Not yet"}</td><td data-l="Source">${esc(Q(l.n).src ? (l.pinned ? Q(l.n).olderSrc : Q(l.n).src) : "No file")}</td></tr>`).join("");
-  const byTool = S.lines.filter((l) => l.firstBy === "Tool").length, byPerson = S.lines.filter((l) => l.firstBy && l.firstBy !== "Tool").length;
+  const firstBy = (l) => !l.firstBy ? "Not drafted" : l.firstBy === "Tool" ? (Q(l.n).stance ? "Stance carried from 1.0" : lineKind(l) === "carry" ? "Desk, from 1.0" : l.cleaned ? "Desk, re-cleaned" : "Desk, rewritten") + (l.edited ? "; edited by the Analyst" : "") : l.firstBy;
+  const v = lastSent(), lines = v ? v.lines : S.lines, changed = changedSince();
+  const rows = lines.map((l) => `<tr><td data-l="Question"><b>${l.n}.</b> ${esc(Q(l.n).ask)}</td><td data-l="First draft">${esc(firstBy(l))}</td><td data-l="Checked by">${l.checkedBy && l.status !== "draft" ? esc(l.checkedBy) + ", " + l.checkedAt : "Not yet"}</td><td data-l="Approved">${l.status === "approved" ? "Capital Markets lead, " + l.approvedAt : "Not yet"}</td><td data-l="Source">${esc(Q(l.n).src ? (l.pinned ? Q(l.n).olderSrc : Q(l.n).src) : "No file")}</td></tr>`).join("");
+  const byTool = lines.filter((l) => l.firstBy === "Tool").length, byPerson = lines.filter((l) => l.firstBy && l.firstBy !== "Tool").length;
+  const nChecked = lines.filter((l) => l.status === "checked" || l.status === "approved").length, nApproved = lines.filter((l) => l.status === "approved").length;
   const logHtml = S.log.slice().reverse().map((e) => `<li class="cluster" style="align-items:baseline;flex-wrap:nowrap"><span class="small muted" style="inline-size:3rem;flex:none">${e.t}</span><span class="small"><b>${esc(e.who)}.</b> ${esc(e.text)}</span></li>`).join("");
+  const status = v
+    ? `<p class="status-line ok" style="margin-bottom:var(--space-4)">${ICON.check}Saved to SharePoint: Deal Family A 2.0 / Citizens / Response record, version ${v.v}, sent at ${v.at}.</p>` + (changed.length ? `<div class="note" style="margin-bottom:var(--space-4)"><b>Changed since version ${v.v} was sent: ${qList(changed)}.</b> Version ${v.v} below stays as sent. The changes start version ${v.v + 1}, which goes through Approve and Send again.</div>` : "")
+    : `<div class="note" style="margin-bottom:var(--space-4)">This request is still open. The record is final once the email is sent.</div>`;
   return `<div class="page">${head}
-  ${S.sent ? `<p class="status-line ok" style="margin-bottom:var(--space-4)">${ICON.check}Saved to SharePoint: Deal Family A 2.0 / Citizens / Response record.</p>` : `<div class="note" style="margin-bottom:var(--space-4)">This request is still open. The record is final once the email is sent.</div>`}
-  <div class="panel metrics" style="margin-bottom:var(--space-6)"><div class="metric"><b>${byTool}</b><span>first drafted by the desk</span></div><div class="metric"><b>${byPerson}</b><span>written by a person</span></div><div class="metric"><b>${count.checked()}</b><span>checked by the Analyst</span></div><div class="metric"><b>${count.approved()}</b><span>approved by the Capital Markets lead</span></div></div>
-  <div class="stack-l"><section class="stack"><div class="cluster" style="justify-content:space-between"><h2>Each line</h2><div class="cluster"><button class="btn" data-act="exportRecord">Save the record as PDF</button></div></div>${F("record")}
+  ${status}
+  <div class="panel metrics" style="margin-bottom:var(--space-6)"><div class="metric"><b>${byTool}</b><span>first drafted by the desk</span></div><div class="metric"><b>${byPerson}</b><span>written by a person</span></div><div class="metric"><b>${nChecked}</b><span>checked by the Analyst</span></div><div class="metric"><b>${nApproved}</b><span>approved by the Capital Markets lead</span></div></div>
+  <div class="stack-l"><section class="stack"><div class="cluster" style="justify-content:space-between"><h2>${v ? `Each line, as sent in version ${v.v}` : "Each line"}</h2><div class="cluster"><button class="btn" data-act="exportRecord">Save the record as PDF</button></div></div>${F("record")}
   <div class="table-wrap"><table class="stackable"><thead><tr><th>Question</th><th>First draft</th><th>Checked by</th><th>Approved</th><th>Source</th></tr></thead><tbody>${rows}</tbody></table></div></section>
   <section class="panel stack"><h2>Every act, newest first</h2><ul class="stack">${logHtml}</ul></section></div></div>`;
 }
 
 /* ---- History ---- */
+function sentRows() { const v = lastSent(); if (!v) return []; return v.lines.map((l) => ({ q: Q(l.n).ask.replace(/\.$/, ""), type: Q(l.n).topic, asIs: l.firstBy === "Tool" && !l.edited, a: stripMarks(l.text), fam: "Deal Family A 2.0", when: "16 Dec 2026", party: "Citizens", pt: "bank", campus: QCAMPUS[l.n] || "Campus North and Campus River", tx: "Corporate revolver", by: l.checkedBy || "Analyst", src: Q(l.n).src ? (l.pinned ? Q(l.n).olderSrc : Q(l.n).src) : "No file" })); }
 function histRows() {
   const f = S.hist.f, t = f.text.trim().toLowerCase();
-  let rows = HIST.slice();
-  if (S.sent) rows = S.lines.map((l) => ({ q: Q(l.n).ask.replace(/\.$/, ""), a: stripMarks(l.text), fam: "Deal Family A 2.0", when: "16 Dec 2026", party: "Citizens", pt: "bank", campus: "Campus North", tx: "Corporate revolver", by: "Capital Markets lead", src: Q(l.n).src || "No file" })).slice(0, 4).concat(rows);
-  return rows.filter((r) => (!f.investor || (r.pt === "investor" && r.party === f.investor)) && (!f.bank || (r.pt === "bank" && r.party === f.bank)) && (!f.campus || r.campus === f.campus) && (!f.tx || r.tx === f.tx) && (!f.fam || r.fam.startsWith(f.fam)) && (!t || (r.q + " " + r.a).toLowerCase().includes(t)));
+  const rows = sentRows().concat(HIST);
+  return rows.filter((r) => (!f.investor || (r.pt === "investor" && r.party === f.investor)) && (!f.bank || (r.pt === "bank" && r.party === f.bank)) && (!f.campus || r.campus.includes(f.campus)) && (!f.tx || r.tx === f.tx) && (!f.fam || r.fam.startsWith(f.fam)) && (!t || (r.q + " " + r.a).toLowerCase().includes(t)));
 }
 function vHistory() {
   const H = S.hist, f = H.f;
@@ -1043,18 +1118,18 @@ function vHistory() {
     <label class="field wide">Search the words<span class="cluster" style="flex-wrap:nowrap"><input type="text" style="flex:1;min-inline-size:0" data-bind="hist.f.text" data-render-enter value="${esc(f.text)}" placeholder="For example: construction"><button class="btn" data-act="hsearch">Search</button></span></label></div>`;
   const active = Object.values(f).some((v) => v);
   const tabs = `<div class="chips" role="tablist"><button class="chip-btn" role="tab" data-act="htab" data-arg="answers" aria-pressed="${H.tab === "answers"}" aria-selected="${H.tab === "answers"}">Answers</button><button class="chip-btn" role="tab" data-act="htab" data-arg="requests" aria-pressed="${H.tab === "requests"}" aria-selected="${H.tab === "requests"}">Requests</button></div>`;
-  let body;
+  let body, empty = false;
   if (H.tab === "answers") {
     const rows = histRows();
     body = rows.length ? `<p class="small muted">${rows.length} answers${active ? " match" : ""}.</p><div class="table-wrap"><table class="stackable"><thead><tr><th>Question</th><th>Our answer</th><th>Deal</th><th>Asked by</th><th>Campus</th><th>Checked by</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td data-l="Question"><button class="rowbtn" data-act="hopen" data-arg="${i}" aria-expanded="${H.open === i}">${esc(r.q)}</button>${H.open === i ? `<p class="small muted" style="margin-top:4px">${esc(r.tx)}. Source: ${esc(r.src)}.</p>` : ""}</td><td data-l="Our answer" class="answer" style="font-size:0.9375rem">${esc(r.a)}</td><td data-l="Deal">${esc(r.fam)}, ${esc(r.when)}</td><td data-l="Asked by">${esc(r.party)}</td><td data-l="Campus">${esc(r.campus)}</td><td data-l="Checked by">${esc(r.by)}</td></tr>`).join("")}</tbody></table></div>`
-      : `<div class="state"><p>No past answers match these filters.</p><button class="btn primary" data-act="hclear">Clear the filters</button></div>`;
+      : ((empty = true), `<div class="state"><p>No past answers match these filters.</p><button class="btn primary" data-act="hclear">Clear the filters</button></div>`);
   } else {
-    let reqs = HREQ.slice(); if (S.sent) reqs.unshift({ party: "Citizens", pt: "bank", what: "Diligence list", fam: "Deal Family A 2.0", campus: "Campus North", tx: "Corporate revolver", when: "16 Dec 2026", n: 14, by: "Analyst" });
-    reqs = reqs.filter((r) => (!f.investor || (r.pt === "investor" && r.party === f.investor)) && (!f.bank || (r.pt === "bank" && r.party === f.bank)) && (!f.campus || r.campus === f.campus) && (!f.tx || r.tx === f.tx) && (!f.fam || r.fam.startsWith(f.fam)));
+    let reqs = HREQ.slice(); if (S.sent) reqs.unshift({ party: "Citizens", pt: "bank", what: "Diligence list", fam: "Deal Family A 2.0", campus: "Campus North and Campus River", tx: "Corporate revolver", when: "16 Dec 2026", n: 14, by: "Analyst" });
+    reqs = reqs.filter((r) => (!f.investor || (r.pt === "investor" && r.party === f.investor)) && (!f.bank || (r.pt === "bank" && r.party === f.bank)) && (!f.campus || r.campus.includes(f.campus)) && (!f.tx || r.tx === f.tx) && (!f.fam || r.fam.startsWith(f.fam)));
     body = reqs.length ? `<div class="table-wrap"><table class="stackable"><thead><tr><th>Request</th><th>Deal</th><th>Transaction</th><th>Questions</th><th>Sent</th><th>Sent by</th></tr></thead><tbody>${reqs.map((r) => `<tr><td data-l="Request"><b>${esc(r.party)}</b><br><span class="small muted">${esc(r.what)}</span></td><td data-l="Deal">${esc(r.fam)}</td><td data-l="Transaction">${esc(r.tx)}</td><td data-l="Questions" class="num">${r.n}</td><td data-l="Sent">${esc(r.when)}</td><td data-l="Sent by">${esc(r.by)}</td></tr>`).join("")}</tbody></table></div>`
-      : `<div class="state"><p>No past requests match these filters.</p><button class="btn primary" data-act="hclear">Clear the filters</button></div>`;
+      : ((empty = true), `<div class="state"><p>No past requests match these filters.</p><button class="btn primary" data-act="hclear">Clear the filters</button></div>`);
   }
-  return `<div class="page">${head}<div class="stack-l"><section class="panel stack" aria-label="Filters">${filters}${active ? `<div class="cluster"><button class="btn quiet" data-act="hclear">Clear the filters</button></div>` : ""}${F("hist")}</section><div class="stack">${tabs}${body}</div></div></div>`;
+  return `<div class="page">${head}<div class="stack-l"><section class="panel stack" aria-label="Filters">${filters}${active && !empty ? `<div class="cluster"><button class="btn quiet" data-act="hclear">Clear the filters</button></div>` : ""}${F("hist")}</section><div class="stack">${tabs}${body}</div></div></div>`;
 }
 
 /* ---- Answer key ---- */
@@ -1073,7 +1148,7 @@ function vKey() {
   const add = S.keyAdding ? `<section class="panel stack"><h2>Add a change</h2><div class="cluster" style="align-items:flex-end"><label class="field">Fact<input type="text" data-bind="keyNew.fact" value="${esc(S.keyNew.fact)}" placeholder="For example: Sponsor"></label><label class="field">In 1.0<input type="text" data-bind="keyNew.was" value="${esc(S.keyNew.was)}"></label><label class="field">In 2.0<input type="text" data-bind="keyNew.is" value="${esc(S.keyNew.is)}"></label><button class="btn primary" data-act="keyAddSave">Add the change</button><button class="btn quiet" data-act="keyAddOpen">Cancel</button></div>${F("keyadd")}</section>` : "";
   const l3 = L(3);
   return `<div class="page stack-l"><header class="stack-s"><p class="small muted">Deal Family A. From 1.0 (MUFG, March 2025) to 2.0 (Citizens, now)</p><h1>Answer key</h1><p class="lead">What changed since the last deal in this family. Every 2.0 draft checks this sheet before it reuses a 1.0 answer. It replaces the notes that lived in people's heads.</p></header>
-  <div class="cluster"><button class="btn" data-act="keyUpload" ${S.keyProposed ? 'disabled title="Already read"' : ""}>${ICON.up}Upload the structure sheet</button><button class="btn" data-act="keyAddOpen">Add a change</button>${F("key")}</div>
+  <div class="cluster"><button class="btn" data-act="keyUpload" ${S.keyProposed ? 'disabled aria-describedby="key-why"' : ""}>${ICON.up}Upload the structure sheet</button><button class="btn" data-act="keyAddOpen">Add a change</button>${F("key")}</div>${S.keyProposed ? `<p class="small muted" id="key-why">Structure sheet 2.0.xlsx is read. Upload opens again when a newer sheet exists.</p>` : ""}
   ${propHtml}${add}
   ${legend(false, ["carry", "changed", "held", "new"].filter((k) => rows.some((r) => r.effect === k)))}
   <div class="table-wrap"><table class="stackable"><thead><tr><th>Fact</th><th>In 1.0</th><th>In 2.0</th><th>This request</th><th>Confirmed by</th></tr></thead><tbody>${trs}</tbody></table></div>
@@ -1084,30 +1159,45 @@ function vKey() {
 /* ---- Leadership ---- */
 function vLeadership() {
   const ap = count.approved();
-  const meters = [["Entity and KYC", 46, 48], ["Collateral", 17, 21], ["Leases", 11, 16], ["Power", 9, 15], ["Tax", 3, 5]].map(([t, a, n]) => { const p = Math.round((a / n) * 100); return `<div class="meter"><span>${t}</span><span class="track" aria-hidden="true"><span style="inline-size:${p}%"></span><i style="inset-inline-start:95%"></i></span><span class="num small"><b>${a}</b> of ${n}</span></div>`; }).join("");
-  return `<div class="page stack-l"><header class="stack-s"><h1>Leadership</h1><p class="lead">One record, read two ways. Leadership sees a platform: every past request and answer feeds the first draft of the next. The team sees fewer retyped answers and a clear owner for each question.</p></header>
+  const all = sentRows().concat(HIST), reqs = HREQ.length + (S.versions.length ? 1 : 0);
+  const types = ["Entity and KYC", "Collateral", "Leases", "Power", "Tax", "Construction"];
+  const meters = types.map((t) => { const rs = all.filter((r) => r.type === t), a = rs.filter((r) => r.asIs).length, n = rs.length; const p = n ? Math.round((a / n) * 100) : 0; return `<div class="meter${n < 20 ? " few" : ""}"><span>${t}</span><span class="track" aria-hidden="true"><span style="inline-size:${p}%"></span><i style="inset-inline-start:95%"></i></span><span class="num small"><b>${a}</b> of ${n}</span></div>`; }).join("");
+  const fromPast = S.lines.filter((l) => Q(l.n).prior && l.firstBy === "Tool").length;
+  const fams = new Set(all.map((r) => r.fam.replace(/ \d\.\d$/, ""))).size;
+  const opts = [
+    ["SharePoint, with this desk on top", "8 weeks", "Not measured yet", "Yes: a link per party, with an end date", "Yes: SharePoint's audit log", "Yes: every request and answer"],
+    ["A rented data room, one per deal", "1 week a deal", "Not measured yet", "Yes", "Yes", "No: it closes with the deal"],
+    ["Box, Finance's deal room today", "Ready now", "Not measured yet", "Yes", "Not checked yet", "No"],
+    ["Benchmark: the bank's room on the ABS deal", "The bank ran it", "Paid by the bank", "Yes", "Yes", "No"],
+  ];
+  const optRows = opts.map((o, i) => `<tr${i === 3 ? ' class="bench"' : ""}><td data-l="Option"><b>${o[0]}</b></td><td data-l="Ready in">${o[1]}</td><td data-l="Cost to own, a year">${o[2]}</td><td data-l="Access per party">${o[3]}</td><td data-l="Access log">${o[4]}</td><td data-l="Answer history">${o[5]}</td></tr>`).join("");
+  const ws = [
+    ["Single source of truth", "Cull, not copy, starting from the KYC lender folders.", "Started", `History holds ${reqs} past requests and ${all.length} answers. The KYC lender folders are next.`],
+    ["Autofill with sign-off", "The desk drafts each line; the Capital Markets lead approves each one. Pilot on one request type: lender diligence lists.", "Pilot", `Citizens: ${ap} of 14 approved.`],
+    ["Platform", "Fastest to ready, lowest cost to own. The bank's room on the ABS deal is the benchmark.", "Comparing", "No pick yet. The cost column is not measured."],
+    ["Access and audit", "A link per outside party, an end date, and a log of each open.", "Drawn", "Shown on Appraiser A's request. Not built."],
+  ].map(([t, d, s, now]) => `<li class="ws"><div class="cluster" style="justify-content:space-between"><b>${t}</b><span class="stagepill">${s}</span></div><span class="small">${d}</span><span class="small muted">${esc(now)}</span></li>`).join("");
+  return `<div class="page stack-l"><header class="stack-s"><h1>Leadership</h1><p class="lead">The desk drafts each answer from the last one we gave, sends what it cannot draft to a named expert, and keeps who checked and approved every line. This page reads that record across deals, and shows where each workstream stands.</p></header>
   <div class="sidebar"><div class="side-main stack-l">
     <section class="panel stack" aria-labelledby="pl-h"><h2 id="pl-h">How it fits</h2>
       <div class="layers">
         <div class="layer"><div><b>The other side</b><span>The bank runs its own data room. A small firm gets one view-only folder link.</span></div><span class="tag">Theirs</span></div>
-        <div class="layer"><div><b>A person sends</b><span>The filled PDF goes out by email, from the team's own mailbox.</span></div><span class="tag">Unchanged</span></div>
+        <div class="layer"><div><b>A person sends</b><span>The filled PDF goes out by email, from the team's own mailbox.</span></div><span class="tag">As today</span></div>
         <div class="layer-group"><span class="tag">The new layer, on top of SharePoint</span>
         <div class="layer ours"><div><b>Approve, and the record</b><span>The Capital Markets lead approves each line. Who checked what is kept.</span></div></div>
         <div class="layer ours"><div><b>Drafts and experts</b><span>First drafts from past answers and the answer key. A named expert for each topic.</span></div></div>
         <div class="layer ours"><div><b>History of requests and answers</b><span>Last year's major transactions and the Q&amp;A tracker, in one place.</span></div></div></div>
         <div class="layer"><div><b>SharePoint</b><span>Stays the home of every file. Culled, not copied, starting from the KYC lender folders.</span></div><span class="tag">As today</span></div>
       </div></section>
-    <section class="panel stack" aria-labelledby="rel-h"><h2 id="rel-h">When can a standard answer go out without sign-off?</h2><p class="small">Approved with no edit, by answer type, over the last year. The line marks 95%: the proposed bar for each type to go out on its own. Sample figures.</p>${meters}<p class="small muted">No type goes out without sign-off until the Capital Markets lead turns it on.</p></section>
+    <section class="panel stack" aria-labelledby="plat-h"><h2 id="plat-h">Platform: fastest to ready, lowest cost to own</h2><p class="small">Each option against the bank's room on the ABS deal. Sample: the weeks are guesses and no cost is measured yet.</p>
+      <div class="table-wrap"><table class="stackable"><thead><tr><th>Option</th><th>Ready in</th><th>Cost to own, a year</th><th>Access per party</th><th>Access log</th><th>Answer history</th></tr></thead><tbody>${optRows}</tbody></table></div></section>
+    <section class="panel stack" aria-labelledby="rel-h"><h2 id="rel-h">When can a standard answer go out without sign-off?</h2><p class="small">Approved with no edit, by answer type, from the ${all.length} answers in History. The line marks 95%, a sample bar. A type needs 20 answers before it is judged; the pale bars have fewer.</p>${meters}<p class="small muted">No type goes out without sign-off until the Capital Markets lead turns it on.</p></section>
   </div>
   <aside class="side-rail stack-l">
-    <section class="panel stack"><h2>Today, live</h2><div class="metric"><b>${ap} of 14</b><span>Citizens lines approved</span></div><div class="metric"><b>${S.queue.length + 1}</b><span>requests open or sent this month</span></div><div class="progress" role="img" aria-label="${ap} of 14 approved"><span style="inline-size:${(ap / 14) * 100}%;background:var(--ok)"></span></div><div class="cluster"><button class="btn" data-act="go" data-arg="desk">Open the request desk</button></div></section>
-    <section class="panel stack"><h2>On record, this year</h2><div class="metric"><b>7 in 10</b><span>answers start from a past answer</span></div><div class="metric"><b>12</b><span>requests answered</span></div><div class="metric"><b>3</b><span>deal families with an answer key</span></div><p class="small muted">Sample figures. Real ones come from the records.</p></section>
-    <section class="panel stack" aria-labelledby="ph-h"><h2 id="ph-h">The plan</h2>
-      <div class="phase on"><span class="dot">1</span><div class="stack-s"><b>One place</b><span class="small">Load last year's major transactions and the Q&amp;A tracker. Sample: 6 of 9 loaded.</span></div></div>
-      <div class="phase"><span class="dot">2</span><div class="stack-s"><b>Pilot</b><span class="small">Drafts with sign-off on one request type: lender KYC forms.</span></div></div>
-      <div class="phase"><span class="dot">3</span><div class="stack-s"><b>Access and audit</b><span class="small">Per-party links, end dates, an access log.</span></div></div>
-      <div class="phase"><span class="dot">4</span><div class="stack-s"><b>Standard answers</b><span class="small">Go out without sign-off once the approval record shows they are reliable.</span></div></div>
-      <div class="cluster"><button class="btn" data-act="go" data-arg="history">Open History</button></div></section>
+    <section class="panel stack"><h2>Today, live</h2><div class="metric"><b>${ap} of 14</b><span>Citizens lines approved</span></div><div class="progress" role="img" aria-label="${ap} of 14 approved"><span style="inline-size:${(ap / 14) * 100}%;background:var(--ok)"></span></div><div class="metric"><b>${S.queue.length + 1}</b><span>requests on the desk, Citizens included</span></div>${S.drafting.state === "done" ? `<div class="metric"><b>${fromPast} of 14</b><span>Citizens drafts started from a past answer</span></div>` : ""}<div class="cluster"><button class="btn" data-act="go" data-arg="desk">Open the request desk</button></div></section>
+    <section class="panel stack"><h2>On record</h2><div class="metric"><b>${reqs}</b><span>requests answered, since March 2025</span></div><div class="metric"><b>${all.length}</b><span>answers in History</span></div><div class="metric"><b>${fams}</b><span>deal families, 1 with an answer key</span></div><p class="small muted">Every figure here counts rows in History.</p><button class="btn" data-act="go" data-arg="history">Open History</button></section>
+    <section class="panel stack" aria-labelledby="ws-h"><h2 id="ws-h">Workstreams</h2><ul class="stack ws-list">${ws}</ul>
+      <p class="small muted">Later: standard answers go out without sign-off once the approval record shows they are reliable.</p></section>
   </aside></div></div>`;
 }
 
@@ -1120,13 +1210,16 @@ function vNotes() {
   <li><p><b>Spine: six steps, one request.</b> Describe, Drafts, Experts, Approve, Send, Record, each its own screen and deep link.</p><p>Gain: the working day reads in order. Loss: a reviewer cannot see two steps side by side. Pick: keep. Source: mockup 5 <code>STEPS</code>, followup C steps 1 to 4.</p></li>
   <li><p><b>The answer thread sits in every draft</b>, also on Approve and Experts: the 1.0 answer, who checked it, the answer key change, and what this request did.</p><p>Gain: the lead sees consistency without leaving the line. Loss: longer cards. Pick: keep. Source: followup B "answer thread".</p></li>
   <li><p><b>Two people, two verbs.</b> The Analyst checks; the Capital Markets lead approves. Drafted, Checked and Approved show as 14 boxes on every request screen.</p><p>Gain: counts move at each press. Loss: one more step than mockup 5, where the lead did both. Pick: keep. Source: followup C strip; meeting 19:18 to 22:03.</p></li>
-  <li><p><b>Approve all checked lines</b> in one press. Option, shown now.</p><p>Gain: speed on carry-overs. Loss: the L1/L2 says the lead approves each fill; one press may read as a rubber stamp. Pick: hide unless leadership allows. <button class="btn" data-act="bulkToggle">${S.bulkOn ? "Hide this option" : "Show this option"}</button></p></li>
+  <li><p><b>Approve all checked lines</b> in one press. Option, off by default.</p><p>Gain: speed on carry-overs. Loss: the L1/L2 says the lead approves each fill; one press may read as a rubber stamp. Pick: off unless leadership allows. <button class="btn" data-act="bulkToggle">${S.bulkOn ? "Hide this option" : "Show this option"}</button></p></li>
   <li><p><b>Send is the person's.</b> Open the draft in Outlook, then "I sent it". No tool line on the PDF or email, and no toggle for one (owner, 2026-12-16 13:11).</p><p>Departs from: followup B's "Say in the PDF that a tool helped" toggle, removed.</p></li>
   <li><p><b>Re-clean</b> rewrites questions 10 and 11, marks the changed words, drops their confidence and sends them back to the Analyst. The answer key gains a "Tenant names" row.</p></li>
   <li><p><b>Experts</b>: the pick in each group is what Send uses; the workload bars move with it. An expert's answer is pasted in by the Analyst or written by the expert.</p><p>Open: whether experts work in the desk or reply by email. The mockup allows both.</p></li>
   <li><p><b>Light opens by default.</b> The page reads <code>t=dark</code> from the link or the toggle; the system dark setting applies only when no theme is set, which the owner's ruling turns off.</p></li>
-  <li><p><b>Other open requests</b> on the desk are sample rows with no open button. Only the Citizens request is built end to end.</p></li>
-  <li><p><b>Sample figures</b>: the reliability meters and the 95% bar on Leadership are made up and need an owner call.</p></li>
+  <li><p><b>Other requests</b> on the desk open in a short panel: take a new one, remind an expert, share Appraiser A's files by a view-only folder link, or find a sent one in History. Only the Citizens request runs every step.</p></li>
+  <li><p><b>A change after Outlook opens closes the Outlook step.</b> Send locks again until every line is approved, and "I sent it" checks 14 of 14 at the press.</p><p>Gain: an out-of-date draft cannot be recorded as sent. Loss: one more trip to Approve. Pick: keep. The other choice, freezing every line once Outlook opens, blocks a late fix.</p></li>
+  <li><p><b>"I sent it" freezes a copy.</b> The record shows the sent version. A later change starts the next version, which needs approval and its own send.</p></li>
+  <li><p><b>Rules.</b> The desk rewrites for two kinds itself: tenant names and construction contracts. Any other rule is matched against every question; the lines it covers are flagged for the Analyst to edit, and say so. Removing a rule reopens the lines it held.</p></li>
+  <li><p><b>One sample data set.</b> Every count on the desk and on Leadership counts rows shown in History or on the desk. The platform weeks are sample guesses, and no cost is measured. The 95% bar needs an owner call.</p></li>
   <li><p><b>Status words once per screen.</b> "Carries from 1.0", "Changed since 1.0", "Held back", "No earlier answer" and High, Medium, Low show once, in a key above the list. Each row shows them by shape and colour, with the word on hover and to a screen reader.</p><p>Gain: meets the house rule ux-label-once; rows are quieter. Loss: a reader must learn four shapes and three bar heights. Pick: keep; revisit if review finds the shapes unclear.</p></li>
   <li><p><b>The answer text is set in a serif</b>; everything else uses the system font. The serif marks the words that leave Compass, on the drafts and on the PDF preview.</p></li>
   <li><p><b>On a phone, Send shows the email and its buttons first</b>, then the PDF preview, so the main action is in reach.</p></li>
@@ -1142,7 +1235,11 @@ const VIEWS = { desk: vDesk, describe: vDescribe, drafts: vDrafts, experts: vExp
 function render() {
   renderNav();
   const active = document.activeElement; const keepId = active && active.id;
-  document.getElementById("main").innerHTML = VIEWS[S.ui.screen]();
+  const main = document.getElementById("main");
+  /* A redraw keeps open panels open on the same screen. */
+  const openD = main.dataset.screen === S.ui.screen ? [...main.querySelectorAll("details[open]")].map((d) => d.id || d.closest("[id]").id + ":" + [...d.closest("[id]").querySelectorAll("details")].indexOf(d)) : [];
+  main.innerHTML = VIEWS[S.ui.screen](); main.dataset.screen = S.ui.screen;
+  openD.forEach((k) => { const [id, i] = k.split(":"); const host = document.getElementById(id); if (!host) return; const d = i === undefined ? host : host.querySelectorAll("details")[+i]; if (d) d.open = true; });
   document.getElementById("drawerHost").innerHTML = vNotes();
   const tl = S.ui.theme === "dark" ? "Light theme" : "Dark theme"; document.getElementById("themeTxt").textContent = tl; document.getElementById("themeBtn").setAttribute("aria-label", tl);
   document.title = scr(S.ui.screen).name + " | Diligence desk";
@@ -1160,11 +1257,11 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
   const act = b.getAttribute("data-act"), arg = b.getAttribute("data-arg");
   if (!A[act]) return;
-  S.ui.flash = null;
-  const focusId = b.id;
+  S.ui.flash = null; S.ui.keep = [];
   A[act](arg);
-  if (act !== "go" && act !== "jump") render();
-  if (act === "jump") { /* rendered by setScreen */ }
+  /* Any change that drops a line below approved closes the Outlook step, so an out-of-date draft cannot be marked sent. */
+  if (S.outlook && count.approved() < 14) { S.outlook = false; S.relocked = true; log("Desk", "A line changed after the Outlook draft opened. Send is locked until every line is approved again.", 0); }
+  if (!["go", "jump", "toDrafts", "histFor"].includes(act)) render();
 });
 document.addEventListener("input", (e) => { const t = e.target.closest("[data-bind]"); if (!t || t.tagName === "SELECT") return; setPath(t.getAttribute("data-bind"), t.value); });
 document.addEventListener("change", (e) => { const t = e.target.closest("select[data-bind]"); if (!t) return; setPath(t.getAttribute("data-bind"), t.value); if (t.hasAttribute("data-render")) { S.ui.flash = null; render(); } });
