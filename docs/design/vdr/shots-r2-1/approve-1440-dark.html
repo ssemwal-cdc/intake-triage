@@ -1,0 +1,1198 @@
+<!DOCTYPE html><html lang="en" data-theme="dark"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approve | Diligence desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap" rel="stylesheet">
+<style>
+/* Tokens. Breakpoint token --bp-wide: 64rem (the side nav shows, the bottom tab bar hides). */
+:root {
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px;
+  --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px;
+  --radius: 8px; --radius-s: 4px;
+  --tap: 44px;
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-answer: "Source Serif 4", Georgia, "Times New Roman", serif;
+
+  --bg: #EDF0F3; --surface: #FFFFFF; --surface-2: #F6F8FA; --sunk: #E2E7EC;
+  --text: #14202B; --text-2: #485765; --text-3: #5F6E7B;
+  --line: #D2D9E0; --line-strong: #A9B5C1;
+  --accent: #0C5A70; --accent-hover: #094859; --on-accent: #FFFFFF; --accent-soft: #DCECF1;
+  --carry: #2358A6; --carry-soft: #E0E9F6;
+  --changed: #8F5400; --changed-soft: #FAEBD5;
+  --held: #AF2419; --held-soft: #FAE3E0;
+  --new: #58479A; --new-soft: #EBE7F6;
+  --ok: #1B6B3F; --ok-soft: #DDF0E4;
+  --note-bg: #FFF5D9; --note-line: #E6CF8A;
+  --paper: #FCFCFA; --paper-ink: #1E1E1C; --paper-line: #D9D7D0;
+  --shade: rgba(10, 20, 30, .45);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E151B; --surface: #151F27; --surface-2: #1A2630; --sunk: #0B1116;
+    --text: #E3EBF1; --text-2: #A6B5C2; --text-3: #8F9FAD;
+    --line: #2A3945; --line-strong: #43576A;
+    --accent: #6DC1D7; --accent-hover: #93D3E4; --on-accent: #06222B; --accent-soft: #15333E;
+    --carry: #86AEEE; --carry-soft: #1A2A44;
+    --changed: #E5AA52; --changed-soft: #382811;
+    --held: #F08E84; --held-soft: #3E1C18;
+    --new: #B7A9EE; --new-soft: #282342;
+    --ok: #71CC97; --ok-soft: #12301E;
+    --note-bg: #332B12; --note-line: #6B5A22;
+    --paper: #E9E8E3; --paper-ink: #1E1E1C; --paper-line: #C9C7BF;
+    --shade: rgba(0, 0, 0, .6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E151B; --surface: #151F27; --surface-2: #1A2630; --sunk: #0B1116;
+  --text: #E3EBF1; --text-2: #A6B5C2; --text-3: #8F9FAD;
+  --line: #2A3945; --line-strong: #43576A;
+  --accent: #6DC1D7; --accent-hover: #93D3E4; --on-accent: #06222B; --accent-soft: #15333E;
+  --carry: #86AEEE; --carry-soft: #1A2A44;
+  --changed: #E5AA52; --changed-soft: #382811;
+  --held: #F08E84; --held-soft: #3E1C18;
+  --new: #B7A9EE; --new-soft: #282342;
+  --ok: #71CC97; --ok-soft: #12301E;
+  --note-bg: #332B12; --note-line: #6B5A22;
+  --paper: #E9E8E3; --paper-ink: #1E1E1C; --paper-line: #C9C7BF;
+  --shade: rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: auto; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 0.9375rem/1.5 var(--font-ui); }
+h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-s); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Layout primitives */
+.stack { display: flex; flex-direction: column; gap: var(--space-3); }
+.stack-l { display: flex; flex-direction: column; gap: var(--space-6); }
+.stack-s { display: flex; flex-direction: column; gap: var(--space-1); }
+.cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.sidebar { display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-start; }
+.sidebar > .side-main { flex: 999 1 0; min-inline-size: 58%; }
+.sidebar > .side-rail { flex: 1 1 18rem; }
+.grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); }
+
+/* Frame */
+.sample { background: var(--text); color: var(--bg); padding: var(--space-2) var(--space-4); font-size: 0.8125rem; }
+.sample b { font-weight: 650; }
+.top { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
+.top-in { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4); min-height: 56px; }
+.brand { display: flex; align-items: center; gap: var(--space-2); font-weight: 650; font-size: 1rem; }
+.brand svg { color: var(--accent); }
+.brand small { font-weight: 400; color: var(--text-3); font-size: 0.8125rem; }
+.top-tools { margin-inline-start: auto; display: flex; gap: var(--space-2); }
+.frame { display: flex; align-items: flex-start; }
+.side { display: none; }
+main { flex: 1; min-inline-size: 0; padding: var(--space-6) var(--space-4) calc(var(--space-12) + 64px); }
+.page { max-inline-size: 76rem; margin-inline: auto; }
+.tabs { position: fixed; inset-inline: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+.tabs button { min-height: 56px; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.75rem; color: var(--text-2); cursor: pointer; }
+.tabs button[aria-current="page"] { color: var(--accent); font-weight: 650; box-shadow: inset 0 3px 0 var(--accent); }
+@media (min-width: 64rem) {
+  .side { display: flex; flex-direction: column; gap: var(--space-1); position: sticky; top: 57px; inline-size: 15.5rem; flex: none; padding: var(--space-5) var(--space-3); min-block-size: calc(100vh - 93px); min-block-size: calc(100dvh - 93px); border-inline-end: 1px solid var(--line); background: var(--surface-2); }
+  .tabs { display: none; }
+  main { padding: var(--space-8) var(--space-8) var(--space-12); }
+  .rail-wrap { display: none; }
+}
+.side .nav { display: flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: 0 var(--space-3); border-radius: var(--radius); border: 0; background: none; text-align: start; cursor: pointer; color: var(--text-2); }
+.side .nav:hover { background: var(--sunk); color: var(--text); }
+.side .nav[aria-current="page"] { background: var(--accent-soft); color: var(--text); font-weight: 650; }
+.side .nav .badge { margin-inline-start: auto; }
+.side .group { margin-top: var(--space-4); padding: 0 var(--space-3) var(--space-1); font-size: 0.8125rem; color: var(--text-3); }
+.side .sub { padding-inline-start: var(--space-6); }
+.side .foot { margin-top: auto; padding: var(--space-4) var(--space-3) 0; font-size: 0.8125rem; color: var(--text-3); }
+
+/* Controls */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 40px; padding: 0 var(--space-4); border-radius: var(--radius); border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); cursor: pointer; font-weight: 550; text-decoration: none; white-space: nowrap; }
+.btn:hover { border-color: var(--text-3); background: var(--surface-2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.quiet { border-color: transparent; background: none; color: var(--accent); padding: 0 var(--space-2); }
+.btn.quiet:hover { background: var(--accent-soft); }
+.btn.ok { background: var(--ok); border-color: var(--ok); color: var(--surface); }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.btn svg { flex: none; }
+select, input[type="text"], textarea { min-height: 40px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); padding: var(--space-2) var(--space-3); max-inline-size: 100%; }
+textarea { inline-size: 100%; resize: vertical; line-height: 1.5; }
+label.field { display: flex; flex-direction: column; gap: var(--space-1); font-size: 0.8125rem; color: var(--text-2); }
+@media (max-width: 40rem), (pointer: coarse) {
+  .btn, select, input[type="text"], .chip-btn, .side .nav { min-height: var(--tap); }
+}
+
+/* Type */
+h1 { font-size: 1.75rem; line-height: 1.2; font-weight: 680; letter-spacing: -0.01em; }
+h2 { font-size: 1.125rem; line-height: 1.3; font-weight: 650; }
+h3 { font-size: 0.9375rem; font-weight: 650; }
+.lead { color: var(--text-2); max-inline-size: 68ch; }
+.small { font-size: 0.8125rem; }
+.muted { color: var(--text-3); }
+.answer { font-family: var(--font-answer); font-size: 1.0625rem; line-height: 1.55; color: var(--text); }
+.answer mark { background: var(--held-soft); color: inherit; padding: 0 2px; border-radius: 2px; }
+
+/* Surfaces */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-5); }
+.panel.tight { padding: var(--space-4); }
+.panel h2 + * { margin-top: 0; }
+.note { background: var(--note-bg); border: 1px solid var(--note-line); border-radius: var(--radius); padding: var(--space-3) var(--space-4); font-size: 0.875rem; }
+.flash { font-size: 0.875rem; color: var(--ok); font-weight: 600; display: flex; gap: var(--space-2); align-items: center; }
+.flash.warn { color: var(--changed); }
+.why { font-size: 0.8125rem; color: var(--text-2); }
+.badge { display: inline-flex; align-items: center; justify-content: center; min-inline-size: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--sunk); font-size: 0.75rem; font-weight: 650; color: var(--text-2); }
+.badge.hot { background: var(--accent); color: var(--on-accent); }
+.badge.done { background: var(--ok-soft); color: var(--ok); }
+
+/* Request head and tally */
+.reqhead { display: flex; flex-direction: column; gap: var(--space-3); padding-bottom: var(--space-5); border-bottom: 1px solid var(--line); margin-bottom: var(--space-6); }
+.reqhead .titlerow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3) var(--space-6); justify-content: space-between; }
+.role { display: inline-flex; align-items: center; gap: var(--space-1); font-size: 0.8125rem; color: var(--text-2); border: 1px solid var(--line); border-radius: 999px; padding: 2px var(--space-3); background: var(--surface); }
+.role svg { color: var(--accent); }
+.tally { display: flex; flex-direction: column; gap: var(--space-2); }
+.cells { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 3px; max-inline-size: 30rem; }
+.cell { height: 26px; border-radius: 3px; border: 1px dashed var(--line-strong); background: transparent; font-size: 0.6875rem; color: var(--text-3); display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
+.cell.s-draft { border: 1.5px solid var(--accent); color: var(--accent); }
+.cell.s-checked { border: 1.5px solid var(--accent); background: linear-gradient(to top, var(--accent-soft) 55%, transparent 55%); color: var(--text); }
+.cell.s-approved { border: 1.5px solid var(--ok); background: var(--ok); color: var(--surface); }
+.tally-key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: 0.8125rem; color: var(--text-2); }
+.tally-key b { color: var(--text); font-variant-numeric: tabular-nums; }
+.k-sw { display: inline-block; inline-size: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-inline-end: 4px; }
+.k-sw.d { border: 1.5px solid var(--accent); }
+.k-sw.c { border: 1.5px solid var(--accent); background: linear-gradient(to top, var(--accent-soft) 55%, transparent 55%); }
+.k-sw.a { background: var(--ok); }
+.k-sw.n { border: 1px dashed var(--line-strong); }
+
+/* Stage rail (phone) */
+.rail-wrap { margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-4)) var(--space-4); overflow-x: auto; scrollbar-width: none; }
+.rail { display: flex; gap: var(--space-1); padding: 0 var(--space-4); }
+.rail button { min-height: var(--tap); flex: none; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 0 var(--space-3); font-size: 0.8125rem; color: var(--text-2); cursor: pointer; display: inline-flex; align-items: center; gap: var(--space-1); }
+.rail button[aria-current="page"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 650; }
+.rail .n { font-variant-numeric: tabular-nums; opacity: .8; }
+
+/* Precedent thread: the memorable element */
+.thread { position: relative; display: flex; flex-direction: column; gap: var(--space-3); padding-inline-start: 22px; }
+.thread::before { content: ""; position: absolute; inset-inline-start: 6px; top: 8px; bottom: 8px; width: 2px; background: var(--line-strong); }
+.thread li { position: relative; font-size: 0.875rem; color: var(--text-2); }
+.thread li::before { content: ""; position: absolute; inset-inline-start: -22px; top: 4px; width: 14px; height: 14px; border-radius: 50%; background: var(--surface); border: 2px solid var(--text-3); }
+.thread li.prior::before { border-color: var(--carry); background: var(--surface); }
+.thread li.key::before { border-radius: 2px; transform: rotate(45deg) scale(.85); border-color: var(--changed); background: var(--changed-soft); }
+.thread li.now.k-carry::before { background: var(--carry); border-color: var(--carry); }
+.thread li.now.k-changed::before { background: var(--changed); border-color: var(--changed); border-radius: 2px; transform: rotate(45deg) scale(.85); }
+.thread li.now.k-held::before { background: var(--held); border-color: var(--held); border-radius: 2px; }
+.thread li.now.k-new::before { background: var(--surface); border-color: var(--new); border-style: dashed; }
+.thread li.other::before { border-style: dotted; border-color: var(--text-3); }
+.thread b { color: var(--text); font-weight: 650; }
+.thread q { display: block; quotes: "\201C" "\201D"; font-family: var(--font-answer); color: var(--text); font-size: 0.9375rem; margin-top: 2px; }
+.kind { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8125rem; font-weight: 650; padding: 2px var(--space-2); border-radius: var(--radius-s); }
+.kind::before { content: ""; width: 9px; height: 9px; flex: none; }
+.kind.k-carry { color: var(--carry); background: var(--carry-soft); }
+.kind.k-carry::before { background: var(--carry); border-radius: 50%; }
+.kind.k-changed { color: var(--changed); background: var(--changed-soft); }
+.kind.k-changed::before { background: var(--changed); transform: rotate(45deg) scale(.85); }
+.kind.k-held { color: var(--held); background: var(--held-soft); }
+.kind.k-held::before { background: var(--held); }
+.kind.k-new { color: var(--new); background: var(--new-soft); }
+.kind.k-new::before { border: 1.5px dashed var(--new); border-radius: 50%; }
+
+/* Confidence */
+.conf { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 0.8125rem; font-weight: 600; }
+.bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.bars i { display: block; width: 4px; background: var(--line-strong); border-radius: 1px; }
+.bars i:nth-child(1) { height: 6px; } .bars i:nth-child(2) { height: 10px; } .bars i:nth-child(3) { height: 14px; }
+.conf.high .bars i { background: var(--ok); }
+.conf.med .bars i:nth-child(-n+2) { background: var(--changed); }
+.conf.low .bars i:nth-child(1) { background: var(--held); }
+
+/* Draft list */
+.list-host { container-type: inline-size; }
+.qlist { display: flex; flex-direction: column; gap: var(--space-3); }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-4); display: grid; gap: var(--space-4); scroll-margin-top: 80px; }
+.q.is-approved { border-inline-start: 4px solid var(--ok); }
+.q.is-checked { border-inline-start: 4px solid var(--accent); }
+.q.is-attn { border-inline-start: 4px solid var(--changed); }
+.q.is-flash { box-shadow: 0 0 0 2px var(--accent); }
+.q-head { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: flex-start; }
+.q-head > .stack-s { flex: 1 1 14rem; min-inline-size: 0; }
+.kind { white-space: nowrap; }
+.kind.bare { padding: 6px; }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: 0.8125rem; }
+.legend-conf { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); color: var(--text-2); }
+.qn { flex: none; inline-size: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line-strong); display: flex; align-items: center; justify-content: center; font-size: 0.8125rem; font-weight: 650; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.q-ask { font-weight: 600; }
+.q-topic { font-size: 0.8125rem; color: var(--text-3); }
+.q-body { display: flex; flex-direction: column; gap: var(--space-3); }
+.q-draft { background: var(--surface-2); border-radius: var(--radius); padding: var(--space-3) var(--space-4); }
+.q-draft.none { font-family: var(--font-ui); font-size: 0.875rem; color: var(--text-2); border: 1px dashed var(--line-strong); background: none; }
+.q-side { display: flex; flex-direction: column; gap: var(--space-3); }
+.q-act { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.status-line { font-size: 0.8125rem; color: var(--text-2); display: flex; align-items: center; gap: var(--space-2); }
+.status-line svg { flex: none; }
+.status-line.ok { color: var(--ok); font-weight: 600; }
+details.src summary { cursor: pointer; font-size: 0.8125rem; color: var(--accent); min-height: 28px; display: flex; align-items: center; gap: var(--space-1); list-style: none; }
+details.src summary::-webkit-details-marker { display: none; }
+details.src[open] summary svg { transform: rotate(90deg); }
+.path { font-size: 0.8125rem; color: var(--text-2); word-break: break-word; }
+.skip { text-decoration: line-through; color: var(--text-3); }
+@container (min-width: 46rem) {
+  .q { grid-template-columns: minmax(0, 1fr) 14rem; }
+  .q-head { grid-column: 1 / -1; }
+  .q-side { border-inline-start: 1px solid var(--line); padding-inline-start: var(--space-4); }
+}
+.q-head .q-meta { margin-inline-start: auto; }
+
+/* Chips used as filters */
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.chip-btn { min-height: 36px; padding: 0 var(--space-3); border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); cursor: pointer; font-size: 0.875rem; display: inline-flex; align-items: center; gap: var(--space-2); }
+.chip-btn[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+/* Tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; inline-size: 100%; font-size: 0.875rem; }
+th, td { text-align: start; padding: var(--space-3); border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 0.8125rem; font-weight: 600; color: var(--text-2); background: var(--surface-2); }
+tr:last-child td { border-bottom: 0; }
+td.num { font-variant-numeric: tabular-nums; }
+.rowbtn { all: unset; cursor: pointer; display: block; color: var(--text); font-weight: 600; }
+.rowbtn:focus-visible { outline: 3px solid var(--accent); }
+/* Phone: tables become stacked rows */
+@media (max-width: 40rem) {
+  table.stackable thead { display: none; }
+  table.stackable, table.stackable tbody, table.stackable tr, table.stackable td { display: block; inline-size: 100%; }
+  table.stackable tr { border-bottom: 1px solid var(--line); padding: var(--space-2) 0; }
+  table.stackable td { border: 0; padding: var(--space-1) var(--space-3); }
+  table.stackable td[data-l]::before { content: attr(data-l); display: block; font-size: 0.75rem; color: var(--text-3); }
+}
+
+/* Desk */
+.arrival { display: grid; gap: var(--space-5); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-6); border-top: 4px solid var(--accent); }
+.when { font-size: 0.8125rem; color: var(--accent); font-weight: 650; }
+.route { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-2); }
+.route li { display: flex; flex-direction: column; gap: 2px; padding-top: var(--space-3); border-top: 3px solid var(--line); font-size: 0.8125rem; color: var(--text-2); }
+.route li b { color: var(--text); font-size: 0.875rem; }
+.route li.done { border-top-color: var(--ok); }
+.route li.cur { border-top-color: var(--accent); }
+.route li.cur b { color: var(--accent); }
+@media (max-width: 40rem) { .route { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.drop { border: 2px dashed var(--line-strong); border-radius: var(--radius); padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); align-items: flex-start; background: var(--surface-2); }
+.filechip { display: inline-flex; align-items: center; gap: var(--space-2); border: 1px solid var(--line); background: var(--surface); padding: var(--space-2) var(--space-3); border-radius: var(--radius); font-size: 0.875rem; }
+.stagepill { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8125rem; font-weight: 600; }
+.stagepill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); }
+.stagepill.st-new::before { background: var(--accent); }
+.stagepill.st-expert::before { background: var(--new); }
+.stagepill.st-ready::before { background: var(--ok); }
+.stagepill.st-sent::before { background: transparent; border: 1.5px solid var(--text-3); }
+.daycount { display: flex; align-items: baseline; gap: var(--space-2); }
+.daycount b { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+
+/* Describe */
+dl.understood { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-2) var(--space-5); font-size: 0.875rem; }
+dl.understood dt { color: var(--text-3); }
+dl.understood dd { font-weight: 600; }
+.rule { display: flex; flex-direction: column; gap: var(--space-1); align-items: flex-start; padding: var(--space-3); border: 1px solid var(--line); border-inline-start: 4px solid var(--held); border-radius: var(--radius); background: var(--surface); }
+.rule p { font-size: 0.875rem; }
+.rule .btn.quiet { align-self: flex-end; margin-block: calc(-1 * var(--space-2)); }
+.rule .small { color: var(--text-3); display: block; }
+
+/* Send */
+.pdf { background: var(--paper); color: var(--paper-ink); border: 1px solid var(--paper-line); border-radius: 2px; padding: var(--space-8) var(--space-6); box-shadow: 0 1px 0 var(--paper-line), 0 12px 24px -16px var(--shade); font-family: var(--font-answer); font-size: 0.9375rem; display: flex; flex-direction: column; gap: var(--space-4); }
+.pdf h3 { font-family: var(--font-ui); font-size: 0.9375rem; }
+.pdf .meta { font-family: var(--font-ui); font-size: 0.75rem; color: #55534D; }
+.pdf ol { display: flex; flex-direction: column; gap: var(--space-3); }
+.pdf li { display: grid; grid-template-columns: 1.75rem 1fr; gap: var(--space-2); border-top: 1px solid var(--paper-line); padding-top: var(--space-3); }
+.pdf li .qq { font-family: var(--font-ui); font-size: 0.8125rem; font-weight: 600; }
+.pdf li.wait { color: #8A877E; font-style: italic; }
+.mail { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.mail .row { display: grid; grid-template-columns: 4.5rem 1fr; gap: var(--space-2); padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--line); font-size: 0.875rem; }
+.mail .row span:first-child { color: var(--text-3); }
+.mail .body { padding: var(--space-4); font-size: 0.9375rem; display: flex; flex-direction: column; gap: var(--space-3); }
+.lockbox { border: 1px solid var(--line-strong); border-radius: var(--radius); padding: var(--space-4); background: var(--surface-2); display: flex; flex-direction: column; gap: var(--space-3); }
+
+/* States */
+.state { display: flex; flex-direction: column; gap: var(--space-3); align-items: flex-start; padding: var(--space-8) var(--space-6); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.state.failed { border-inline-start: 4px solid var(--held); }
+.state p { max-inline-size: 60ch; }
+.skel { display: flex; flex-direction: column; gap: var(--space-2); inline-size: 100%; }
+.skel i { display: block; height: 44px; border-radius: var(--radius); background: linear-gradient(90deg, var(--sunk), var(--surface-2), var(--sunk)); background-size: 200% 100%; animation: sh 1.4s linear infinite; }
+@keyframes sh { to { background-position: -200% 0; } }
+.progress { block-size: 8px; background: var(--sunk); border-radius: 4px; overflow: hidden; inline-size: 100%; max-inline-size: 30rem; }
+.progress span { display: block; block-size: 100%; background: var(--accent); transition: inline-size .25s; }
+details.server summary { cursor: pointer; font-size: 0.8125rem; color: var(--text-2); min-height: 32px; display: flex; align-items: center; }
+details.server pre { margin: var(--space-2) 0 0; font-size: 0.75rem; white-space: pre-wrap; color: var(--text-2); background: var(--surface-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-s); }
+
+/* Experts */
+.who-bars { display: flex; flex-direction: column; gap: var(--space-2); }
+.who-bars li { display: grid; grid-template-columns: 9.5rem 1fr 2rem; gap: var(--space-2); align-items: center; font-size: 0.875rem; }
+.who-bars .bar { block-size: 10px; background: var(--sunk); border-radius: 5px; overflow: hidden; }
+.who-bars .bar span { display: block; block-size: 100%; background: var(--new); }
+.who-bars .bar span.plus { background: var(--accent); }
+
+/* Leadership */
+.layers { display: flex; flex-direction: column; gap: 6px; }
+.layer { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--line); }
+.layer.ours { background: var(--accent-soft); border-color: var(--accent); }
+.layer b { display: block; }
+.layer span { font-size: 0.8125rem; color: var(--text-2); }
+.layer .tag { font-size: 0.75rem; color: var(--text-3); white-space: nowrap; }
+.layer.ours .tag { color: var(--accent); font-weight: 650; }
+.metric { display: flex; flex-direction: column; gap: var(--space-1); }
+.metric b { font-size: 1.375rem; font-variant-numeric: tabular-nums; }
+.metric span { font-size: 0.8125rem; color: var(--text-2); }
+.metrics { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); }
+.meter { display: grid; grid-template-columns: 9rem 1fr 4.5rem; gap: var(--space-3); align-items: center; font-size: 0.875rem; }
+.meter .track { position: relative; block-size: 10px; background: var(--sunk); border-radius: 5px; }
+.meter .track span { position: absolute; inset-block: 0; inset-inline-start: 0; background: var(--carry); border-radius: 5px; }
+.meter .track i { position: absolute; inset-block: -4px; inline-size: 2px; background: var(--text); }
+@media (max-width: 40rem) { .meter { grid-template-columns: 1fr 4.5rem; } .meter .track { grid-column: 1 / -1; grid-row: 2; } }
+.phase { display: grid; grid-template-columns: 2rem 1fr; gap: var(--space-3); }
+.phase .dot { inline-size: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line-strong); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; color: var(--text-2); }
+.phase.on .dot { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.phase.done .dot { border-color: var(--ok); background: var(--ok); color: var(--surface); }
+
+/* Drawer */
+.scrim { position: fixed; inset: 0; background: var(--shade); z-index: 40; }
+.drawer { position: fixed; inset-block: 0; inset-inline-end: 0; inline-size: min(34rem, 100%); background: var(--surface); z-index: 41; border-inline-start: 1px solid var(--line); display: flex; flex-direction: column; }
+.drawer header { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); }
+.drawer .in { overflow-y: auto; overscroll-behavior: contain; padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); font-size: 0.875rem; }
+.drawer ol.notes { list-style: decimal; padding-inline-start: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); }
+.drawer ol.notes li p + p { margin-top: 2px; }
+@media (max-width: 40rem) {
+  .hide-s { display: none; }
+  .cells { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .cell { height: var(--tap); font-size: 0.8125rem; }
+  .chip-btn { min-height: var(--tap); }
+  .rowbtn, details.src summary, details.server summary { min-height: var(--tap); display: flex; align-items: center; }
+  .top-in { gap: var(--space-2); padding-inline: var(--space-3); }
+  .brand { font-size: 0.9375rem; }
+  .top-tools .btn { padding: 0 var(--space-3); }
+  h1 { font-size: 1.5rem; }
+  .panel { padding: var(--space-4); }
+  .arrival { padding: var(--space-4); }
+}
+@media (max-width: 63.99rem) { .send-order > .side-rail { order: -1; } }
+.filters { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr)); align-items: end; }
+.filters select { inline-size: 100%; }
+.filters .wide { grid-column: 1 / -1; }
+@media (min-width: 64rem) { .filters .wide { grid-column: span 2; } }
+.layer-group { position: relative; display: flex; flex-direction: column; gap: 6px; padding: var(--space-2); border: 2px solid var(--accent); border-radius: calc(var(--radius) + 4px); }
+.layer-group > .tag { align-self: flex-start; font-size: 0.75rem; font-weight: 650; color: var(--accent); padding: 0 var(--space-1); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (forced-colors: active) { .cell.s-approved, .k-sw.a, .bars i, .progress span { forced-color-adjust: none; } .btn { border: 1px solid ButtonText; } }
+</style>
+</head>
+<body>
+<div class="sample" role="note"><b>Sample.</b> Lender names are real. Every deal, person, file, date and figure is made up.</div>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h16M4 12h10M4 19h7"></path><circle cx="18" cy="17" r="3"></circle></svg>
+      <span>Diligence desk</span><small class="hide-s">Compass Capital Markets, on SharePoint</small>
+    </div>
+    <div class="top-tools">
+      <button class="btn" data-act="theme" id="themeBtn" type="button" aria-label="Light theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"></path></svg><span class="hide-s" id="themeTxt">Light theme</span></button>
+      <button class="btn" data-act="notes" type="button" aria-haspopup="dialog">Design notes</button>
+    </div>
+  </div>
+</header>
+<div class="frame">
+  <nav class="side" id="side" aria-label="Screens"><button class="nav" data-act="go" data-arg="desk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v12H4z"></path><path d="M4 12h5l1 2h4l1-2h5"></path></svg><span>Request desk</span></button><p class="group">Open request: Citizens</p><button class="nav sub" data-act="go" data-arg="describe"><span>Describe</span></button><button class="nav sub" data-act="go" data-arg="drafts"><span>Drafts</span></button><button class="nav sub" data-act="go" data-arg="experts"><span>Experts</span></button><button class="nav sub" data-act="go" data-arg="approve" aria-current="page"><span>Approve</span><span class="badge hot">10</span></button><button class="nav sub" data-act="go" data-arg="send"><span>Send</span></button><button class="nav sub" data-act="go" data-arg="record"><span>Record</span></button><p class="group">Look up</p><button class="nav" data-act="go" data-arg="history"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 103-6.7L3 8"></path><path d="M3 3v5h5M12 7v5l3 2"></path></svg><span>History</span></button><button class="nav" data-act="go" data-arg="answer-key"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="15" r="4"></circle><path d="M11 12l9-9M16 7l3 3"></path></svg><span>Answer key</span></button><p class="group">Read across deals</p><button class="nav" data-act="go" data-arg="leadership"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg><span>Leadership</span></button><p class="foot">Files stay in SharePoint. The bank's data room stays the bank's. This desk holds the questions, the answers and who checked them.</p></nav>
+  <main id="main" tabindex="-1"><div class="page"><div class="rail-wrap" hidden=""><div class="rail" role="navigation" aria-label="Steps of this request" hidden=""><button data-act="go" data-arg="describe" hidden=""><span class="n" hidden="">1</span>Describe</button><button data-act="go" data-arg="drafts" hidden=""><span class="n" hidden="">2</span>Drafts</button><button data-act="go" data-arg="experts" hidden=""><span class="n" hidden="">3</span>Experts</button><button data-act="go" data-arg="approve" aria-current="page" hidden=""><span class="n" hidden="">4</span>Approve</button><button data-act="go" data-arg="send" hidden=""><span class="n" hidden="">5</span>Send</button><button data-act="go" data-arg="record" hidden=""><span class="n" hidden="">6</span>Record</button></div></div><header class="reqhead"><div class="titlerow"><div class="stack-s"><p class="small muted">Citizens diligence list, Deal Family A 2.0. Due 23 Dec.</p><h1>Approve</h1></div><span class="role"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1-4 4-6 8-6s7 2 8 6"></path></svg>Capital Markets lead approves</span></div><p class="lead">Approve each line before it goes out. The Analyst checked it first. Send opens when all 14 are approved.</p><div class="tally"><div class="cells" role="group" aria-label="The 14 questions, one box each"><button class="cell s-approved" data-act="jump" data-arg="1" aria-label="Question 1">1</button><button class="cell s-checked" data-act="jump" data-arg="2" aria-label="Question 2">2</button><button class="cell s-approved" data-act="jump" data-arg="3" aria-label="Question 3">3</button><button class="cell s-checked" data-act="jump" data-arg="4" aria-label="Question 4">4</button><button class="cell s-approved" data-act="jump" data-arg="5" aria-label="Question 5">5</button><button class="cell s-checked" data-act="jump" data-arg="6" aria-label="Question 6">6</button><button class="cell s-checked" data-act="jump" data-arg="7" aria-label="Question 7">7</button><button class="cell s-checked" data-act="jump" data-arg="8" aria-label="Question 8">8</button><button class="cell s-checked" data-act="jump" data-arg="9" aria-label="Question 9">9</button><button class="cell s-checked" data-act="jump" data-arg="10" aria-label="Question 10">10</button><button class="cell s-checked" data-act="jump" data-arg="11" aria-label="Question 11">11</button><button class="cell s-approved" data-act="jump" data-arg="12" aria-label="Question 12">12</button><button class="cell s-checked" data-act="jump" data-arg="13" aria-label="Question 13">13</button><button class="cell s-checked" data-act="jump" data-arg="14" aria-label="Question 14">14</button></div>
+  <p class="tally-key"><span><i class="k-sw n"></i>No draft <b>0</b></span><span><i class="k-sw d"></i>Drafted <b>14</b></span><span><i class="k-sw c"></i>Checked <b>14</b></span><span><i class="k-sw a"></i>Approved <b>4</b> of 14</span></p></div></header><div class="stack list-host">
+    <div class="panel tight cluster" style="justify-content:space-between"><p class="small">10 lines are checked and ready. Read each one below, or approve them together.</p><button class="btn ok" data-act="approveChecked"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Approve the 10 checked lines</button></div><span class="visually-hidden" role="status"></span>
+    <div class="legend" aria-label="Key"><span class="kind k-carry">Carries from 1.0</span><span class="kind k-changed">Changed since 1.0</span><span class="kind k-held">Held back</span><span class="kind k-new">No earlier answer</span><span class="legend-conf">Confidence: <span class="conf high"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>High</span><span class="conf med"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>Medium</span><span class="conf low"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>Low</span></span></div>
+    <div class="qlist"><article class="q is-approved" id="q1"><div class="q-head"><span class="qn">1</span><div class="stack-s"><p class="q-ask">State the legal name of the borrower.</p><p class="q-topic">Entity and KYC. Drafted from 1.0. Checked by the Analyst.</p></div><span class="q-meta"><span class="kind k-carry bare" role="img" aria-label="Carries from 1.0" title="Carries from 1.0"></span></span></div>
+      <div class="q-body"><div class="q-draft answer">Borrower Entity A LLC.</div><ol class="thread" aria-label="Answer thread"><li class="prior"><b>Deal Family A 1.0</b>, to MUFG, Mar 2025. Checked by the Analyst.<q>Borrower Entity A LLC.</q></li><li class="now k-carry"><b>This request.</b> The answer key says the borrower is the same entity, so the answer carries.</li></ol></div><div class="q-side"><div class="stack-s"><span class="conf high" role="img" aria-label="Confidence: High" title="Confidence: High"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span><p class="why">Same file and same answer as 1.0.</p></div><p class="status-line ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Approved, 10:29</p><div class="q-act"><button class="btn quiet" data-act="unapprove" data-arg="1">Undo</button></div><span class="visually-hidden" role="status"></span></div></article><article class="q is-checked" id="q2"><div class="q-head"><span class="qn">2</span><div class="stack-s"><p class="q-ask">Provide the organisation chart for the borrower and its parent entities.</p><p class="q-topic">Entity and KYC. Drafted from SharePoint. Checked by the Analyst.</p></div><span class="q-meta"><span class="kind k-changed bare" role="img" aria-label="Changed since 1.0" title="Changed since 1.0"></span></span></div>
+      <div class="q-body"><div class="q-draft answer">The current organisation chart is attached as Exhibit 1. Since the prior financing, Holding Entity B sits between the sponsor and the borrower.</div><ol class="thread" aria-label="Answer thread"><li class="prior"><b>Deal Family A 1.0</b>, to MUFG, Mar 2025. Checked by the Analyst.<q>The organisation chart is attached as Exhibit 1.</q></li><li class="key">Answer key: holding structure was Sponsor, then borrower, now Holding Entity B added between them.</li><li class="now k-changed"><b>This request.</b> Redrafted from Org chart 2026 v3, the newest chart.</li></ol></div><div class="q-side"><div class="stack-s"><span class="conf med" role="img" aria-label="Confidence: Medium" title="Confidence: Medium"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span><p class="why">The structure changed. Check the sentence on Holding Entity B.</p></div><div class="q-act"><button class="btn ok" data-act="approve" data-arg="2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Approve</button><button class="btn" data-act="back" data-arg="2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h11a5 5 0 010 10h-3"></path></svg>Return to the Analyst</button></div><span class="visually-hidden" role="status"></span></div></article><article class="q is-approved" id="q3"><div class="q-head"><span class="qn">3</span><div class="stack-s"><p class="q-ask">List the authorised signatories, with a current ID for each.</p><p class="q-topic">Entity and KYC. Drafted from 1.0. Checked by the Analyst.</p></div><span class="q-meta"><span class="kind k-carry bare" role="img" aria-label="Carries from 1.0" title="Carries from 1.0"></span></span></div>
+      <div class="q-body"><div class="q-draft answer">Two authorised signatories: the Chief Financial Officer and the Treasurer. A current ID for each is attached as Exhibit 2.</div><ol class="thread" aria-label="Answer thread"><li class="prior"><b>Deal Family A 1.0</b>, to MUFG, Mar 2025. Checked by the Analyst.<q>Two authorised signatories. IDs are attached as Exhibit 2.</q></li><li class="now k-carry"><b>This request.</b> Same signatories, so the answer carries.</li></ol></div><div class="q-side"><div class="stack-s"><span class="conf high" role="img" aria-label="Confidence: High" title="Confidence: High"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span><p class="why">Same signatories as 1.0, from the newest list.</p></div><p class="status-line ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Approved, 10:30</p><div class="q-act"><button class="btn quiet" data-act="unapprove" data-arg="3">Undo</button></div><span class="visually-hidden" role="status"></span></div></article><article class="q is-checked" id="q4"><div class="q-head"><span class="qn">4</span><div class="stack-s"><p class="q-ask">Provide a W-9 for each borrower entity.</p><p class="q-topic">Entity and KYC. Drafted from SharePoint. Checked by the Analyst.</p></div><span class="q-meta"><span class="kind k-changed bare" role="img" aria-label="Changed since 1.0" title="Changed since 1.0"></span></span></div>
+      <div class="q-body"><div class="q-draft answer">A W-9 for each of the three borrower entities, including Holding Entity B, is attached as Exhibit 3.</div><ol class="thread" aria-label="Answer thread"><li class="prior"><b>Deal Family A 1.0</b>, to MUFG, Mar 2025. Checked by the Analyst.<q>W-9s for both borrower entities are attached as Exhibit 3.</q></li><li class="key">Answer key: holding structure was Sponsor, then borrower, now Holding Entity B added between them.</li><li class="now k-changed"><b>This request.</b> Redrafted to add the W-9 of Holding Entity B.</li></ol></div><div class="q-side"><div class="stack-s"><span class="conf med" role="img" aria-label="Confidence: Medium" title="Confidence: Medium"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span><p class="why">One W-9 is new. Check that it is signed.</p></div><div class="q-act"><button class="btn ok" data-act="approve" data-arg="4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Approve</button><button class="btn" data-act="back" data-arg="4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h11a5 5 0 010 10h-3"></path></svg>Return to the Analyst</button></div><span class="visually-hidden" role="status"></span></div></article><article class="q is-approved" id="q5"><div class="q-head"><span class="qn">5</span><div class="stack-s"><p class="q-ask">Name each person who owns 25% or more of the borrower.</p><p class="q-topic">Entity and KYC. Drafted from 1.0. Checked by the Analyst.</p></div><span class="q-meta"><span class="kind k-carry bare" role="img" aria-label="Carries from 1.0" title="Carries from 1.0"></span></span></div>
+      <div class="q-body"><div class="q-draft answer">No person owns 25% or more of the borrower, directly or indirectly. Fund I LP and its parallel fund hold their interest through the sponsor.</div><ol class="thread" aria-label="Answer thread"><li class="prior"><b>Deal Family A 1.0</b>, to MUFG, Mar 2025. Checked by the Analyst.<q>No person owns 25% or more of the borrower, directly or indirectly.</q></li><li class="now k-carry"><b>This request.</b> Same owners, so the answer carries.</li></ol></div><div class="q-side"><div class="stack-s"><span class="conf high" role="img" aria-label="Confidence: High" title="Confidence: High"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span><p class="why">Same file and same answer as 1.0.</p></div><p class="status-line ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Approved, 10:31</p><div class="q-act"><button class="btn quiet" data-act="unapprove" data-arg="5">Undo</button></div><span class="visually-hidden" role="status"></span></div></article><article class="q is-checked" id="q6"><div class="q-head"><span class="qn">6</span><div class="stack-s"><p class="q-ask">List every campus and building in the collateral pool.</p><p class="q-topic">Collateral. Drafted from SharePoint. Checked by the Analyst.</p></div><span class="q-meta"><span class="kind k-changed bare" role="img" aria-label="Changed since 1.0" title="Changed since 1.0"></span></span></div>
+      <div class="q-body"><div class="q-draft answer">Campus North, Buildings 1 to 3, and Campus River, Buildings 1 and 2.</div><ol class="thread" aria-label="Answer thread"><li class="prior"><b>Deal Family A 1.0</b>, to MUFG, Mar 2025. Checked by the Analyst.<q>Campus North, Buildings 1 to 3.</q></li><li class="key">Answer key: campuses in the pool was Campus North, now Campus North and Campus River.</li><li class="now k-changed"><b>This request.</b> Rewritten from Pool schedule 2026, the newest file.</li></ol></div><div class="q-side"><div class="stack-s"><span class="conf med" role="img" aria-label="Confidence: Medium" title="Confidence: Medium"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span><p class="why">The pool grew. Check the Campus River buildings.</p></div><div class="q-act"><button class="btn ok" data-act="approve" data-arg="6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Approve</button><button class="btn" data-act="back" data-arg="6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h11a5 5 0 010 10h-3"></path></svg>Return to the Analyst</button></div><span class="visually-hidden" role="status"></span></div></article><article class="q is-checked" id="q7"><div class="q-head"><span class="qn">7</span><div class="stack-s"><p class="q-ask">Provide the title policy for each parcel.</p><p class="q-topic">Collateral. Drafted from SharePoint. Checked by the Analyst.</p></div><span class="q-meta"><span class="kind k-changed bare" role="img" aria-label="Changed since 1.0" title="Changed since 1.0"></span></span></div>
+      <div class="q-body"><div class="q-draft answer">Title policies for each parcel at both campuses are attached as Exhibit 5.</div><ol class="thread" aria-label="Answer thread"><li class="prior"><b>Deal Family A 1.0</b>, to MUFG, Mar 2025. Checked by the Analyst.<q>Title policies for each Campus North parcel are attached as Exhibit 5.</q></li><li class="key">Answer key: campuses in the pool was Campus North, now Campus North and Campus River.</li><li class="now k-changed"><b>This request.</b> Campus River parcels added from the newest title file.</li></ol></div><div class="q-side"><div class="stack-s"><span class="conf med" role="img" aria-label="Confidence: Medium" title="Confidence: Medium"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span><p class="why">New parcels. Check that each Campus River parcel has a policy.</p></div><div class="q-act"><button class="btn ok" data-act="approve" data-arg="7"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Approve</button><button class="btn" data-act="back" data-arg="7"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h11a5 5 0 010 10h-3"></path></svg>Return to the Analyst</button></div><span class="visually-hidden" role="status"></span></div></article><article class="q is-checked" id="q8"><div class="q-head"><span class="qn">8</span><div class="stack-s"><p class="q-ask">State the contracted utility power capacity for each building.</p><p class="q-topic">Power. Written by the Power SME. Checked by the Analyst.</p></div><span class="q-meta"><span class="kind k-changed bare" role="img" aria-label="Changed since 1.0" title="Changed since 1.0"></span></span></div>
+      <div class="q-body"><div class="q-draft answer">Contracted capacity for each building at both campuses is set out in Exhibit 4, from the utility agreements in force today.</div><ol class="thread" aria-label="Answer thread"><li class="prior"><b>Deal Family A 1.0</b>, to MUFG, Mar 2025. Checked by the Power SME.<q>Contracted capacity is set out in Exhibit 4.</q></li><li class="key">Answer key: campuses in the pool was Campus North, now Campus North and Campus River.</li><li class="now k-changed"><b>This request.</b> Campus River has no 1.0 answer, so the Power SME checks the figures.</li></ol></div><div class="q-side"><div class="stack-s"><span class="conf high" role="img" aria-label="Confidence: High" title="Confidence: High"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span><p class="why">Written by the Power SME from the 2026 utility agreements.</p></div><div class="q-act"><button class="btn ok" data-act="approve" data-arg="8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Approve</button><button class="btn" data-act="back" data-arg="8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h11a5 5 0 010 10h-3"></path></svg>Return to the Analyst</button></div><span class="visually-hidden" role="status"></span></div></article><article class="q is-checked" id="q9"><div class="q-head"><span class="qn">9</span><div class="stack-s"><p class="q-ask">Describe the status of the interconnection agreement for each campus.</p><p class="q-topic">Power. Written by the Power SME. Checked by the Analyst.</p></div><span class="q-meta"><span class="kind k-new bare" role="img" aria-label="No earlier answer" title="No earlier answer"></span></span></div>
+      <div class="q-body"><div class="q-draft answer">Both campuses have executed interconnection agreements. Copies are in Exhibit 4.</div><ol class="thread" aria-label="Answer thread"><li class="other"><b>Deal Family B 1.0</b>, to JPMorgan, Sep 2025. Answered by the Power SME. Another family: shown, not used.<q>Executed agreement in place.</q></li><li class="now k-new"><b>This request.</b> Deal Family A 1.0 was not asked this. Deal Family B answered it for Campus River. It is shown to the expert, not used, because it is another family.</li></ol></div><div class="q-side"><div class="stack-s"><span class="conf high" role="img" aria-label="Confidence: High" title="Confidence: High"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span><p class="why">Written by the Power SME.</p></div><div class="q-act"><button class="btn ok" data-act="approve" data-arg="9"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Approve</button><button class="btn" data-act="back" data-arg="9"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h11a5 5 0 010 10h-3"></path></svg>Return to the Analyst</button></div><span class="visually-hidden" role="status"></span></div></article><article class="q is-checked" id="q10"><div class="q-head"><span class="qn">10</span><div class="stack-s"><p class="q-ask">Provide the tenant and lease expiry date for each building.</p><p class="q-topic">Leases. Drafted, then re-cleaned. Checked by the Analyst.</p></div><span class="q-meta"><span class="kind k-held bare" role="img" aria-label="Held back" title="Held back"></span></span></div>
+      <div class="q-body"><div class="q-draft answer">Building 1 is leased to <mark>an investment-grade tenant</mark> until 2034. Building 2 is leased to <mark>an investment-grade tenant</mark> until 2036.</div><ol class="thread" aria-label="Answer thread"><li class="prior"><b>Deal Family A 1.0</b>, to MUFG, Mar 2025. Checked by the Analyst.<q>Building 1 is leased to Tenant One until 2034. Tenant names were shared under the NDA.</q></li><li class="key">Answer key: tenant names was Shared under the NDA, now Not shared.</li><li class="now k-held"><b>This request.</b> Re-cleaned by your rule. Tenant names were taken out.</li></ol></div><div class="q-side"><div class="stack-s"><span class="conf low" role="img" aria-label="Confidence: Low" title="Confidence: Low"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span><p class="why">Citizens asked for tenant names. Check that the answer still serves the question.</p></div><div class="q-act"><button class="btn ok" data-act="approve" data-arg="10"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Approve</button><button class="btn" data-act="back" data-arg="10"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h11a5 5 0 010 10h-3"></path></svg>Return to the Analyst</button></div><span class="visually-hidden" role="status"></span></div></article><article class="q is-checked" id="q11"><div class="q-head"><span class="qn">11</span><div class="stack-s"><p class="q-ask">Provide lease abstracts for the two largest tenants.</p><p class="q-topic">Leases. Drafted, then re-cleaned. Checked by the Analyst.</p></div><span class="q-meta"><span class="kind k-held bare" role="img" aria-label="Held back" title="Held back"></span></span></div>
+      <div class="q-body"><div class="q-draft answer">Lease abstracts for <mark>the two largest tenants</mark> are attached as Exhibit 6, <mark>with tenant names taken out</mark>.</div><ol class="thread" aria-label="Answer thread"><li class="prior"><b>Deal Family A 1.0</b>, to MUFG, Mar 2025. Checked by the Analyst.<q>Lease abstracts for Tenant One and Tenant Two are attached as Exhibit 6.</q></li><li class="key">Answer key: tenant names was Shared under the NDA, now Not shared.</li><li class="now k-held"><b>This request.</b> Re-cleaned by your rule. Tenant names were taken out.</li></ol></div><div class="q-side"><div class="stack-s"><span class="conf med" role="img" aria-label="Confidence: Medium" title="Confidence: Medium"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span><p class="why">The abstracts need names blacked out before they go.</p></div><div class="q-act"><button class="btn ok" data-act="approve" data-arg="11"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Approve</button><button class="btn" data-act="back" data-arg="11"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h11a5 5 0 010 10h-3"></path></svg>Return to the Analyst</button></div><span class="visually-hidden" role="status"></span></div></article><article class="q is-approved" id="q12"><div class="q-head"><span class="qn">12</span><div class="stack-s"><p class="q-ask">Provide copies of all construction contracts and change orders.</p><p class="q-topic">Construction. Drafted from SharePoint. Checked by the Analyst.</p></div><span class="q-meta"><span class="kind k-held bare" role="img" aria-label="Held back" title="Held back"></span></span></div>
+      <div class="q-body"><div class="q-draft answer">Construction contracts are outside the scope of this diligence, as in the prior financing for this portfolio.</div><ol class="thread" aria-label="Answer thread"><li class="prior"><b>Deal Family A 1.0</b>, to MUFG, Mar 2025. Checked by the Capital Markets lead.<q>Construction contracts are outside the scope of this diligence. MUFG accepted this.</q></li><li class="key">Answer key: construction documents was Out of scope, now Out of scope.</li><li class="now k-held"><b>This request.</b> Your rule holds back construction contracts. The draft keeps the 1.0 stance.</li></ol></div><div class="q-side"><div class="stack-s"><span class="conf high" role="img" aria-label="Confidence: High" title="Confidence: High"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span><p class="why">Same stance as 1.0. No file is sent.</p></div><p class="status-line ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Approved, 10:32</p><div class="q-act"><button class="btn quiet" data-act="unapprove" data-arg="12">Undo</button></div><span class="visually-hidden" role="status"></span></div></article><article class="q is-checked" id="q13"><div class="q-head"><span class="qn">13</span><div class="stack-s"><p class="q-ask">State the US federal tax classification of each borrower entity.</p><p class="q-topic">Tax. Written by the Tax lead. Checked by the Analyst.</p></div><span class="q-meta"><span class="kind k-new bare" role="img" aria-label="No earlier answer" title="No earlier answer"></span></span></div>
+      <div class="q-body"><div class="q-draft answer">Each borrower entity, including Holding Entity B, is a disregarded entity for US federal tax purposes.</div><ol class="thread" aria-label="Answer thread"><li class="other"><b>Deal Family B 1.0</b>, to JPMorgan, Sep 2025. Answered by the Tax lead. Another family: shown, not used.<q>The borrower is a disregarded entity for US federal tax purposes.</q></li><li class="now k-new"><b>This request.</b> Holding Entity B is new, so no earlier answer covers it. Deal Family B's answer is shown to the expert, not used.</li></ol></div><div class="q-side"><div class="stack-s"><span class="conf high" role="img" aria-label="Confidence: High" title="Confidence: High"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span><p class="why">Written by the tax expert.</p></div><div class="q-act"><button class="btn ok" data-act="approve" data-arg="13"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Approve</button><button class="btn" data-act="back" data-arg="13"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h11a5 5 0 010 10h-3"></path></svg>Return to the Analyst</button></div><span class="visually-hidden" role="status"></span></div></article><article class="q is-checked" id="q14"><div class="q-head"><span class="qn">14</span><div class="stack-s"><p class="q-ask">Describe the intended use of proceeds.</p><p class="q-topic">Business decision. Written by the Capital Markets lead. Checked by the Analyst.</p></div><span class="q-meta"><span class="kind k-new bare" role="img" aria-label="No earlier answer" title="No earlier answer"></span></span></div>
+      <div class="q-body"><div class="q-draft answer">Repayment of the existing facility and general corporate purposes.</div><ol class="thread" aria-label="Answer thread"><li class="other"><b>Deal Family C 1.0</b>, to Investor A, Feb 2026. Answered by the Capital Markets lead. Another family: shown, not used.<q>General corporate purposes and repayment of the existing facility.</q></li><li class="now k-new"><b>This request.</b> No file holds this. It is a business call, so a person writes it. Deal Family C's answer is shown, not used.</li></ol></div><div class="q-side"><div class="stack-s"><span class="conf high" role="img" aria-label="Confidence: High" title="Confidence: High"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></span><p class="why">Written by a person, not drafted.</p></div><div class="q-act"><button class="btn ok" data-act="approve" data-arg="14"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Approve</button><button class="btn" data-act="back" data-arg="14"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h11a5 5 0 010 10h-3"></path></svg>Return to the Analyst</button></div><span class="visually-hidden" role="status"></span></div></article></div>
+    <div class="panel tight cluster" style="justify-content:space-between"><p class="small">10 of 14 are not approved yet. Send opens when all are.</p></div>
+  </div></div></main>
+</div>
+<nav class="tabs" id="tabs" aria-label="Screens" hidden=""><button data-act="go" data-arg="desk" aria-current="page" hidden=""><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden=""><path d="M4 4h16v12H4z" hidden=""></path><path d="M4 12h5l1 2h4l1-2h5" hidden=""></path></svg><span hidden="">Request desk</span></button><button data-act="go" data-arg="history" hidden=""><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden=""><path d="M3 12a9 9 0 103-6.7L3 8" hidden=""></path><path d="M3 3v5h5M12 7v5l3 2" hidden=""></path></svg><span hidden="">History</span></button><button data-act="go" data-arg="answer-key" hidden=""><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden=""><circle cx="8" cy="15" r="4" hidden=""></circle><path d="M11 12l9-9M16 7l3 3" hidden=""></path></svg><span hidden="">Answer key</span></button><button data-act="go" data-arg="leadership" hidden=""><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden=""><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" hidden=""></path></svg><span hidden="">Leadership</span></button></nav>
+<div id="drawerHost"></div>
+<noscript hidden=""><p style="padding:16px">This sample needs JavaScript to show its screens. Turn JavaScript on and reload the page.</p></noscript>
+
+<script hidden="">
+"use strict";
+/* ============ Fixed sample data ============ */
+const PEOPLE = ["Analyst", "Capital Markets lead", "Power SME", "Tax lead", "Leasing analyst"];
+const BASE_LOAD = { "Analyst": 6, "Capital Markets lead": 2, "Power SME": 3, "Tax lead": 0, "Leasing analyst": 4 };
+const KIND = { carry: "Carries from 1.0", changed: "Changed since 1.0", held: "Held back", "new": "No earlier answer" };
+const CONF = { high: "High", med: "Medium", low: "Low" };
+const P = (deal, to, when, by, text) => ({ deal, to, when, by, text });
+const A1 = (to, when, by, text) => P("Deal Family A 1.0", to, when, by, text);
+
+const QS = [
+  { n: 1, topic: "Entity and KYC", ask: "State the legal name of the borrower.", kind: "carry", conf: "high",
+    draft: "Borrower Entity A LLC.", prior: A1("MUFG", "Mar 2025", "Analyst", "Borrower Entity A LLC."), key: "k1",
+    now: "The answer key says the borrower is the same entity, so the answer carries.",
+    why: "Same file and same answer as 1.0.", src: "Certificate of formation.pdf", path: "Finance external / KYC and onboarding / Entity docs / Certificate of formation.pdf" },
+  { n: 2, topic: "Entity and KYC", ask: "Provide the organisation chart for the borrower and its parent entities.", kind: "changed", conf: "med",
+    draft: "The current organisation chart is attached as Exhibit 1. Since the prior financing, Holding Entity B sits between the sponsor and the borrower.",
+    prior: A1("MUFG", "Mar 2025", "Analyst", "The organisation chart is attached as Exhibit 1."), key: "k2",
+    now: "Redrafted from Org chart 2026 v3, the newest chart.",
+    why: "The structure changed. Check the sentence on Holding Entity B.", src: "Org chart 2026 v3.pdf", path: "Finance external / KYC and onboarding / Entity docs / Org chart 2026 v3.pdf" },
+  { n: 3, topic: "Entity and KYC", ask: "List the authorised signatories, with a current ID for each.", kind: "carry", conf: "high", recency: true,
+    draft: "Two authorised signatories: the Chief Financial Officer and the Treasurer. A current ID for each is attached as Exhibit 2.",
+    older: "Two authorised signatories: the Chief Financial Officer and the Treasurer. The IDs on file from January 2025 are attached as Exhibit 2.",
+    prior: A1("MUFG", "Mar 2025", "Analyst", "Two authorised signatories. IDs are attached as Exhibit 2."), key: "k1",
+    now: "Same signatories, so the answer carries.",
+    why: "Same signatories as 1.0, from the newest list.", src: "Signatory list Nov 2026.pdf", olderSrc: "Signatory list Jan 2025.pdf", path: "Finance external / KYC and onboarding / Signatories / Signatory list Nov 2026.pdf" },
+  { n: 4, topic: "Entity and KYC", ask: "Provide a W-9 for each borrower entity.", kind: "changed", conf: "med",
+    draft: "A W-9 for each of the three borrower entities, including Holding Entity B, is attached as Exhibit 3.",
+    prior: A1("MUFG", "Mar 2025", "Analyst", "W-9s for both borrower entities are attached as Exhibit 3."), key: "k2",
+    now: "Redrafted to add the W-9 of Holding Entity B.",
+    why: "One W-9 is new. Check that it is signed.", src: "W-9 set 2026.pdf", path: "Finance external / KYC and onboarding / Tax forms / W-9 set 2026.pdf" },
+  { n: 5, topic: "Entity and KYC", ask: "Name each person who owns 25% or more of the borrower.", kind: "carry", conf: "high",
+    draft: "No person owns 25% or more of the borrower, directly or indirectly. Fund I LP and its parallel fund hold their interest through the sponsor.",
+    prior: A1("MUFG", "Mar 2025", "Analyst", "No person owns 25% or more of the borrower, directly or indirectly."), key: "k1",
+    now: "Same owners, so the answer carries.",
+    why: "Same file and same answer as 1.0.", src: "Ownership chart v7.pdf", path: "Finance external / KYC and onboarding / Entity docs / Ownership chart v7.pdf" },
+  { n: 6, topic: "Collateral", ask: "List every campus and building in the collateral pool.", kind: "changed", conf: "med",
+    draft: "Campus North, Buildings 1 to 3, and Campus River, Buildings 1 and 2.",
+    prior: A1("MUFG", "Mar 2025", "Analyst", "Campus North, Buildings 1 to 3."), key: "k3",
+    now: "Rewritten from Pool schedule 2026, the newest file.",
+    why: "The pool grew. Check the Campus River buildings.", src: "Pool schedule 2026.xlsx", path: "Finance external / Bank deals / Deal Family A 2.0 / Collateral / Pool schedule 2026.xlsx" },
+  { n: 7, topic: "Collateral", ask: "Provide the title policy for each parcel.", kind: "changed", conf: "med", fails: true,
+    draft: "Title policies for each parcel at both campuses are attached as Exhibit 5.",
+    prior: A1("MUFG", "Mar 2025", "Analyst", "Title policies for each Campus North parcel are attached as Exhibit 5."), key: "k3",
+    now: "Campus River parcels added from the newest title file.",
+    why: "New parcels. Check that each Campus River parcel has a policy.", src: "Title policies 2026.pdf", path: "Finance external / Bank deals / Deal Family A 2.0 / Title / Title policies 2026.pdf" },
+  { n: 8, topic: "Power", ask: "State the contracted utility power capacity for each building.", kind: "changed", conf: "low", group: "power",
+    draft: "Contracted capacity by building is set out in Exhibit 4.",
+    reply: "Contracted capacity for each building at both campuses is set out in Exhibit 4, from the utility agreements in force today.",
+    prior: A1("MUFG", "Mar 2025", "Power SME", "Contracted capacity is set out in Exhibit 4."), key: "k3",
+    now: "Campus River has no 1.0 answer, so the Power SME checks the figures.",
+    why: "Campus River is new to this answer.", whyAfter: "Written by the Power SME from the 2026 utility agreements.", src: "Power summary 2026.pdf", path: "Finance external / Bank deals / Deal Family A 2.0 / Power / Power summary 2026.pdf" },
+  { n: 9, topic: "Power", ask: "Describe the status of the interconnection agreement for each campus.", kind: "new", conf: "low", group: "power",
+    draft: "", reply: "Both campuses have executed interconnection agreements. Copies are in Exhibit 4.",
+    prior: null, other: P("Deal Family B 1.0", "JPMorgan", "Sep 2025", "Power SME", "Executed agreement in place."),
+    now: "Deal Family A 1.0 was not asked this. Deal Family B answered it for Campus River. It is shown to the expert, not used, because it is another family.",
+    why: "No earlier answer in this family.", whyAfter: "Written by the Power SME.", src: "Interconnection agreements.pdf", path: "Finance external / Bank deals / Deal Family A 2.0 / Power / Interconnection agreements.pdf" },
+  { n: 10, topic: "Leases", ask: "Provide the tenant and lease expiry date for each building.", kind: "carry", conf: "high", tenant: true,
+    draft: "Building 1 is leased to Tenant One until 2034. Building 2 is leased to Tenant Two until 2036.",
+    clean: "Building 1 is leased to <mark>an investment-grade tenant</mark> until 2034. Building 2 is leased to <mark>an investment-grade tenant</mark> until 2036.",
+    cleanConf: "low", cleanWhy: "Citizens asked for tenant names. Check that the answer still serves the question.",
+    prior: A1("MUFG", "Mar 2025", "Analyst", "Building 1 is leased to Tenant One until 2034. Tenant names were shared under the NDA."), key: "k6",
+    now: "Same leases as 1.0, so the answer carries.", cleanNow: "Re-cleaned by your rule. Tenant names were taken out.",
+    why: "Same file and same answer as 1.0.", src: "Lease abstracts 2026.xlsx", path: "Finance external / Bank deals / Deal Family A 2.0 / Leases / Lease abstracts 2026.xlsx" },
+  { n: 11, topic: "Leases", ask: "Provide lease abstracts for the two largest tenants.", kind: "carry", conf: "high", tenant: true,
+    draft: "Lease abstracts for Tenant One and Tenant Two are attached as Exhibit 6.",
+    clean: "Lease abstracts for <mark>the two largest tenants</mark> are attached as Exhibit 6, <mark>with tenant names taken out</mark>.",
+    cleanConf: "med", cleanWhy: "The abstracts need names blacked out before they go.",
+    prior: A1("MUFG", "Mar 2025", "Analyst", "Lease abstracts for Tenant One and Tenant Two are attached as Exhibit 6."), key: "k6",
+    now: "Same leases as 1.0, so the answer carries.", cleanNow: "Re-cleaned by your rule. Tenant names were taken out.",
+    why: "Same file and same answer as 1.0.", src: "Lease abstracts 2026.xlsx", path: "Finance external / Bank deals / Deal Family A 2.0 / Leases / Lease abstracts 2026.xlsx" },
+  { n: 12, topic: "Construction", ask: "Provide copies of all construction contracts and change orders.", kind: "held", conf: "high",
+    draft: "Construction contracts are outside the scope of this diligence, as in the prior financing for this portfolio.",
+    prior: A1("MUFG", "Mar 2025", "Capital Markets lead", "Construction contracts are outside the scope of this diligence. MUFG accepted this."), key: "k5",
+    now: "Your rule holds back construction contracts. The draft keeps the 1.0 stance.",
+    why: "Same stance as 1.0. No file is sent.", src: "", path: "" },
+  { n: 13, topic: "Tax", ask: "State the US federal tax classification of each borrower entity.", kind: "new", conf: "low", group: "tax",
+    draft: "", reply: "Each borrower entity, including Holding Entity B, is a disregarded entity for US federal tax purposes.",
+    prior: null, other: P("Deal Family B 1.0", "JPMorgan", "Sep 2025", "Tax lead", "The borrower is a disregarded entity for US federal tax purposes."),
+    now: "Holding Entity B is new, so no earlier answer covers it. Deal Family B's answer is shown to the expert, not used.",
+    why: "No earlier answer for the new entity.", whyAfter: "Written by the tax expert.", src: "Entity tax memo 2026.pdf", path: "Finance external / Tax / Entity tax memo 2026.pdf" },
+  { n: 14, topic: "Business decision", ask: "Describe the intended use of proceeds.", kind: "new", conf: "low", group: "decision",
+    draft: "", reply: "Repayment of the existing facility and general corporate purposes.",
+    prior: null, other: P("Deal Family C 1.0", "Investor A", "Feb 2026", "Capital Markets lead", "General corporate purposes and repayment of the existing facility."),
+    now: "No file holds this. It is a business call, so a person writes it. Deal Family C's answer is shown, not used.",
+    why: "A business decision, not a document.", whyAfter: "Written by a person, not drafted.", src: "", path: "" },
+];
+const GROUPS = {
+  power: { name: "Power and utility", lines: [8, 9], suggest: "Power SME", why: "Answered every power question in Deal Family A 1.0." },
+  tax: { name: "Tax", lines: [13], suggest: "Tax lead", why: "Answered the tax questions in Deal Family B 1.0. Not on this team, so ask first." },
+  decision: { name: "Business decision", lines: [14], suggest: "Capital Markets lead", why: "No file holds this. It is a business call." },
+};
+const KEYROWS = [
+  { id: "k1", fact: "Borrower entity", was: "Borrower Entity A LLC", is: "Same entity", effect: "carry", by: "Capital Markets lead, 4 Dec" },
+  { id: "k2", fact: "Holding structure", was: "Sponsor, then borrower", is: "Holding Entity B added between them", effect: "changed", by: "Capital Markets lead, 4 Dec" },
+  { id: "k3", fact: "Campuses in the pool", was: "Campus North", is: "Campus North and Campus River", effect: "changed", by: "Capital Markets lead, 4 Dec" },
+  { id: "k4", fact: "Lead bank", was: "MUFG", is: "Citizens", effect: "changed", by: "Analyst, 5 Dec", note: "Every KYC answer is addressed to Citizens." },
+  { id: "k5", fact: "Construction documents", was: "Out of scope", is: "Out of scope", effect: "held", by: "Capital Markets lead, 4 Dec" },
+  { id: "k7", fact: "Interest rate hedge", was: "None", is: "Required", effect: "changed", by: "", note: "No question on this request touches it." },
+];
+const PROPOSED = [
+  { id: "k8", fact: "Guarantor", was: "Sponsor", is: "Sponsor and Holding Entity B", effect: "changed", note: "No question on this request touches it." },
+  { id: "k9", fact: "Fiscal year end", was: "31 December", is: "Same", effect: "carry", note: "No question on this request touches it." },
+];
+const HIST = [
+  { q: "Legal name of the borrower", a: "Borrower Entity A LLC.", fam: "Deal Family A 1.0", when: "Mar 2025", party: "MUFG", pt: "bank", campus: "Campus North", tx: "Corporate revolver", by: "Analyst", src: "Certificate of formation.pdf" },
+  { q: "Construction contracts and change orders", a: "Outside the scope of this diligence.", fam: "Deal Family A 1.0", when: "Mar 2025", party: "MUFG", pt: "bank", campus: "Campus North", tx: "Corporate revolver", by: "Capital Markets lead", src: "No file: a stance" },
+  { q: "Contracted power capacity by building", a: "Set out in Exhibit 4.", fam: "Deal Family A 1.0", when: "Mar 2025", party: "MUFG", pt: "bank", campus: "Campus North", tx: "Corporate revolver", by: "Power SME", src: "Power summary 2025.pdf" },
+  { q: "Tenant and lease expiry by building", a: "Tenant names shared under the NDA, with expiry by building.", fam: "Deal Family A 1.0", when: "Mar 2025", party: "MUFG", pt: "bank", campus: "Campus North", tx: "Corporate revolver", by: "Analyst", src: "Lease abstracts 2025.xlsx" },
+  { q: "Interconnection agreement status", a: "Executed agreement in place.", fam: "Deal Family B 1.0", when: "Sep 2025", party: "JPMorgan", pt: "bank", campus: "Campus River", tx: "Construction loan", by: "Power SME", src: "Interconnection agreements.pdf" },
+  { q: "Identification for each signer", a: "Provided through the bank's own KYC upload.", fam: "Deal Family B 1.0", when: "Sep 2025", party: "Société Générale", pt: "bank", campus: "Campus River", tx: "Construction loan", by: "Analyst", src: "Signatory list Jan 2025.pdf" },
+  { q: "Tax classification of the borrower", a: "A disregarded entity for US federal tax purposes.", fam: "Deal Family B 1.0", when: "Sep 2025", party: "JPMorgan", pt: "bank", campus: "Campus River", tx: "Construction loan", by: "Tax lead", src: "Entity tax memo 2025.pdf" },
+  { q: "Site plans and permits", a: "Shared by a view-only folder link.", fam: "Deal Family C 1.0", when: "Nov 2025", party: "Appraiser A", pt: "other", campus: "Campus Lake", tx: "Appraisal", by: "Analyst", src: "Site plans.pdf" },
+  { q: "Construction contract values", a: "Contract summary with values shared.", fam: "Deal Family C 1.0", when: "Nov 2025", party: "Appraiser A", pt: "other", campus: "Campus Lake", tx: "Appraisal", by: "Capital Markets lead", src: "Contract summary.xlsx" },
+  { q: "Lease expiry schedule", a: "Remaining term by building is in Exhibit 6.", fam: "Deal Family C 1.0", when: "Feb 2026", party: "Investor A", pt: "investor", campus: "Campus Lake", tx: "ABS issue", by: "Analyst", src: "Lease abstracts 2026.xlsx" },
+  { q: "Use of proceeds", a: "General corporate purposes and repayment of the existing facility.", fam: "Deal Family C 1.0", when: "Feb 2026", party: "Investor A", pt: "investor", campus: "Campus Lake", tx: "ABS issue", by: "Capital Markets lead", src: "No file: a business decision" },
+  { q: "Beneficial owners over 25%", a: "No person owns 25% or more, directly or indirectly.", fam: "Deal Family B 1.0", when: "Sep 2025", party: "JPMorgan", pt: "bank", campus: "Campus River", tx: "Construction loan", by: "Analyst", src: "Ownership chart v6.pdf" },
+];
+const HREQ = [
+  { party: "Société Générale", pt: "bank", what: "Diligence list", fam: "Deal Family B 1.0", campus: "Campus River", tx: "Construction loan", when: "9 Dec 2026", n: 22, by: "Analyst" },
+  { party: "Investor A", pt: "investor", what: "ABS investor questions", fam: "Deal Family C 1.0", campus: "Campus Lake", tx: "ABS issue", when: "Feb 2026", n: 18, by: "Capital Markets lead" },
+  { party: "Appraiser A", pt: "other", what: "Appraisal data request", fam: "Deal Family C 1.0", campus: "Campus Lake", tx: "Appraisal", when: "Nov 2025", n: 7, by: "Analyst" },
+  { party: "JPMorgan", pt: "bank", what: "KYC and diligence", fam: "Deal Family B 1.0", campus: "Campus River", tx: "Construction loan", when: "Sep 2025", n: 26, by: "Analyst" },
+  { party: "MUFG", pt: "bank", what: "KYC and diligence", fam: "Deal Family A 1.0", campus: "Campus North", tx: "Corporate revolver", when: "Mar 2025", n: 31, by: "Analyst" },
+];
+const SCREENS = [
+  { id: "desk", name: "Request desk", top: true },
+  { id: "describe", name: "Describe", step: true, role: "Analyst" },
+  { id: "drafts", name: "Drafts", step: true, role: "Analyst checks" },
+  { id: "experts", name: "Experts", step: true, role: "Capital Markets lead assigns" },
+  { id: "approve", name: "Approve", step: true, role: "Capital Markets lead approves" },
+  { id: "send", name: "Send", step: true, role: "Analyst sends by email" },
+  { id: "record", name: "Record", step: true, role: "Kept inside Compass" },
+  { id: "history", name: "History", top: true },
+  { id: "answer-key", name: "Answer key", top: true },
+  { id: "leadership", name: "Leadership", top: true },
+];
+const STEP_IDS = SCREENS.filter((s) => s.step).map((s) => s.id);
+
+/* ============ State ============ */
+const TENANT_RULE = 'We are not sharing tenant names on this deal. Say "an investment-grade tenant".';
+let S, timer = null;
+function seed() {
+  return {
+    clock: 12,
+    opened: false, described: false, descText: "Refinancing of Deal Family A, with Citizens as lead bank. Adds Campus River to the pool. Same sponsor; a new holding entity sits above the borrower. Construction documents stay out of scope, as in 1.0.",
+    understood: null,
+    drafting: { state: "none", done: 0 },
+    lines: QS.map((q) => ({ n: q.n, ready: false, status: "none", text: "", conf: q.conf, edited: false, cleaned: false, pinned: false, firstBy: "", checkedBy: "", checkedAt: "", approvedAt: "", assigned: "", assignedAt: "", sentBack: "", editing: false, editText: "", replying: false, replyText: "", backing: false, backText: "" })),
+    rules: [{ id: "r1", text: "Construction contracts stay out on any Deal Family A deal.", from: "Carried from 1.0. Set by the Capital Markets lead.", tenant: false }],
+    ruleDraft: TENANT_RULE,
+    groups: { power: { pick: "Power SME", sent: "" }, tax: { pick: "Tax lead", sent: "" }, decision: { pick: "Capital Markets lead", sent: "" } },
+    filter: "all",
+    keyConfirmed: false, keyProposed: false, keyAccepted: [], keyAdded: [], keyAdding: false, keyNew: { fact: "", was: "", is: "" },
+    queue: [
+      { id: "jpm", party: "JPMorgan", what: "KYC refresh", fam: "Deal Family B 1.0", n: 9, arrived: "14 Dec", due: "18 Dec", stage: "With experts", st: "expert", who: "Power SME" },
+      { id: "apr", party: "Appraiser A", what: "Appraisal data request", fam: "Deal Family C 1.0", n: 7, arrived: "11 Dec", due: "17 Dec", stage: "Approved, ready to send", st: "ready", who: "Analyst" },
+      { id: "sg", party: "Société Générale", what: "Diligence list", fam: "Deal Family B 1.0", n: 22, arrived: "2 Dec", due: "10 Dec", stage: "Sent 9 Dec, record saved", st: "sent", who: "Analyst" },
+    ],
+    uploaded: false, forwarded: false,
+    pdfSaved: false, outlook: false, sent: false, sentAt: "", recordSaved: false,
+    link: { party: "Appraiser A", days: "30", made: false, ended: false, madeAt: "" },
+    hist: { state: "loaded", tab: "answers", f: { investor: "", bank: "", campus: "", tx: "", fam: "", text: "" }, open: -1 },
+    log: [{ t: "09:12", who: "Desk", text: "Read the Citizens diligence list from the team's request mailbox. 14 questions found." }],
+    bulkOn: true,
+    ui: { screen: "desk", flash: null, notes: false, theme: "light", drafts: "", focus: 0 },
+  };
+}
+const L = (n) => S.lines[n - 1];
+const Q = (n) => QS[n - 1];
+const fmt = (m) => { const h = 9 + Math.floor(m / 60), mm = m % 60; return String(h).padStart(2, "0") + ":" + String(mm).padStart(2, "0"); };
+function tick(m) { S.clock += m || 1; return fmt(S.clock); }
+function log(who, text, m) { S.log.push({ t: tick(m), who, text }); }
+const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const flash = (at, text, warn) => { S.ui.flash = { at, text, warn: !!warn }; };
+const ready = () => S.lines.filter((l) => l.ready);
+const hasDraft = (l) => ["draft", "checked", "approved"].includes(l.status);
+const count = {
+  drafted: () => S.lines.filter(hasDraft).length,
+  checked: () => S.lines.filter((l) => l.status === "checked" || l.status === "approved").length,
+  approved: () => S.lines.filter((l) => l.status === "approved").length,
+  toCheck: () => S.lines.filter((l) => l.status === "draft").length,
+  toApprove: () => S.lines.filter((l) => l.status === "checked").length,
+  withExpert: () => S.lines.filter((l) => l.status === "assigned").length,
+  needExpert: () => S.lines.filter((l) => l.status === "expert").length,
+};
+const tenantRuleOn = () => S.rules.some((r) => r.tenant);
+function lineKind(l) { const q = Q(l.n); return q.tenant && l.cleaned ? "held" : q.kind; }
+function lineWhy(l) { const q = Q(l.n); if (q.tenant && l.cleaned) return q.cleanWhy; if (q.recency && l.pinned) return "An older file is pinned. Citizens asked for a current ID."; if (q.group && l.firstBy && l.firstBy !== "Tool") return q.whyAfter; return q.why; }
+function stageOf() {
+  if (S.sent) return "record"; if (count.approved() === 14) return "send";
+  if (S.drafting.state === "done") { if (count.toCheck() || S.lines.some((l) => l.status === "nosrc")) return "drafts"; if (count.needExpert()) return "experts"; if (count.toApprove()) return "approve"; if (count.withExpert()) return "experts"; return "approve"; }
+  if (S.described || S.drafting.state !== "none") return "drafts"; if (S.opened) return "describe"; return "desk";
+}
+
+/* ============ Acts. Each one moves state and leaves an answer at the press. ============ */
+const A = {
+  go(s) { setScreen(s); },
+  openRequest() { if (!S.opened) { S.opened = true; log("Analyst", "Opened the Citizens diligence list.", 2); } setScreen("describe"); },
+  upload() { if (S.uploaded) return; S.uploaded = true; S.queue.unshift({ id: "up", party: "MUFG", what: "KYC refresh", fam: "Deal Family A 2.0", n: 9, arrived: "Today " + tick(1), due: "8 Jan", stage: "New, not described", st: "new", who: "Analyst" }); log("Analyst", "Uploaded MUFG KYC refresh.xlsx. 9 questions found."); flash("intake", "MUFG KYC refresh.xlsx read: 9 questions found. It is now in the queue."); },
+  forward() { if (S.forwarded) return; S.forwarded = true; S.queue.unshift({ id: "fw", party: "Appraiser B", what: "Valuation data request", fam: "Deal Family C 1.0", n: 6, arrived: "Today " + tick(1), due: "6 Jan", stage: "New, not described", st: "new", who: "Analyst" }); log("Desk", "Read a forwarded email from Appraiser B. 6 questions found."); flash("intake", "1 forwarded email read from the mailbox: Appraiser B, 6 questions. It is now in the queue."); },
+  readAgain() { S.understood = understand(S.descText); flash("understood", "Read again. The summary below now matches your words."); },
+  confirmDescribe() { if (S.drafting.state !== "none") { setScreen("drafts"); return; } if (!S.understood) S.understood = understand(S.descText); S.described = true; log("Analyst", "Described the transaction: " + S.understood.fam + ", " + S.understood.tx.toLowerCase() + ".", 4); A.startDraft(); setScreen("drafts"); },
+  startDraft() { S.drafting = { state: "running", done: S.drafting.done || 0 }; runTimer(320); },
+  stopDraft() { clearInterval(timer); timer = null; S.drafting.state = "stopped"; log("Analyst", `Stopped drafting after ${S.drafting.done} of 14.`); flash("drafting", `Drafting stopped. ${S.drafting.done} drafts are kept.`, true); },
+  resumeDraft() { A.startDraft(); flash("drafting", "Drafting the rest."); },
+  retryAll() { S.drafting = { state: "running", done: 0 }; runTimer(320); },
+  check(n) { const l = L(n); if (l.status !== "draft") return; l.status = "checked"; l.checkedBy = "Analyst"; l.checkedAt = tick(2); l.sentBack = ""; S.log.push({ t: l.checkedAt, who: "Analyst", text: `Checked question ${n}.` }); flash("q" + n, `Checked at ${l.checkedAt}. It now waits for the Capital Markets lead.`); },
+  uncheck(n) { const l = L(n); if (l.status !== "checked") return; l.status = "draft"; l.checkedBy = ""; log("Analyst", `Reopened question ${n}.`); flash("q" + n, "Reopened. It is back on your list to check.", true); },
+  checkAll() { const ids = S.lines.filter((l) => l.status === "draft" && l.conf === "high").map((l) => l.n); ids.forEach((n) => { const l = L(n); l.status = "checked"; l.checkedBy = "Analyst"; l.checkedAt = fmt(S.clock + 1); }); if (ids.length) log("Analyst", `Checked the High lines: ${ids.join(", ")}.`, 2); flash("filters", ids.length ? `${ids.length} High lines checked: ${ids.join(", ")}.` : "No High line is left to check.", !ids.length); },
+  edit(n) { const l = L(n); l.editing = !l.editing; l.editText = stripMarks(l.text); },
+  editSave(n) { const l = L(n); const t = (l.editText || "").trim(); if (!t) return; l.text = esc(t); l.edited = true; l.editing = false; if (l.status === "checked") l.status = "draft"; log("Analyst", `Edited question ${n}.`, 2); flash("q" + n, "Your wording is saved. Check it when it reads right."); },
+  retrySrc(n) { const l = L(n); l.status = "draft"; l.text = Q(n).draft; l.firstBy = "Tool"; log("Desk", `Read the Campus River title folder on the second try. Drafted question ${n}.`, 1); flash("q" + n, "The folder opened. The draft is below."); },
+  pin(n) { const l = L(n); l.pinned = !l.pinned; l.text = l.pinned ? Q(n).older : Q(n).draft; l.conf = l.pinned ? "med" : "high"; if (l.status === "checked" || l.status === "approved") l.status = "draft"; log("Analyst", l.pinned ? `Pinned the older file on question ${n}: ${Q(n).olderSrc}.` : `Unpinned question ${n}. The newest file wins again.`); flash("q" + n, l.pinned ? "Older file pinned. The pin shows on the answer key." : "Unpinned. The newest file wins again.", l.pinned); },
+  copyPath(n) { flash("src" + n, "Path copied."); },
+  filter(f) { S.filter = f; },
+  addRule() {
+    const t = (S.ruleDraft || "").trim(); if (!t) { flash("rules", "Write the rule first, in your own words.", true); return; }
+    const tenant = /tenant/i.test(t) && !tenantRuleOn();
+    S.rules.push({ id: "r" + (S.rules.length + 1), text: t, from: "Added today by the Analyst.", tenant });
+    S.ruleDraft = "";
+    if (tenant && !S.lines.some((l) => l.ready && Q(l.n).tenant)) { reclean(true); log("Analyst", "Added a rule: no tenant names. Drafts still to come follow it.", 2); flash("rules", "Rule added. The drafts still to come follow it."); return; }
+    if (tenant) { const changed = reclean(true); const low = changed.filter((n) => L(n).conf === "low"); log("Analyst", `Added a rule: no tenant names. Re-cleaned questions ${changed.join(" and ")}.`, 2);
+      flash("rules", `${changed.length} drafts rewritten: questions ${changed.join(" and ")}.` + (low.length ? ` Question ${low.join(", ")} is now Low. Check that it still answers the question.` : ""));
+    } else { log("Analyst", "Added a rule. No draft mentions it."); flash("rules", "Rule added. No draft mentions it, so no draft changed."); }
+  },
+  removeRule(id) { const r = S.rules.find((x) => x.id === id); if (!r) return; S.rules = S.rules.filter((x) => x.id !== id); if (r.tenant) { const ch = reclean(false); log("Analyst", "Removed the tenant-name rule. Questions " + ch.join(" and ") + " carry the 1.0 wording again."); flash("rules", `Rule removed. Questions ${ch.join(" and ")} are back to the 1.0 wording.`, true); } else { log("Analyst", "Removed a rule."); flash("rules", "Rule removed.", true); } },
+  assign(g) { const G = S.groups[g]; const who = G.pick; G.sent = tick(3); GROUPS[g].lines.forEach((n) => { const l = L(n); l.status = "assigned"; l.assigned = who; l.assignedAt = G.sent; }); log("Capital Markets lead", `Assigned ${GROUPS[g].lines.length === 1 ? "question " + GROUPS[g].lines[0] : "questions " + GROUPS[g].lines.join(" and ")} to the ${who}.`, 0); flash("g-" + g, `Assigned to the ${who} at ${G.sent}. Due 18 Dec.`); },
+  unassign(g) { GROUPS[g].lines.forEach((n) => { const l = L(n); if (l.status === "assigned") { l.status = "expert"; l.assigned = ""; } }); S.groups[g].sent = ""; log("Capital Markets lead", `Took back the ${GROUPS[g].name.toLowerCase()} questions.`); flash("g-" + g, "Taken back. Pick who answers.", true); },
+  reply(n) { const l = L(n); l.replying = !l.replying; if (l.replying && !l.replyText) l.replyText = Q(n).reply; },
+  replySave(n) { const l = L(n); const t = (l.replyText || "").trim(); if (!t) return; l.text = esc(t); l.status = "draft"; l.firstBy = l.assigned; l.conf = "high"; l.replying = false; log(l.assigned, `Answered question ${n}.`, 6); flash("r" + n, `The ${l.assigned}'s answer is in. The Analyst checks it on Drafts.`); },
+  approve(n) { const l = L(n); if (l.status !== "checked") return; l.status = "approved"; l.approvedAt = tick(1); S.log.push({ t: l.approvedAt, who: "Capital Markets lead", text: `Approved question ${n}.` }); flash("a" + n, `Approved at ${l.approvedAt}. ${count.approved()} of 14 approved.`); },
+  unapprove(n) { const l = L(n); if (l.status !== "approved" || S.outlook) return; l.status = "checked"; l.approvedAt = ""; log("Capital Markets lead", `Took back the approval on question ${n}.`); flash("a" + n, "Approval taken back.", true); },
+  approveChecked() { const ids = S.lines.filter((l) => l.status === "checked").map((l) => l.n); if (!ids.length) return; const t = tick(2); ids.forEach((n) => { L(n).status = "approved"; L(n).approvedAt = t; }); S.log.push({ t, who: "Capital Markets lead", text: `Approved the ${ids.length} checked questions: ${ids.join(", ")}.` }); flash("bulk", `${ids.length} approved at ${t}. ${count.approved()} of 14 approved.`); },
+  back(n) { const l = L(n); l.backing = !l.backing; if (l.backing && !l.backText) l.backText = "Say which exhibit holds each campus."; },
+  backSave(n) { const l = L(n); const t = (l.backText || "").trim(); if (!t) return; l.status = "draft"; l.sentBack = t; l.backing = false; l.checkedBy = ""; log("Capital Markets lead", `Returned question ${n} to the Analyst.`); flash("a" + n, "Returned. It is on the Analyst's list with your note."); },
+  pdf() { S.pdfSaved = true; log("Analyst", "Saved Citizens diligence list, completed.pdf."); flash("send", "Saved: Citizens diligence list, completed.pdf"); },
+  outlook() { if (count.approved() < 14) return; S.outlook = true; S.pdfSaved = true; log("Analyst", "Opened the email draft in Outlook, with the filled PDF attached.", 3); flash("send", "The draft is open in Outlook. Nothing has gone to Citizens. Send it from there, then come back and mark it sent."); },
+  markSent() { if (!S.outlook || S.sent) return; S.sent = true; S.sentAt = tick(4); S.recordSaved = true; S.log.push({ t: S.sentAt, who: "Analyst", text: "Sent the response to Citizens from Outlook." }); S.log.push({ t: S.sentAt, who: "Desk", text: "Saved the record to the Deal Family A 2.0 folder in SharePoint." }); flash("send", `Marked sent at ${S.sentAt}. The record is saved.`); },
+  makeLink() { S.link.made = true; S.link.ended = false; S.link.madeAt = tick(2); log("Analyst", `Made a view-only folder link for ${S.link.party}. It ends in ${S.link.days} days.`, 0); flash("link", `Link made for ${S.link.party}. View only. It ends in ${S.link.days} days.`); },
+  endLink() { S.link.ended = true; log("Analyst", `Ended ${S.link.party}'s folder link.`); flash("link", "Access ended. The link no longer opens.", true); },
+  exportRecord() { flash("record", "Saved: Citizens response record.pdf. It stays inside Compass."); },
+  htab(t) { S.hist.tab = t; },
+  hclear() { S.hist.f = { investor: "", bank: "", campus: "", tx: "", fam: "", text: "" }; flash("hist", "Filters cleared."); },
+  hload() { S.hist.state = "loading"; setTimeout(() => { S.hist.state = "loaded"; flash("hist", "Loaded 5 past requests and 12 answers from last year's transactions and the Q&A tracker."); render(); }, 1400); },
+  hretry() { A.hload(); },
+  hopen(i) { S.hist.open = S.hist.open === +i ? -1 : +i; },
+  keyConfirm() { S.keyConfirmed = true; log("Capital Markets lead", "Confirmed the answer key: interest rate hedge required in 2.0."); flash("key", "Confirmed. The hedge row now carries your name."); },
+  keyUpload() { S.keyProposed = true; log("Analyst", "Uploaded Structure sheet 2.0.xlsx. 2 rows proposed.", 2); flash("key", "Structure sheet 2.0.xlsx read. 2 rows are proposed below. Accept each one you agree with."); },
+  keyAccept(id) { if (!S.keyAccepted.includes(id)) S.keyAccepted.push(id); log("Analyst", "Accepted an answer key row: " + PROPOSED.find((p) => p.id === id).fact + "."); flash("key", "Row added to the answer key."); },
+  keyDrop(id) { S.keyAccepted.push("x" + id); flash("key", "Row left out.", true); },
+  keyAddOpen() { S.keyAdding = !S.keyAdding; },
+  keyAddSave() { const k = S.keyNew; if (!k.fact.trim() || !k.is.trim()) { flash("keyadd", "Name the fact and what it is in 2.0.", true); return; } S.keyAdded.push({ id: "u" + S.keyAdded.length, fact: k.fact.trim(), was: k.was.trim() || "Not recorded", is: k.is.trim(), effect: "changed", by: "", note: "Not confirmed yet." }); S.keyNew = { fact: "", was: "", is: "" }; S.keyAdding = false; log("Analyst", "Added a change to the answer key."); flash("key", "Change added. The Capital Markets lead confirms it."); },
+  theme() { S.ui.theme = S.ui.theme === "dark" ? "light" : "dark"; applyTheme(); writeHash(); },
+  notes() { S.ui.notes = !S.ui.notes; },
+  bulkToggle() { S.bulkOn = !S.bulkOn; },
+  reset() { clearInterval(timer); timer = null; const th = S.ui.theme; S = seed(); S.ui.theme = th; S.ui.notes = false; setScreen("desk"); },
+  jump(n) { S.ui.focus = +n; const sc = S.ui.screen === "approve" ? "approve" : "drafts"; S.filter = "all"; setScreen(sc, true); },
+};
+function stripMarks(t) { return String(t).replace(/<\/?mark>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"'); }
+function reclean(on) {
+  const ch = [];
+  S.lines.forEach((l) => { const q = Q(l.n); if (!q.tenant) return; l.cleaned = on; if (!l.ready) return; ch.push(l.n);
+    if (!l.edited) l.text = on ? q.clean : q.draft; l.conf = on ? q.cleanConf : q.conf; if (l.status === "checked" || l.status === "approved") { l.status = "draft"; l.checkedBy = ""; } });
+  return ch;
+}
+function runTimer(ms) {
+  clearInterval(timer);
+  timer = setInterval(() => {
+    if (S.drafting.state !== "running") { clearInterval(timer); timer = null; return; }
+    S.drafting.done = Math.min(14, S.drafting.done + 1); readyLine(S.drafting.done);
+    if (S.drafting.done >= 14) { finishDraft(); }
+    if (["drafts", "describe"].includes(S.ui.screen) || true) render();
+  }, ms);
+}
+function readyLine(n) {
+  const l = L(n), q = Q(n); if (l.ready) return; l.ready = true;
+  if (q.fails) { l.status = "nosrc"; return; }
+  if (q.group) { l.status = "expert"; l.text = q.draft; l.firstBy = q.draft ? "Tool" : ""; return; }
+  l.status = "draft"; l.firstBy = "Tool"; l.text = q.tenant && tenantRuleOn() ? q.clean : q.draft; if (q.tenant && tenantRuleOn()) { l.cleaned = true; l.conf = q.cleanConf; }
+}
+function finishDraft() {
+  clearInterval(timer); timer = null; for (let n = 1; n <= 14; n++) readyLine(n);
+  S.drafting = { state: "done", done: 14 };
+  log("Desk", `Drafted ${count.drafted()} of 14 from SharePoint and Deal Family A 1.0. 3 need an expert, 1 needs a person, 1 folder could not be read.`, 3);
+}
+function understand(t) {
+  const has = (re) => re.test(t);
+  const banks = ["Citizens", "MUFG", "JPMorgan", "Société Générale"].filter((b) => t.includes(b));
+  const campuses = ["Campus North", "Campus River", "Campus Lake"].filter((c) => t.includes(c));
+  if (has(/Deal Family A/) && !campuses.includes("Campus North")) campuses.unshift("Campus North");
+  const fam = has(/Deal Family B/) ? "Deal Family B" : has(/Deal Family C/) ? "Deal Family C" : "Deal Family A";
+  const tx = has(/apprais/i) ? "Appraisal" : has(/ABS|bond/i) ? "ABS issue" : has(/construction loan/i) ? "Construction loan" : has(/KYC/i) ? "KYC refresh" : has(/refinanc/i) ? "Refinancing of the corporate revolver" : "Not clear. Say the type of deal.";
+  return { fam: fam + (fam === "Deal Family A" ? ", version 2.0" : ", version 1.0"), prior: fam === "Deal Family A" ? "Deal Family A 1.0, answered for MUFG in March 2025. Its 31 answers are the starting point." : "None. This family has no earlier version.", bank: banks.join(" and ") || "Not named. Say who asked.", tx, campuses: campuses.join(" and ") || "Not named.", scope: has(/construction/i) && has(/out of scope/i) ? "Construction documents stay out, as in 1.0." : "No scope limit stated." };
+}
+
+/* ============ Presets: each deep link opens on the state its screen needs ============ */
+function preset(s, st) {
+  S = seed(); const th = S.ui.theme;
+  const upto = { desk: 0, describe: 1, drafts: 2, experts: 3, approve: 4, send: 5, record: 6, history: 4, "answer-key": 4, leadership: 4 }[s] || 0;
+  if (upto >= 1) { S.opened = true; S.clock = 14; S.log.push({ t: "09:14", who: "Analyst", text: "Opened the Citizens diligence list." }); S.understood = understand(S.descText); }
+  if (upto >= 2) { S.described = true; S.log.push({ t: "09:18", who: "Analyst", text: "Described the transaction: Deal Family A, version 2.0, refinancing of the corporate revolver." }); S.clock = 18; finishDraft(); }
+  if (upto >= 3) { S.ruleDraft = TENANT_RULE; A.addRule(); A.retrySrc(7); [1, 2, 3, 4, 5, 6, 7, 10, 11, 12].forEach((n) => A.check(n)); }
+  if (upto >= 4) { Object.keys(GROUPS).forEach((g) => A.assign(g)); [8, 9, 13, 14].forEach((n) => { L(n).replyText = Q(n).reply; A.replySave(n); A.check(n); }); [1, 3, 5, 12].forEach((n) => A.approve(n)); }
+  if (upto >= 5 && st !== "locked") { S.lines.forEach((l) => { if (l.status === "checked") A.approve(l.n); }); }
+  if (upto >= 6) { A.outlook(); A.markSent(); }
+  if (s === "send" && st === "locked") { /* stays at the approve preset: 4 approved */ }
+  if (s === "drafts" && st === "loading") { S = seed(); S.opened = S.described = true; S.understood = understand(S.descText); S.drafting = { state: "running", done: 0 }; for (let n = 1; n <= 6; n++) readyLine(n); S.drafting.done = 6; runTimer(900); }
+  if (s === "drafts" && st === "failed") { S = seed(); S.opened = S.described = true; S.understood = understand(S.descText); S.drafting = { state: "failed", done: 0 }; }
+  if (s === "drafts" && st === "empty") { S = seed(); S.opened = true; }
+  if (s === "history" && st) { if (st === "filtered") { S.hist.f.bank = "Citizens"; S.hist.f.campus = "Campus Lake"; } else S.hist.state = st; }
+  S.ui = { screen: s, flash: null, notes: false, theme: th, focus: 0 };
+}
+
+/* ============ Rendering ============ */
+const ICON = {
+  check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>',
+  edit: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>',
+  file: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4"/></svg>',
+  chev: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  person: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
+  mail: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+  lock: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>',
+  up: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>',
+  back: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg>',
+  desk: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v12H4z"/><path d="M4 12h5l1 2h4l1-2h5"/></svg>',
+  hist: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 103-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>',
+  key: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg>',
+  lead: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+};
+const NAVICON = { desk: ICON.desk, history: ICON.hist, "answer-key": ICON.key, leadership: ICON.lead };
+const F = (at) => (S.ui.flash && S.ui.flash.at === at ? `<p class="flash${S.ui.flash.warn ? " warn" : ""}" role="status">${S.ui.flash.warn ? "" : ICON.check}${esc(S.ui.flash.text)}</p>` : `<span class="visually-hidden" role="status"></span>`);
+/* A status word shows once per screen, in the legend. Rows show the same status by shape and colour (ux-label-once). */
+const confHtml = (c, word) => `<span class="conf ${c}"${word ? "" : ` role="img" aria-label="Confidence: ${CONF[c]}" title="Confidence: ${CONF[c]}"`}><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>${word ? CONF[c] : ""}</span>`;
+const kindHtml = (k, word) => word ? `<span class="kind k-${k}">${KIND[k]}</span>` : `<span class="kind k-${k} bare" role="img" aria-label="${KIND[k]}" title="${KIND[k]}"></span>`;
+const legend = (conf) => `<div class="legend" aria-label="Key">${["carry", "changed", "held", "new"].map((k) => kindHtml(k, true)).join("")}${conf ? `<span class="legend-conf">Confidence: ${["high", "med", "low"].map((c) => confHtml(c, true)).join("")}</span>` : ""}</div>`;
+const scr = (id) => SCREENS.find((s) => s.id === id);
+
+function navBadge(id) {
+  const d = S.drafting.state === "done";
+  const map = { drafts: d ? count.toCheck() + S.lines.filter((l) => l.status === "nosrc").length : 0, experts: count.needExpert(), approve: count.toApprove(), send: count.approved() === 14 && !S.sent ? 1 : 0 };
+  const v = map[id]; if (id === "record" && S.sent) return '<span class="badge done" aria-label="saved">' + ICON.check + "</span>";
+  return v ? `<span class="badge${stageOf() === id ? " hot" : ""}">${v}</span>` : "";
+}
+function renderNav() {
+  const cur = S.ui.screen;
+  const item = (s, sub) => `<button class="nav${sub ? " sub" : ""}" data-act="go" data-arg="${s.id}" ${cur === s.id ? 'aria-current="page"' : ""}>${NAVICON[s.id] || ""}<span>${s.name}</span>${s.step ? navBadge(s.id) : ""}</button>`;
+  document.getElementById("side").innerHTML =
+    item(scr("desk")) + `<p class="group">Open request: Citizens</p>` + STEP_IDS.map((id) => item(scr(id), true)).join("") +
+    `<p class="group">Look up</p>` + item(scr("history")) + item(scr("answer-key")) + `<p class="group">Read across deals</p>` + item(scr("leadership")) +
+    `<p class="foot">Files stay in SharePoint. The bank's data room stays the bank's. This desk holds the questions, the answers and who checked them.</p>`;
+  const tabsTop = ["desk", "history", "answer-key", "leadership"];
+  const inReq = STEP_IDS.includes(cur);
+  document.getElementById("tabs").innerHTML = tabsTop.map((id) => `<button data-act="go" data-arg="${id}" ${cur === id || (id === "desk" && inReq) ? 'aria-current="page"' : ""}>${NAVICON[id]}<span>${scr(id).name}</span></button>`).join("");
+}
+function tally() {
+  const cells = S.lines.map((l) => { const st = l.status === "approved" ? "s-approved" : l.status === "checked" ? "s-checked" : hasDraft(l) ? "s-draft" : ""; return `<button class="cell ${st}" data-act="jump" data-arg="${l.n}" aria-label="Question ${l.n}">${l.n}</button>`; }).join("");
+  return `<div class="tally"><div class="cells" role="group" aria-label="The 14 questions, one box each">${cells}</div>
+  <p class="tally-key"><span><i class="k-sw n"></i>No draft <b>${14 - count.drafted()}</b></span><span><i class="k-sw d"></i>Drafted <b>${count.drafted()}</b></span><span><i class="k-sw c"></i>Checked <b>${count.checked()}</b></span><span><i class="k-sw a"></i>Approved <b>${count.approved()}</b> of 14</span></p></div>`;
+}
+function reqHead(id, lead) {
+  const s = scr(id);
+  const rail = `<div class="rail-wrap"><div class="rail" role="navigation" aria-label="Steps of this request">${STEP_IDS.map((x, i) => `<button data-act="go" data-arg="${x}" ${x === id ? 'aria-current="page"' : ""}><span class="n">${i + 1}</span>${scr(x).name}</button>`).join("")}</div></div>`;
+  return rail + `<header class="reqhead"><div class="titlerow"><div class="stack-s"><p class="small muted">Citizens diligence list, Deal Family A 2.0. Due 23 Dec.</p><h1>${s.name}</h1></div><span class="role">${ICON.person}${s.role}</span></div>${lead ? `<p class="lead">${lead}</p>` : ""}${id !== "describe" ? tally() : ""}</header>`;
+}
+function nextBtn(to, label) { return `<button class="btn primary" data-act="go" data-arg="${to}">${label}${ICON.chev}</button>`; }
+
+/* ---- Request desk ---- */
+function vDesk() {
+  const st = stageOf();
+  const order = ["desk", "describe", "drafts", "experts", "approve", "send", "record"];
+  const ix = order.indexOf(st);
+  const steps = [["describe", "Describe", "Analyst says what the deal is"], ["drafts", "Drafts", "Desk drafts, Analyst checks"], ["experts", "Experts", "Lead picks who answers"], ["approve", "Approve", "Lead approves each line"], ["send", "Send", "Analyst emails the PDF"], ["record", "Record", "Who checked what, kept"]];
+  const route = steps.map(([id, nm, d], i) => `<li class="${S.sent || i + 1 < ix ? "done" : i + 1 === ix ? "cur" : ""}"><b>${nm}</b>${d}</li>`).join("");
+  const cta = !S.opened ? `<button class="btn primary" data-act="openRequest">Start: describe the transaction${ICON.chev}</button>` : S.sent ? `<button class="btn" data-act="go" data-arg="record">Open the record${ICON.chev}</button>` : nextBtn(st === "desk" ? "describe" : st, "Carry on: " + scr(st === "desk" ? "describe" : st).name);
+  const myCheck = count.toCheck() + (S.drafting.state === "done" ? S.lines.filter((l) => l.status === "nosrc").length : 0);
+  const rows = S.queue.map((r) => `<tr><td data-l="From"><b>${esc(r.party)}</b><br><span class="small muted">${esc(r.what)}</span></td><td data-l="Deal">${esc(r.fam)}</td><td data-l="Questions" class="num">${r.n}</td><td data-l="Arrived">${esc(r.arrived)}</td><td data-l="Due">${esc(r.due)}</td><td data-l="Where it is"><span class="stagepill st-${r.st}">${esc(r.stage)}</span><br><span class="small muted">${esc(r.who)}</span></td></tr>`).join("");
+  return `<div class="page stack-l">
+  <header class="stack-s"><p class="small muted">Wednesday 16 December</p><h1>Request desk</h1><p class="lead">Every lender, investor and appraiser request lands here. Each one runs the same six steps, from the words that describe the deal to the record of who checked each answer.</p></header>
+  <section class="arrival" aria-labelledby="arr-h">
+    <div class="stack"><p class="when">${S.sent ? "Sent at " + S.sentAt : S.opened ? "In progress" : "New at 09:12"}</p><h2 id="arr-h" style="font-size:1.375rem">Citizens diligence list</h2>
+    <p class="lead">14 questions for the refinancing of Deal Family A. Citizens leads. Due 23 Dec. It came in by email to the team's request mailbox, as a blank sheet.</p></div>
+    <ol class="route" aria-label="Steps of this request">${route}</ol>
+    ${S.drafting.state === "done" ? tally() : ""}
+    <div class="cluster">${cta}</div>
+  </section>
+  <div class="sidebar">
+    <div class="side-main stack-l">
+      <section class="panel stack" aria-labelledby="in-h"><h2 id="in-h">Bring in a request</h2>
+        <div class="drop"><p>Drop the request sheet here. Excel, Word or PDF. A blank sheet is fine.</p>
+          <div class="cluster"><button class="btn" data-act="upload" ${S.uploaded ? "disabled title=\"Already read\"" : ""}>${ICON.up}Upload a request file</button><button class="btn" data-act="forward" ${S.forwarded ? "disabled title=\"Already read\"" : ""}>${ICON.mail}Check the request mailbox</button></div>
+          ${S.uploaded ? `<span class="filechip">${ICON.file}MUFG KYC refresh.xlsx, 9 questions</span>` : ""}
+          ${F("intake")}
+          <p class="small muted">Or forward the email to the team's request mailbox. The desk keeps the sheet as it came and reads the questions out of it.</p></div>
+      </section>
+      <section class="stack" aria-labelledby="q-h"><h2 id="q-h">Also open</h2>
+        <div class="table-wrap"><table class="stackable"><thead><tr><th>From</th><th>Deal</th><th>Questions</th><th>Arrived</th><th>Due</th><th>Where it is</th></tr></thead><tbody>${rows}</tbody></table></div>
+      </section>
+    </div>
+    <aside class="side-rail stack" aria-labelledby="day-h">
+      <section class="panel stack"><h2 id="day-h">Your day</h2>
+        <div class="daycount"><b>${myCheck + 3}</b><span>lines for the Analyst to check, 3 of them on JPMorgan's list</span></div>
+        <div class="daycount"><b>${count.toApprove() + 7}</b><span>lines for the Capital Markets lead to approve, 7 on Appraiser A's request</span></div>
+        <div class="daycount"><b>${count.withExpert() + 2}</b><span>questions with an expert</span></div>
+        <p class="small muted">Sample counts for the other requests.</p>
+      </section>
+      <section class="panel stack"><h2>New to diligence?</h2><p class="small">Start in History. It holds every past question, the answer we gave and who checked it.</p><button class="btn" data-act="go" data-arg="history">Open History</button></section>
+    </aside>
+  </div></div>`;
+}
+
+/* ---- Describe ---- */
+function vDescribe() {
+  const u = S.understood || understand(S.descText);
+  const rules = S.rules.map((r) => `<li class="rule"><p>${esc(r.text)}<span class="small">${esc(r.from)}</span></p><button class="btn quiet" data-act="removeRule" data-arg="${r.id}">Remove</button></li>`).join("");
+  const nChanged = keyRows().filter((r) => r.effect !== "carry").length;
+  return `<div class="page">${reqHead("describe", "Say what this deal is before anything is drafted. The desk uses your words to pick which past answers count, and which do not.")}
+  <div class="sidebar"><div class="side-main stack-l">
+    <section class="panel stack"><label class="field" for="desc"><span style="font-size:0.9375rem;color:var(--text);font-weight:650">The transaction, in your own words</span></label>
+      <textarea id="desc" rows="4" data-bind="descText">${esc(S.descText)}</textarea>
+      <div class="cluster"><button class="btn" data-act="readAgain">Read it again</button>${F("understood")}</div>
+      <h3>What the desk understood</h3>
+      <dl class="understood"><dt>Deal family</dt><dd>${esc(u.fam)}</dd><dt>Earlier version</dt><dd>${esc(u.prior)}</dd><dt>Asked by</dt><dd>${esc(u.bank)}</dd><dt>Transaction</dt><dd>${esc(u.tx)}</dd><dt>Campuses</dt><dd>${esc(u.campuses)}</dd><dt>Scope</dt><dd>${esc(u.scope)}</dd></dl>
+      <p class="small muted">Wrong? Change your words and read them again.</p>
+    </section>
+    <section class="panel stack"><h2>The request</h2><span class="filechip">${ICON.file}Citizens diligence list.xlsx, from email at 09:12, 14 questions</span><p class="small muted">The sheet is kept as it came. The filled PDF follows its order.</p></section>
+  </div>
+  <aside class="side-rail stack-l">
+    <section class="panel stack" aria-labelledby="dns-h"><h2 id="dns-h">Do not share</h2><p class="small">Write it the way you would tell a colleague. It applies to every draft on this deal.</p>
+      <ul class="stack">${rules}</ul>
+      <label class="field" for="rd">Add a rule<textarea id="rd" rows="2" data-bind="ruleDraft" placeholder="We are not sharing ... on this deal.">${esc(S.ruleDraft)}</textarea></label>
+      <div class="cluster"><button class="btn" data-act="addRule">Add the rule</button></div>${F("rules")}
+    </section>
+    <section class="panel stack"><h2>What this changes</h2><p class="small">Drafts start from the 31 answers of Deal Family A 1.0. The answer key lists ${nChanged} facts that changed since then. Answers that touch them are redrafted, not reused.</p><button class="btn quiet" data-act="go" data-arg="answer-key">Open the answer key${ICON.chev}</button></section>
+    <button class="btn primary" data-act="confirmDescribe">Draft the answers${ICON.chev}</button>
+    <p class="small muted">Drafting reads SharePoint. Nothing leaves Compass.</p>
+  </aside></div></div>`;
+}
+
+/* ---- Drafts ---- */
+function threadHtml(l) {
+  const q = Q(l.n), k = lineKind(l);
+  let h = "";
+  if (q.prior) h += `<li class="prior"><b>${q.prior.deal}</b>, to ${q.prior.to}, ${q.prior.when}. Checked by the ${q.prior.by}.<q>${esc(q.prior.text)}</q></li>`;
+  else if (q.other) h += `<li class="other"><b>${q.other.deal}</b>, to ${q.other.to}, ${q.other.when}. Answered by the ${q.other.by}. Another family: shown, not used.<q>${esc(q.other.text)}</q></li>`;
+  const kr = q.key && keyRows().find((r) => r.id === q.key);
+  if (kr && (kr.effect === "changed" || k === "held")) h += `<li class="key">Answer key: ${esc(kr.fact.toLowerCase())} was ${esc(kr.was)}, now ${esc(kr.is)}.</li>`;
+  const now = q.tenant && l.cleaned ? q.cleanNow : q.recency && l.pinned ? "You pinned the older file. The newest file no longer wins here." : q.now;
+  h += `<li class="now k-${k}"><b>This request.</b> ${esc(now)}</li>`;
+  return `<ol class="thread" aria-label="Answer thread">${h}</ol>`;
+}
+function srcHtml(l) {
+  const q = Q(l.n);
+  if (!q.src) return `<p class="small muted">No file: this answer is a stance or a decision.</p>`;
+  const recency = q.recency ? `<p class="path">Used: ${esc(l.pinned ? q.olderSrc : q.src)}</p><p class="path skip">Skipped: ${esc(l.pinned ? q.src : q.olderSrc)}</p><button class="btn quiet" data-act="pin" data-arg="${l.n}">${l.pinned ? "Let the newest file win" : "Use the older file instead"}</button>` : "";
+  return `<details class="src"><summary>${ICON.chev}${ICON.file}${esc(l.pinned ? q.olderSrc : q.src)}</summary><div class="stack" style="padding:var(--space-2) 0 0 var(--space-5)"><p class="path">${esc(q.path)}</p>${recency}<div class="cluster"><button class="btn quiet" data-act="copyPath" data-arg="${l.n}">Copy the SharePoint path</button>${F("src" + l.n)}</div></div></details>`;
+}
+function draftCard(l) {
+  const q = Q(l.n), k = lineKind(l);
+  const attn = l.status === "nosrc" || (hasDraft(l) && l.conf === "low" && l.status === "draft") || l.sentBack;
+  const cls = l.status === "approved" ? "is-approved" : l.status === "checked" ? "is-checked" : attn ? "is-attn" : "";
+  let body, side;
+  if (l.status === "nosrc") {
+    body = `<div class="q-draft none">The Campus River title folder could not be read, so there is no draft yet.</div><details class="server"><summary>What SharePoint said</summary><pre>Sample: 403, access denied to the folder.</pre></details>`;
+    side = `<div class="q-act"><button class="btn primary" data-act="retrySrc" data-arg="${l.n}">Try again</button></div>${F("q" + l.n)}`;
+  } else {
+    const text = l.editing ? `<label class="field">Your wording<textarea rows="3" data-bind="lines.${l.n - 1}.editText">${esc(l.editText)}</textarea></label><div class="cluster"><button class="btn primary" data-act="editSave" data-arg="${l.n}">Save the wording</button><button class="btn quiet" data-act="edit" data-arg="${l.n}">Cancel</button></div>`
+      : l.text ? `<div class="q-draft answer">${l.text}</div>` : `<div class="q-draft none">No draft. ${l.status === "assigned" ? "The " + esc(l.assigned) + " writes it." : "An expert or a person writes it."}</div>`;
+    body = text + (l.sentBack ? `<p class="note">Returned by the Capital Markets lead: ${esc(l.sentBack)}</p>` : "") + (l.edited && !l.editing ? `<p class="small muted">Edited by the Analyst.</p>` : "");
+    let act = "";
+    if (l.status === "draft") act = `<div class="q-act"><button class="btn primary" data-act="check" data-arg="${l.n}">${ICON.check}Mark checked</button><button class="btn" data-act="edit" data-arg="${l.n}">${ICON.edit}Edit</button></div>`;
+    else if (l.status === "checked") act = `<p class="status-line ok">${ICON.check}Checked by the Analyst, ${l.checkedAt}</p><div class="q-act"><button class="btn quiet" data-act="uncheck" data-arg="${l.n}">Undo</button></div>`;
+    else if (l.status === "approved") act = `<p class="status-line ok">${ICON.check}Approved by the Capital Markets lead, ${l.approvedAt}</p>`;
+    else if (l.status === "expert") act = `<p class="status-line">${ICON.person}Goes to an expert. The Capital Markets lead picks who.</p><div class="q-act"><button class="btn" data-act="go" data-arg="experts">Open Experts</button></div>`;
+    else if (l.status === "assigned") act = `<p class="status-line">${ICON.person}With the ${esc(l.assigned)} since ${l.assignedAt}</p><div class="q-act"><button class="btn" data-act="go" data-arg="experts">Open Experts</button></div>`;
+    side = (hasDraft(l) || l.text ? `<div class="stack-s">${confHtml(l.conf)}<p class="why">${esc(lineWhy(l))}</p></div>` : "") + act + F("q" + l.n);
+  }
+  return `<article class="q ${cls}${S.ui.focus === l.n ? " is-flash" : ""}" id="q${l.n}"><div class="q-head"><span class="qn">${l.n}</span><div class="stack-s"><p class="q-ask">${esc(q.ask)}</p><p class="q-topic">${q.topic}</p></div><span class="q-meta">${kindHtml(k)}</span></div>
+  <div class="q-body">${body}${threadHtml(l)}${l.status !== "nosrc" ? srcHtml(l) : ""}</div><div class="q-side">${side}</div></article>`;
+}
+const FILTERS = [["all", "All"], ["check", "To check"], ["changed", "Changed since 1.0"], ["held", "Held back"], ["expert", "With an expert"], ["done", "Checked"]];
+function filt(l, f) { const k = lineKind(l); return f === "all" || (f === "check" && (l.status === "draft" || l.status === "nosrc")) || (f === "changed" && k === "changed") || (f === "held" && k === "held") || (f === "expert" && (l.status === "expert" || l.status === "assigned")) || (f === "done" && (l.status === "checked" || l.status === "approved")); }
+function vDrafts() {
+  const d = S.drafting;
+  const head = reqHead("drafts", "Each draft shows the answer we gave last time in this deal family, what changed since, and where this one came from. Check each one, or edit it first.");
+  if (!S.described && d.state === "none") return `<div class="page">${head}<div class="state"><h2>No drafts yet</h2><p>Drafts start once the transaction is described.</p><button class="btn primary" data-act="go" data-arg="describe">Describe the transaction</button></div></div>`;
+  if (d.state === "failed") return `<div class="page">${head}<div class="state failed" role="alert"><h2>Drafting could not reach SharePoint</h2><p>No draft was written and nothing is lost. Your description and rules are kept.</p><button class="btn primary" data-act="retryAll">Try again</button><details class="server"><summary>What the server said</summary><pre>Sample: the SharePoint read timed out after 30 seconds.</pre></details></div></div>`;
+  const shown = ready();
+  const prog = d.state === "running" || d.state === "stopped" ? `<div class="panel stack" aria-live="polite">${d.state === "running" ? `<p><b>Drafting ${d.done} of 14.</b> Reading ${d.done < 7 ? "the entity files" : d.done < 10 ? "the power files" : "the lease files"} for question ${Math.min(14, d.done + 1)}.</p><div class="progress"><span style="inline-size:${(d.done / 14) * 100}%"></span></div><p class="small muted">You can check the drafts that are done while the rest are written.</p><div class="cluster"><button class="btn" data-act="stopDraft">Stop drafting</button></div>` : `<p><b>Drafting stopped.</b> ${d.done} drafts are kept. ${14 - d.done} questions have no draft yet.</p><div class="cluster"><button class="btn primary" data-act="resumeDraft">Draft the other ${14 - d.done}</button></div>`}${F("drafting")}</div>` : "";
+  const list = shown.filter((l) => filt(l, S.filter));
+  const chips = FILTERS.map(([f, nm]) => { const c = shown.filter((l) => filt(l, f)).length; return `<button class="chip-btn" data-act="filter" data-arg="${f}" aria-pressed="${S.filter === f}">${nm} <span class="badge">${c}</span></button>`; }).join("");
+  const highLeft = S.lines.filter((l) => l.status === "draft" && l.conf === "high").length;
+  const rules = S.rules.map((r) => `<li class="rule"><p>${esc(r.text)}<span class="small">${esc(r.from)} ${r.tenant ? "Applied to questions 10 and 11." : /construction/i.test(r.text) ? "Applied to question 12." : "No draft mentions it."}</span></p><button class="btn quiet" data-act="removeRule" data-arg="${r.id}">Remove</button></li>`).join("");
+  const toApprove = count.toApprove();
+  return `<div class="page">${head}
+  <div class="sidebar"><div class="side-main stack list-host">
+    ${prog}
+    <div class="stack"><div class="chips" role="group" aria-label="Show">${chips}</div>
+      ${highLeft ? `<div class="cluster"><button class="btn" data-act="checkAll">${ICON.check}Mark the ${highLeft} High drafts checked</button></div>` : ""}${F("filters")}</div>
+    ${legend(true)}
+    <div class="qlist">${list.length ? list.map(draftCard).join("") : `<div class="state"><p>No question matches this filter.</p><button class="btn" data-act="filter" data-arg="all">Show all questions</button></div>`}</div>
+  </div>
+  <aside class="side-rail stack-l">
+    <section class="panel stack" aria-labelledby="dn-h"><h2 id="dn-h">Do not share</h2><ul class="stack">${rules}</ul>
+      <label class="field" for="rd2">Add a rule, in plain words<textarea id="rd2" rows="3" data-bind="ruleDraft" placeholder="We are not sharing ... on this deal.">${esc(S.ruleDraft)}</textarea></label>
+      <div class="cluster"><button class="btn primary" data-act="addRule">Add and re-clean the drafts</button></div>${F("rules")}
+      <p class="small muted">Every draft is read again. Each one that changes is re-rated and goes back to the Analyst.</p></section>
+    <section class="panel stack"><h2>Next</h2><p class="small">${count.toCheck()} to check. ${count.needExpert() + count.withExpert()} with or waiting for an expert. ${toApprove} checked and waiting for the Capital Markets lead.</p>
+      <div class="cluster">${count.needExpert() ? nextBtn("experts", "Pick the experts") : nextBtn("approve", "Go to Approve")}</div></section>
+  </aside></div></div>`;
+}
+
+/* ---- Experts ---- */
+function load() { const o = Object.assign({}, BASE_LOAD); S.lines.forEach((l) => { if (l.status === "assigned") o[l.assigned] = (o[l.assigned] || 0) + 1; }); return o; }
+function vExperts() {
+  const head = reqHead("experts", "A topic tag is not enough. Each group of questions goes to a named person. The desk suggests who, and why. You decide.");
+  if (S.drafting.state !== "done") return `<div class="page">${head}<div class="state"><h2>No questions to route yet</h2><p>Questions reach this step once the drafts are written.</p><button class="btn primary" data-act="go" data-arg="drafts">Open Drafts</button></div></div>`;
+  const cards = Object.entries(GROUPS).map(([g, G]) => {
+    const st = S.groups[g]; const lines = G.lines.map(L);
+    const pending = lines.some((l) => l.status === "expert");
+    const qs = lines.map((l) => {
+      const q = Q(l.n);
+      const stl = l.status === "assigned" ? `<p class="status-line">${ICON.person}With the ${esc(l.assigned)}. Asked ${l.assignedAt}. Due 18 Dec.</p>` + (l.replying ? `<label class="field">The ${esc(l.assigned)}'s answer<textarea rows="3" data-bind="lines.${l.n - 1}.replyText">${esc(l.replyText)}</textarea></label><div class="cluster"><button class="btn primary" data-act="replySave" data-arg="${l.n}">Save the answer</button><button class="btn quiet" data-act="reply" data-arg="${l.n}">Cancel</button></div>` : `<div class="cluster"><button class="btn" data-act="reply" data-arg="${l.n}">Add the answer</button></div>`)
+        : hasDraft(l) ? `<p class="status-line ok">${ICON.check}Answered by the ${esc(l.firstBy)}. ${l.status === "draft" ? "Waiting for the Analyst's check." : l.status === "checked" ? "Checked." : "Approved."}</p>` : "";
+      return `<li class="stack" style="padding-top:var(--space-3);border-top:1px solid var(--line)"><p><b>${l.n}.</b> ${esc(q.ask)}</p>${threadHtml(l)}${stl}${F("r" + l.n)}</li>`;
+    }).join("");
+    const pick = pending ? `<div class="cluster" style="align-items:flex-end"><label class="field">Who answers<select data-bind="groups.${g}.pick">${PEOPLE.map((p) => `<option ${p === st.pick ? "selected" : ""}>${p}</option>`).join("")}</select></label><button class="btn primary" data-act="assign" data-arg="${g}">Assign ${G.lines.length === 1 ? "1 question" : G.lines.length + " questions"}</button></div>`
+      : st.sent && lines.some((l) => l.status === "assigned") ? `<div class="cluster"><button class="btn quiet" data-act="unassign" data-arg="${g}">Take back and pick someone else</button></div>` : "";
+    return `<section class="panel stack" aria-labelledby="g-${g}"><div class="cluster" style="justify-content:space-between"><h2 id="g-${g}">${G.name}</h2><span class="badge">${G.lines.length}</span></div>
+      <p class="small"><b>Suggested: ${G.suggest}.</b> ${G.why}</p>${pick}${F("g-" + g)}<ul class="stack">${qs}</ul></section>`;
+  }).join("");
+  const ld = load(); const max = Math.max(...Object.values(ld), 1);
+  const bars = PEOPLE.map((p) => { const base = BASE_LOAD[p], plus = ld[p] - base; return `<li><span>${p}</span><span class="bar" aria-hidden="true"><span style="inline-size:${(ld[p] / (max + 2)) * 100}%;display:flex"><span style="flex:${base}"></span><span class="plus" style="flex:${plus}"></span></span></span><b class="num">${ld[p]}</b></li>`; }).join("");
+  return `<div class="page">${head}<div class="sidebar"><div class="side-main stack-l">${cards}</div>
+  <aside class="side-rail stack-l"><section class="panel stack" aria-labelledby="w-h"><h2 id="w-h">Open work per person</h2><p class="small">Across every open request, so one person is not buried. The darker part is this request.</p><ul class="who-bars">${bars}</ul><p class="small muted">Sample counts for the other requests.</p></section>
+  <section class="panel stack"><h2>Next</h2><p class="small">${count.needExpert() ? `${count.needExpert()} questions wait for you to assign them. ` : ""}${count.withExpert()} are with an expert. Answers come back to the Analyst to check.</p><div class="cluster">${nextBtn("drafts", "Back to Drafts")}</div></section></aside></div></div>`;
+}
+
+/* ---- Approve ---- */
+function vApprove() {
+  const head = reqHead("approve", "Approve each line before it goes out. The Analyst checked it first. Send opens when all 14 are approved.");
+  if (S.drafting.state !== "done") return `<div class="page">${head}<div class="state"><h2>Nothing to approve yet</h2><p>Lines reach this step once they are drafted and checked.</p><button class="btn primary" data-act="go" data-arg="drafts">Open Drafts</button></div></div>`;
+  const rows = S.lines.map((l) => {
+    const q = Q(l.n), k = lineKind(l);
+    let act;
+    if (l.status === "checked") act = l.backing ? `<label class="field">What to fix<textarea rows="2" data-bind="lines.${l.n - 1}.backText">${esc(l.backText)}</textarea></label><div class="cluster"><button class="btn" data-act="backSave" data-arg="${l.n}">Return with this note</button><button class="btn quiet" data-act="back" data-arg="${l.n}">Cancel</button></div>`
+      : `<div class="q-act"><button class="btn ok" data-act="approve" data-arg="${l.n}">${ICON.check}Approve</button><button class="btn" data-act="back" data-arg="${l.n}">${ICON.back}Return to the Analyst</button></div>`;
+    else if (l.status === "approved") act = `<p class="status-line ok">${ICON.check}Approved, ${l.approvedAt}</p>${S.outlook ? "" : `<div class="q-act"><button class="btn quiet" data-act="unapprove" data-arg="${l.n}">Undo</button></div>`}`;
+    else if (l.status === "draft") act = `<p class="status-line">Waiting for the Analyst's check.</p><div class="q-act"><button class="btn quiet" data-act="jump" data-arg="${l.n}">Open in Drafts</button></div>`;
+    else if (l.status === "assigned") act = `<p class="status-line">${ICON.person}With the ${esc(l.assigned)}.</p>`;
+    else if (l.status === "expert") act = `<p class="status-line">${ICON.person}Goes to an expert first.</p><div class="q-act"><button class="btn quiet" data-act="go" data-arg="experts">Open Experts</button></div>`;
+    else act = `<p class="status-line">No draft yet.</p><div class="q-act"><button class="btn quiet" data-act="go" data-arg="${l.status === "expert" ? "experts" : "drafts"}">Open ${l.status === "expert" ? "Experts" : "Drafts"}</button></div>`;
+    const who = l.firstBy ? (l.firstBy === "Tool" ? (k === "carry" ? "Drafted from 1.0" : l.cleaned ? "Drafted, then re-cleaned" : "Drafted from SharePoint") : "Written by the " + l.firstBy) : "";
+    return `<article class="q ${l.status === "approved" ? "is-approved" : l.status === "checked" ? "is-checked" : ""}${S.ui.focus === l.n ? " is-flash" : ""}" id="q${l.n}"><div class="q-head"><span class="qn">${l.n}</span><div class="stack-s"><p class="q-ask">${esc(q.ask)}</p><p class="q-topic">${q.topic}${who ? ". " + who : ""}${l.checkedBy && l.status !== "draft" ? ". Checked by the " + l.checkedBy : ""}.</p></div><span class="q-meta">${kindHtml(k)}</span></div>
+      <div class="q-body">${l.text ? `<div class="q-draft answer">${l.text}</div>` : ""}${threadHtml(l)}</div><div class="q-side">${l.text ? `<div class="stack-s">${confHtml(l.conf)}<p class="why">${esc(lineWhy(l))}</p></div>` : ""}${act}${F("a" + l.n)}</div></article>`;
+  }).join("");
+  const tc = count.toApprove();
+  return `<div class="page">${head}<div class="stack list-host">
+    ${S.bulkOn && tc > 1 ? `<div class="panel tight cluster" style="justify-content:space-between"><p class="small">${tc} lines are checked and ready. Read each one below, or approve them together.</p><button class="btn ok" data-act="approveChecked">${ICON.check}Approve the ${tc} checked lines</button></div>` : ""}${F("bulk")}
+    ${legend(true)}
+    <div class="qlist">${rows}</div>
+    <div class="panel tight cluster" style="justify-content:space-between"><p class="small">${count.approved() === 14 ? "All 14 approved. Send is open." : `${14 - count.approved()} of 14 are not approved yet. Send opens when all are.`}</p>${count.approved() === 14 ? nextBtn("send", "Go to Send") : ""}</div>
+  </div></div>`;
+}
+
+/* ---- Send ---- */
+function vSend() {
+  const all = count.approved() === 14;
+  const head = reqHead("send", "You send it, from your own mailbox. The desk fills the PDF in the bank's order and writes a draft email. Nothing goes to Citizens until you press Send in Outlook.");
+  const missing = S.lines.filter((l) => l.status !== "approved").map((l) => l.n);
+  const pdfRows = S.lines.map((l) => `<li class="${l.status === "approved" ? "" : "wait"}"><span>${l.n}</span><div class="stack-s"><span class="qq">${esc(Q(l.n).ask)}</span><span>${l.status === "approved" ? stripMarks(l.text) : "Waiting for approval."}</span></div></li>`).join("");
+  const lock = !all ? `<div class="lockbox" role="note"><p class="status-line">${ICON.lock}<b>Send opens when every line is approved.</b></p><p class="small">${missing.length} not approved yet: question${missing.length > 1 ? "s" : ""} ${missing.join(", ")}.</p><div class="cluster">${nextBtn("approve", "Go to Approve")}</div></div>` : "";
+  const sentBox = S.sent ? `<div class="panel stack" style="border-inline-start:4px solid var(--ok)"><p class="status-line ok">${ICON.check}Sent at ${S.sentAt} from your mailbox. The record is saved.</p><div class="cluster">${nextBtn("record", "Open the record")}</div></div>` : "";
+  const outlookBtn = `<button class="btn primary" data-act="outlook" ${all && !S.outlook ? "" : `disabled title="${all ? "Already open in Outlook" : "Send opens when every line is approved"}"`}>${ICON.mail}Open the draft in Outlook</button>`;
+  const sentBtn = S.outlook && !S.sent ? `<button class="btn ok" data-act="markSent">${ICON.check}I sent it from Outlook</button>` : "";
+  const linkBox = S.link.made && !S.link.ended
+    ? `<p class="status-line ok">${ICON.check}Link made for ${esc(S.link.party)} at ${S.link.madeAt}. View only. Ends in ${S.link.days} days.</p><div class="table-wrap"><table class="stackable"><thead><tr><th>When</th><th>Who</th><th>What</th></tr></thead><tbody><tr><td data-l="When">${S.link.madeAt}</td><td data-l="Who">Analyst</td><td data-l="What">Made the link. 9 files, the ones these answers cite.</td></tr><tr><td data-l="When">Not yet</td><td data-l="Who">${esc(S.link.party)}</td><td data-l="What">Not opened yet. Each open and download lands here.</td></tr></tbody></table></div><div class="cluster"><button class="btn" data-act="endLink">End access now</button></div>`
+    : `${S.link.ended ? `<p class="status-line">Access ended for ${esc(S.link.party)}.</p>` : ""}<div class="cluster" style="align-items:flex-end"><label class="field">For<select data-bind="link.party"><option ${S.link.party === "Appraiser A" ? "selected" : ""}>Appraiser A</option><option ${S.link.party === "Appraiser B" ? "selected" : ""}>Appraiser B</option></select></label><label class="field">Access ends after<select data-bind="link.days">${["7", "14", "30"].map((d) => `<option value="${d}" ${S.link.days === d ? "selected" : ""}>${d} days</option>`).join("")}</select></label><button class="btn" data-act="makeLink">Make a view-only folder link</button></div>`;
+  return `<div class="page">${head}${sentBox}
+  <div class="sidebar send-order"><div class="side-main stack">
+    <h2>The filled PDF</h2>
+    <div class="pdf" aria-label="Preview of the filled PDF"><div class="stack-s"><h3>Diligence request list: response</h3><p class="meta">Deal Family A 2.0. Response to Citizens from Compass Datacenters. 23 Dec 2026.</p></div><ol>${pdfRows}</ol></div>
+  </div>
+  <aside class="side-rail stack-l">
+    ${lock}
+    <section class="stack" aria-labelledby="em-h"><h2 id="em-h">The email</h2>
+      <div class="mail"><div class="row"><span>From</span><span>You (Analyst)</span></div><div class="row"><span>To</span><span>Citizens, KYC analyst</span></div><div class="row"><span>Subject</span><span>Deal Family A 2.0: responses to your diligence list</span></div>
+      <div class="body"><p>Please find our responses to your diligence list attached.</p><p>Let me know if anything needs more detail.</p><span class="filechip">${ICON.file}Citizens diligence list, completed.pdf</span></div></div>
+      <div class="cluster">${outlookBtn}${sentBtn}<button class="btn" data-act="pdf" ${all ? "" : 'disabled title="Send opens when every line is approved"'}>Download the PDF</button></div>${F("send")}
+      ${!all ? `<p class="small muted">Off until every line is approved.</p>` : ""}
+    </section>
+    <section class="panel stack" aria-labelledby="sf-h"><h2 id="sf-h">No data room on the other side?</h2><p class="small">Small firms, such as an appraiser, often have none. Share one SharePoint folder that holds only the files these answers cite, for one party, with an end date.</p>${linkBox}${F("link")}</section>
+  </aside></div></div>`;
+}
+
+/* ---- Record ---- */
+function vRecord() {
+  const head = reqHead("record", "Who drafted, checked and approved each line, and from which file. This record stays inside Compass. Nothing on the PDF or the email says how a line was drafted.");
+  const firstBy = (l) => !l.firstBy ? "Not drafted" : l.firstBy === "Tool" ? (lineKind(l) === "carry" ? "Desk, from 1.0" : l.cleaned ? "Desk, re-cleaned" : "Desk, rewritten") + (l.edited ? "; edited by the Analyst" : "") : l.firstBy;
+  const rows = S.lines.map((l) => `<tr><td data-l="Question"><b>${l.n}.</b> ${esc(Q(l.n).ask)}</td><td data-l="First draft">${esc(firstBy(l))}</td><td data-l="Checked by">${l.checkedBy && l.status !== "draft" ? esc(l.checkedBy) + ", " + l.checkedAt : "Not yet"}</td><td data-l="Approved">${l.status === "approved" ? "Capital Markets lead, " + l.approvedAt : "Not yet"}</td><td data-l="Source">${esc(Q(l.n).src ? (l.pinned ? Q(l.n).olderSrc : Q(l.n).src) : "No file")}</td></tr>`).join("");
+  const byTool = S.lines.filter((l) => l.firstBy === "Tool").length, byPerson = S.lines.filter((l) => l.firstBy && l.firstBy !== "Tool").length;
+  const logHtml = S.log.slice().reverse().map((e) => `<li class="cluster" style="align-items:baseline;flex-wrap:nowrap"><span class="small muted" style="inline-size:3rem;flex:none">${e.t}</span><span class="small"><b>${esc(e.who)}.</b> ${esc(e.text)}</span></li>`).join("");
+  return `<div class="page">${head}
+  ${S.sent ? `<p class="status-line ok" style="margin-bottom:var(--space-4)">${ICON.check}Saved to SharePoint: Deal Family A 2.0 / Citizens / Response record.</p>` : `<div class="note" style="margin-bottom:var(--space-4)">This request is still open. The record is final once the email is sent.</div>`}
+  <div class="panel metrics" style="margin-bottom:var(--space-6)"><div class="metric"><b>${byTool}</b><span>first drafted by the desk</span></div><div class="metric"><b>${byPerson}</b><span>written by a person</span></div><div class="metric"><b>${count.checked()}</b><span>checked by the Analyst</span></div><div class="metric"><b>${count.approved()}</b><span>approved by the Capital Markets lead</span></div></div>
+  <div class="stack-l"><section class="stack"><div class="cluster" style="justify-content:space-between"><h2>Each line</h2><div class="cluster"><button class="btn" data-act="exportRecord">Save the record as PDF</button></div></div>${F("record")}
+  <div class="table-wrap"><table class="stackable"><thead><tr><th>Question</th><th>First draft</th><th>Checked by</th><th>Approved</th><th>Source</th></tr></thead><tbody>${rows}</tbody></table></div></section>
+  <section class="panel stack"><h2>Every act, newest first</h2><ul class="stack">${logHtml}</ul></section></div></div>`;
+}
+
+/* ---- History ---- */
+function histRows() {
+  const f = S.hist.f, t = f.text.trim().toLowerCase();
+  let rows = HIST.slice();
+  if (S.sent) rows = S.lines.map((l) => ({ q: Q(l.n).ask.replace(/\.$/, ""), a: stripMarks(l.text), fam: "Deal Family A 2.0", when: "16 Dec 2026", party: "Citizens", pt: "bank", campus: "Campus North", tx: "Corporate revolver", by: "Capital Markets lead", src: Q(l.n).src || "No file" })).slice(0, 4).concat(rows);
+  return rows.filter((r) => (!f.investor || (r.pt === "investor" && r.party === f.investor)) && (!f.bank || (r.pt === "bank" && r.party === f.bank)) && (!f.campus || r.campus === f.campus) && (!f.tx || r.tx === f.tx) && (!f.fam || r.fam.startsWith(f.fam)) && (!t || (r.q + " " + r.a).toLowerCase().includes(t)));
+}
+function vHistory() {
+  const H = S.hist, f = H.f;
+  const head = `<header class="stack-s" style="margin-bottom:var(--space-6)"><h1>History</h1><p class="lead">Every question we were asked, the answer we gave and who checked it. Start here when you pick up a deal you have not worked on.</p></header>`;
+  if (H.state === "loading") return `<div class="page">${head}<div class="state" aria-busy="true"><p><b>Reading the history from SharePoint.</b></p><div class="skel"><i></i><i></i><i></i><i></i><i></i></div></div></div>`;
+  if (H.state === "failed") return `<div class="page">${head}<div class="state failed" role="alert"><h2>History could not be read</h2><p>Nothing is lost. The list shows again once SharePoint answers.</p><button class="btn primary" data-act="hretry">Try again</button><details class="server"><summary>What the server said</summary><pre>Sample: the list read timed out after 30 seconds.</pre></details></div></div>`;
+  if (H.state === "empty") return `<div class="page">${head}<div class="state"><h2>No past requests are loaded yet</h2><p>History fills from last year's major transactions and the team's Q&amp;A tracker.</p><button class="btn primary" data-act="hload">Load last year's transactions and the Q&amp;A tracker</button>${F("hist")}</div></div>`;
+  const sel = (key, label, opts) => `<label class="field">${label}<select data-bind="hist.f.${key}" data-render><option value="">All</option>${opts.map((o) => `<option ${f[key] === o ? "selected" : ""}>${o}</option>`).join("")}</select></label>`;
+  const filters = `<div class="filters">${sel("investor", "Investor", ["Investor A"])}${sel("bank", "Bank", ["Citizens", "MUFG", "JPMorgan", "Société Générale"])}${sel("campus", "Campus", ["Campus North", "Campus River", "Campus Lake"])}${sel("tx", "Transaction", ["Corporate revolver", "Construction loan", "ABS issue", "Appraisal"])}${sel("fam", "Deal family", ["Deal Family A", "Deal Family B", "Deal Family C"])}
+    <label class="field wide">Search the words<span class="cluster" style="flex-wrap:nowrap"><input type="text" style="flex:1;min-inline-size:0" data-bind="hist.f.text" data-render-enter value="${esc(f.text)}" placeholder="For example: construction"><button class="btn" data-act="hsearch">Search</button></span></label></div>`;
+  const active = Object.values(f).some((v) => v);
+  const tabs = `<div class="chips" role="tablist"><button class="chip-btn" role="tab" data-act="htab" data-arg="answers" aria-pressed="${H.tab === "answers"}" aria-selected="${H.tab === "answers"}">Answers</button><button class="chip-btn" role="tab" data-act="htab" data-arg="requests" aria-pressed="${H.tab === "requests"}" aria-selected="${H.tab === "requests"}">Requests</button></div>`;
+  let body;
+  if (H.tab === "answers") {
+    const rows = histRows();
+    body = rows.length ? `<p class="small muted">${rows.length} answers${active ? " match" : ""}.</p><div class="table-wrap"><table class="stackable"><thead><tr><th>Question</th><th>Our answer</th><th>Deal</th><th>Asked by</th><th>Campus</th><th>Checked by</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td data-l="Question"><button class="rowbtn" data-act="hopen" data-arg="${i}" aria-expanded="${H.open === i}">${esc(r.q)}</button>${H.open === i ? `<p class="small muted" style="margin-top:4px">${esc(r.tx)}. Source: ${esc(r.src)}.</p>` : ""}</td><td data-l="Our answer" class="answer" style="font-size:0.9375rem">${esc(r.a)}</td><td data-l="Deal">${esc(r.fam)}, ${esc(r.when)}</td><td data-l="Asked by">${esc(r.party)}</td><td data-l="Campus">${esc(r.campus)}</td><td data-l="Checked by">${esc(r.by)}</td></tr>`).join("")}</tbody></table></div>`
+      : `<div class="state"><p>No past answers match these filters.</p><button class="btn primary" data-act="hclear">Clear the filters</button></div>`;
+  } else {
+    let reqs = HREQ.slice(); if (S.sent) reqs.unshift({ party: "Citizens", pt: "bank", what: "Diligence list", fam: "Deal Family A 2.0", campus: "Campus North", tx: "Corporate revolver", when: "16 Dec 2026", n: 14, by: "Analyst" });
+    reqs = reqs.filter((r) => (!f.investor || (r.pt === "investor" && r.party === f.investor)) && (!f.bank || (r.pt === "bank" && r.party === f.bank)) && (!f.campus || r.campus === f.campus) && (!f.tx || r.tx === f.tx) && (!f.fam || r.fam.startsWith(f.fam)));
+    body = reqs.length ? `<div class="table-wrap"><table class="stackable"><thead><tr><th>Request</th><th>Deal</th><th>Transaction</th><th>Questions</th><th>Sent</th><th>Sent by</th></tr></thead><tbody>${reqs.map((r) => `<tr><td data-l="Request"><b>${esc(r.party)}</b><br><span class="small muted">${esc(r.what)}</span></td><td data-l="Deal">${esc(r.fam)}</td><td data-l="Transaction">${esc(r.tx)}</td><td data-l="Questions" class="num">${r.n}</td><td data-l="Sent">${esc(r.when)}</td><td data-l="Sent by">${esc(r.by)}</td></tr>`).join("")}</tbody></table></div>`
+      : `<div class="state"><p>No past requests match these filters.</p><button class="btn primary" data-act="hclear">Clear the filters</button></div>`;
+  }
+  return `<div class="page">${head}<div class="stack-l"><section class="panel stack" aria-label="Filters">${filters}${active ? `<div class="cluster"><button class="btn quiet" data-act="hclear">Clear the filters</button></div>` : ""}${F("hist")}</section><div class="stack">${tabs}${body}</div></div></div>`;
+}
+
+/* ---- Answer key ---- */
+function keyRows() {
+  let rows = KEYROWS.map((r) => (r.id === "k7" && S.keyConfirmed ? Object.assign({}, r, { by: "Capital Markets lead, today" }) : r));
+  if (tenantRuleOn()) rows.splice(5, 0, { id: "k6", fact: "Tenant names", was: "Shared under the NDA", is: "Not shared", effect: "held", by: "Analyst, by a rule, today" });
+  rows = rows.concat(PROPOSED.filter((p) => S.keyAccepted.includes(p.id)).map((p) => Object.assign({}, p, { by: "Analyst, from the structure sheet" }))).concat(S.keyAdded);
+  return rows;
+}
+function vKey() {
+  const rows = keyRows();
+  const affected = (id) => QS.filter((q) => q.key === id && (id !== "k6" || tenantRuleOn())).map((q) => q.n);
+  const trs = rows.map((r) => { const a = affected(r.id); return `<tr><td data-l="Fact"><b>${esc(r.fact)}</b></td><td data-l="In 1.0">${esc(r.was)}</td><td data-l="In 2.0">${esc(r.is)}</td><td data-l="This request">${kindHtml(r.effect === "carry" ? "carry" : r.effect)}<br><span class="small">${a.length ? "Questions " + a.join(", ") : esc(r.note || "No question touches it.")}</span></td><td data-l="Confirmed by">${r.by ? esc(r.by) : r.id === "k7" ? `<span class="small">Not confirmed yet</span><br><button class="btn" data-act="keyConfirm">Confirm</button>` : `<span class="small">Not confirmed yet</span>`}</td></tr>`; }).join("");
+  const prop = S.keyProposed ? PROPOSED.filter((p) => !S.keyAccepted.includes(p.id) && !S.keyAccepted.includes("x" + p.id)) : [];
+  const propHtml = prop.length ? `<section class="panel stack"><h2>Proposed from Structure sheet 2.0.xlsx</h2><ul class="stack">${prop.map((p) => `<li class="cluster" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:var(--space-3)"><span><b>${esc(p.fact)}.</b> In 1.0: ${esc(p.was)}. In 2.0: ${esc(p.is)}.</span><span class="cluster"><button class="btn" data-act="keyAccept" data-arg="${p.id}">Accept</button><button class="btn quiet" data-act="keyDrop" data-arg="${p.id}">Leave out</button></span></li>`).join("")}</ul></section>` : "";
+  const add = S.keyAdding ? `<section class="panel stack"><h2>Add a change</h2><div class="cluster" style="align-items:flex-end"><label class="field">Fact<input type="text" data-bind="keyNew.fact" value="${esc(S.keyNew.fact)}" placeholder="For example: Sponsor"></label><label class="field">In 1.0<input type="text" data-bind="keyNew.was" value="${esc(S.keyNew.was)}"></label><label class="field">In 2.0<input type="text" data-bind="keyNew.is" value="${esc(S.keyNew.is)}"></label><button class="btn primary" data-act="keyAddSave">Add the change</button><button class="btn quiet" data-act="keyAddOpen">Cancel</button></div>${F("keyadd")}</section>` : "";
+  const l3 = L(3);
+  return `<div class="page stack-l"><header class="stack-s"><p class="small muted">Deal Family A. From 1.0 (MUFG, March 2025) to 2.0 (Citizens, now)</p><h1>Answer key</h1><p class="lead">What changed since the last deal in this family. Every 2.0 draft checks this sheet before it reuses a 1.0 answer. It replaces the notes that lived in people's heads.</p></header>
+  <div class="cluster"><button class="btn" data-act="keyUpload" ${S.keyProposed ? 'disabled title="Already read"' : ""}>${ICON.up}Upload the structure sheet</button><button class="btn" data-act="keyAddOpen">Add a change</button>${F("key")}</div>
+  ${propHtml}${add}
+  ${legend(false)}
+  <div class="table-wrap"><table class="stackable"><thead><tr><th>Fact</th><th>In 1.0</th><th>In 2.0</th><th>This request</th><th>Confirmed by</th></tr></thead><tbody>${trs}</tbody></table></div>
+  <div class="grid"><section class="panel stack"><h2>Newest file wins</h2><p class="small">When two files answer the same question, the draft uses the newer one. Pin an older file when it should win instead. Each pin shows on its question, with who pinned it.</p></section>
+  <section class="panel stack"><h2>Pins on this request</h2>${l3.pinned ? `<p class="small"><b>Question 3, signatories.</b> Pinned to Signatory list Jan 2025 by the Analyst.</p><div class="cluster"><button class="btn" data-act="pin" data-arg="3">Remove the pin</button></div>${F("q3")}` : `<p class="small">No pins. On question 3 the newest file wins: Signatory list Nov 2026 over Jan 2025.</p><div class="cluster"><button class="btn quiet" data-act="jump" data-arg="3">Open question 3</button></div>`}</section></div></div>`;
+}
+
+/* ---- Leadership ---- */
+function vLeadership() {
+  const ap = count.approved();
+  const meters = [["Entity and KYC", 46, 48], ["Collateral", 17, 21], ["Leases", 11, 16], ["Power", 9, 15], ["Tax", 3, 5]].map(([t, a, n]) => { const p = Math.round((a / n) * 100); return `<div class="meter"><span>${t}</span><span class="track" aria-hidden="true"><span style="inline-size:${p}%"></span><i style="inset-inline-start:95%"></i></span><span class="num small"><b>${a}</b> of ${n}</span></div>`; }).join("");
+  return `<div class="page stack-l"><header class="stack-s"><h1>Leadership</h1><p class="lead">One record, read two ways. Leadership sees a platform: every past request and answer feeds the first draft of the next. The team sees fewer retyped answers and a clear owner for each question.</p></header>
+  <div class="sidebar"><div class="side-main stack-l">
+    <section class="panel stack" aria-labelledby="pl-h"><h2 id="pl-h">How it fits</h2>
+      <div class="layers">
+        <div class="layer"><div><b>The other side</b><span>The bank runs its own data room. A small firm gets one view-only folder link.</span></div><span class="tag">Theirs</span></div>
+        <div class="layer"><div><b>A person sends</b><span>The filled PDF goes out by email, from the team's own mailbox.</span></div><span class="tag">Unchanged</span></div>
+        <div class="layer-group"><span class="tag">The new layer, on top of SharePoint</span>
+        <div class="layer ours"><div><b>Approve, and the record</b><span>The Capital Markets lead approves each line. Who checked what is kept.</span></div></div>
+        <div class="layer ours"><div><b>Drafts and experts</b><span>First drafts from past answers and the answer key. A named expert for each topic.</span></div></div>
+        <div class="layer ours"><div><b>History of requests and answers</b><span>Last year's major transactions and the Q&amp;A tracker, in one place.</span></div></div></div>
+        <div class="layer"><div><b>SharePoint</b><span>Stays the home of every file. Culled, not copied, starting from the KYC lender folders.</span></div><span class="tag">As today</span></div>
+      </div></section>
+    <section class="panel stack" aria-labelledby="rel-h"><h2 id="rel-h">When can a standard answer go out without sign-off?</h2><p class="small">Approved with no edit, by answer type, over the last year. The line marks 95%: the proposed bar for each type to go out on its own. Sample figures.</p>${meters}<p class="small muted">No type goes out without sign-off until the Capital Markets lead turns it on.</p></section>
+  </div>
+  <aside class="side-rail stack-l">
+    <section class="panel stack"><h2>Today, live</h2><div class="metric"><b>${ap} of 14</b><span>Citizens lines approved</span></div><div class="metric"><b>${S.queue.length + 1}</b><span>requests open or sent this month</span></div><div class="progress" role="img" aria-label="${ap} of 14 approved"><span style="inline-size:${(ap / 14) * 100}%;background:var(--ok)"></span></div><div class="cluster"><button class="btn" data-act="go" data-arg="desk">Open the request desk</button></div></section>
+    <section class="panel stack"><h2>On record, this year</h2><div class="metric"><b>7 in 10</b><span>answers start from a past answer</span></div><div class="metric"><b>12</b><span>requests answered</span></div><div class="metric"><b>3</b><span>deal families with an answer key</span></div><p class="small muted">Sample figures. Real ones come from the records.</p></section>
+    <section class="panel stack" aria-labelledby="ph-h"><h2 id="ph-h">The plan</h2>
+      <div class="phase on"><span class="dot">1</span><div class="stack-s"><b>One place</b><span class="small">Load last year's major transactions and the Q&amp;A tracker. Sample: 6 of 9 loaded.</span></div></div>
+      <div class="phase"><span class="dot">2</span><div class="stack-s"><b>Pilot</b><span class="small">Drafts with sign-off on one request type: lender KYC forms.</span></div></div>
+      <div class="phase"><span class="dot">3</span><div class="stack-s"><b>Access and audit</b><span class="small">Per-party links, end dates, an access log.</span></div></div>
+      <div class="phase"><span class="dot">4</span><div class="stack-s"><b>Standard answers</b><span class="small">Go out without sign-off once the approval record shows they are reliable.</span></div></div>
+      <div class="cluster"><button class="btn" data-act="go" data-arg="history">Open History</button></div></section>
+  </aside></div></div>`;
+}
+
+/* ---- Design notes drawer ---- */
+function vNotes() {
+  if (!S.ui.notes) return "";
+  return `<div class="scrim" data-act="notes"></div><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dn-title"><header><h2 id="dn-title">Design notes</h2><button class="btn" data-act="notes" style="margin-inline-start:auto">Close</button></header><div class="in">
+  <p>Lane 1, Request desk. The spine is one lender request from arrival to a sent PDF and a record, after gallery mockup 5 (walkthrough-5-request.html, <code>STEPS</code>). Drawn at 1440 and 390 wide, light and dark. The repo lists no devices, so these are the brief's sizes.</p>
+  <ol class="notes">
+  <li><p><b>Spine: six steps, one request.</b> Describe, Drafts, Experts, Approve, Send, Record, each its own screen and deep link.</p><p>Gain: the working day reads in order. Loss: a reviewer cannot see two steps side by side. Pick: keep. Source: mockup 5 <code>STEPS</code>, followup C steps 1 to 4.</p></li>
+  <li><p><b>The answer thread sits in every draft</b>, also on Approve and Experts: the 1.0 answer, who checked it, the answer key change, and what this request did.</p><p>Gain: the lead sees consistency without leaving the line. Loss: longer cards. Pick: keep. Source: followup B "answer thread".</p></li>
+  <li><p><b>Two people, two verbs.</b> The Analyst checks; the Capital Markets lead approves. Drafted, Checked and Approved show as 14 boxes on every request screen.</p><p>Gain: counts move at each press. Loss: one more step than mockup 5, where the lead did both. Pick: keep. Source: followup C strip; meeting 19:18 to 22:03.</p></li>
+  <li><p><b>Approve all checked lines</b> in one press. Option, shown now.</p><p>Gain: speed on carry-overs. Loss: the L1/L2 says the lead approves each fill; one press may read as a rubber stamp. Pick: hide unless leadership allows. <button class="btn" data-act="bulkToggle">${S.bulkOn ? "Hide this option" : "Show this option"}</button></p></li>
+  <li><p><b>Send is the person's.</b> Open the draft in Outlook, then "I sent it". No tool line on the PDF or email, and no toggle for one (owner, 2026-12-16 13:11).</p><p>Departs from: followup B's "Say in the PDF that a tool helped" toggle, removed.</p></li>
+  <li><p><b>Re-clean</b> rewrites questions 10 and 11, marks the changed words, drops their confidence and sends them back to the Analyst. The answer key gains a "Tenant names" row.</p></li>
+  <li><p><b>Experts</b>: the pick in each group is what Send uses; the workload bars move with it. An expert's answer is pasted in by the Analyst or written by the expert.</p><p>Open: whether experts work in the desk or reply by email. The mockup allows both.</p></li>
+  <li><p><b>Light opens by default.</b> The page reads <code>t=dark</code> from the link or the toggle; the system dark setting applies only when no theme is set, which the owner's ruling turns off.</p></li>
+  <li><p><b>Other open requests</b> on the desk are sample rows with no open button. Only the Citizens request is built end to end.</p></li>
+  <li><p><b>Sample figures</b>: the reliability meters and the 95% bar on Leadership are made up and need an owner call.</p></li>
+  <li><p><b>Status words once per screen.</b> "Carries from 1.0", "Changed since 1.0", "Held back", "No earlier answer" and High, Medium, Low show once, in a key above the list. Each row shows them by shape and colour, with the word on hover and to a screen reader.</p><p>Gain: meets the house rule ux-label-once; rows are quieter. Loss: a reader must learn four shapes and three bar heights. Pick: keep; revisit if review finds the shapes unclear.</p></li>
+  <li><p><b>The answer text is set in a serif</b>; everything else uses the system font. The serif marks the words that leave Compass, on the drafts and on the PDF preview.</p></li>
+  <li><p><b>On a phone, Send shows the email and its buttons first</b>, then the PDF preview, so the main action is in reach.</p></li>
+  </ol>
+  <h3>Questions for the owner</h3>
+  <ul class="stack"><li>Should the Capital Markets lead approve checked lines together, or one by one only?</li><li>What bar lets a standard answer go out without sign-off? The page shows 95% as a sample.</li><li>Do experts answer inside the desk, or by email that the Analyst pastes in?</li></ul>
+  <h3>States by link</h3><p class="small">#s=drafts&amp;st=loading, #s=drafts&amp;st=failed, #s=drafts&amp;st=empty, #s=send&amp;st=locked, #s=history&amp;st=loading, #s=history&amp;st=failed, #s=history&amp;st=empty, #s=history&amp;st=filtered. Add &amp;t=dark for dark.</p>
+  <div class="cluster"><button class="btn" data-act="reset">Start the day again</button></div>
+  </div></aside>`;
+}
+
+const VIEWS = { desk: vDesk, describe: vDescribe, drafts: vDrafts, experts: vExperts, approve: vApprove, send: vSend, record: vRecord, history: vHistory, "answer-key": vKey, leadership: vLeadership };
+function render() {
+  renderNav();
+  const active = document.activeElement; const keepId = active && active.id;
+  document.getElementById("main").innerHTML = VIEWS[S.ui.screen]();
+  document.getElementById("drawerHost").innerHTML = vNotes();
+  const tl = S.ui.theme === "dark" ? "Light theme" : "Dark theme"; document.getElementById("themeTxt").textContent = tl; document.getElementById("themeBtn").setAttribute("aria-label", tl);
+  document.title = scr(S.ui.screen).name + " | Diligence desk";
+  if (keepId && document.getElementById(keepId)) document.getElementById(keepId).focus();
+  const cur = document.querySelector('.rail [aria-current="page"]'); if (cur) { const w = cur.closest(".rail-wrap"); w.scrollLeft = Math.max(0, cur.offsetLeft - 16); }
+  if (S.ui.focus) { const el = document.getElementById("q" + S.ui.focus); if (el) el.scrollIntoView({ block: "start" }); S.ui.focus = 0; }
+}
+function setScreen(s, keepFocus) { if (!VIEWS[s]) s = "desk"; S.ui.screen = s; if (!keepFocus) S.ui.focus = 0; const f = S.ui.focus; if (!f) window.scrollTo(0, 0); writeHash(); render(); if (!f) window.scrollTo(0, 0); }
+function writeHash() { const h = "#s=" + S.ui.screen + (S.ui.theme === "dark" ? "&t=dark" : ""); if (location.hash !== h) history.replaceState(null, "", h); }
+function applyTheme() { document.documentElement.setAttribute("data-theme", S.ui.theme); }
+function setPath(path, val) { const ks = path.split("."); let o = S; for (let i = 0; i < ks.length - 1; i++) o = o[ks[i]]; o[ks[ks.length - 1]] = val; }
+
+A.hsearch = () => { flash("hist", histRows().length + " answers match."); };
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
+  const act = b.getAttribute("data-act"), arg = b.getAttribute("data-arg");
+  if (!A[act]) return;
+  S.ui.flash = null;
+  const focusId = b.id;
+  A[act](arg);
+  if (act !== "go" && act !== "jump") render();
+  if (act === "jump") { /* rendered by setScreen */ }
+});
+document.addEventListener("input", (e) => { const t = e.target.closest("[data-bind]"); if (!t || t.tagName === "SELECT") return; setPath(t.getAttribute("data-bind"), t.value); });
+document.addEventListener("change", (e) => { const t = e.target.closest("select[data-bind]"); if (!t) return; setPath(t.getAttribute("data-bind"), t.value); if (t.hasAttribute("data-render")) { S.ui.flash = null; render(); } });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.ui.notes) { S.ui.notes = false; render(); } const t = e.target.closest && e.target.closest("[data-render-enter]"); if (t && e.key === "Enter") { A.hsearch(); render(); } });
+window.addEventListener("hashchange", () => { const p = new URLSearchParams(location.hash.slice(1)); const s = p.get("s") || "desk"; const t = p.get("t") === "dark" ? "dark" : "light"; if (t !== S.ui.theme) { S.ui.theme = t; applyTheme(); } if (s !== S.ui.screen && VIEWS[s]) { S.ui.screen = s; render(); window.scrollTo(0, 0); } else render(); });
+
+(function init() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  const s = VIEWS[p.get("s")] ? p.get("s") : "desk";
+  preset(s, p.get("st"));
+  S.ui.theme = p.get("t") === "dark" ? "dark" : "light";
+  applyTheme(); render(); window.scrollTo(0, 0);
+})();
+</script>
+
+
+</body></html>

@@ -1,0 +1,9 @@
+{
+ "verdict": "PASS",
+ "presses": 95,
+ "fails": [],
+ "errors": [],
+ "unpressed": [],
+ "smallTargetsAt390": [],
+ "overflowAt390": false
+}
